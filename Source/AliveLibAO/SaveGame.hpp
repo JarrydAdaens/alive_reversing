@@ -3,6 +3,9 @@
 #include "PathData.hpp"
 #include "../relive_lib/Psx.hpp"
 #include "../relive_lib/Collisions.hpp"
+#include "../relive_lib/SwitchStates.hpp"
+#include <map>
+#include <optional>
 
 // Just for the motion enums
 #include "Abe.hpp"
@@ -11,6 +14,18 @@
 class BaseMap;
 
 namespace AO {
+
+struct NamedSaveWorld final
+{
+    struct TlvState final
+    {
+        bool mDestroyed = false;
+        s8 mMeaning = 0;
+    };
+
+    SwitchStates mSwitchStates = {};
+    std::map<Guid, TlvState> mTlvs;
+};
 
 // Note this is the "relive" copy/format of the save data
 struct SaveData final
@@ -78,6 +93,7 @@ struct SaveData final
     s32 mDeathGasTimer;
     s16 mCurrentControllerIdx;
     u8 field_2B0_pSaveBuffer[7501];
+    std::optional<NamedSaveWorld> mNamedSaveWorld;
 };
 
 class SaveGame final
@@ -85,6 +101,8 @@ class SaveGame final
 public:
     static void LoadFromMemory(SaveData* pData, s32 bKillObjects, BaseMap& map);
     static void SaveToMemory(SaveData* pSaveData, BaseMap& map);
+    static void CaptureCheckpoint(BaseMap& map);
+    static void RestoreNamedWorld(const SaveData& save, BaseMap& map);
     static s16 LoadFromFile(const char_type* name, BaseMap& map);
     static bool SaveToFile(const char_type* name);
 

@@ -14,6 +14,7 @@
 #include "../relive_lib/data_conversion/data_conversion.hpp"
 #include "Map.hpp"
 #include "GameEnderController.hpp"
+#include "../relive_lib/BinaryPath.hpp"
 
 namespace AO {
 
@@ -81,11 +82,18 @@ void SaveGame::LoadFromMemory(SaveData* pData, s32 bKillObjects, BaseMap& map)
     abeState.mPreviousMotion = eAbeMotions::Motion_0_Idle;
     abeState.mNextMotion = eAbeMotions::Motion_0_Idle;
     abeState.mKnockdownMotion = eAbeMotions::None_m1;
-    abeState.mCurrentFrame = pData->mAbe_CurrentFrame;
+    abeState.mCurrentFrame = 0;
+    abeState.mRenderLayer = static_cast<s8>(abeState.mScale == Scale::Fg
+        ? Layer::eLayer_AbeMenu_32
+        : Layer::eLayer_AbeMenu_Half_13);
     abeState.mFrameChangeCounter = 1;
-    abeState.mAnimRender = false;
+    abeState.mAnimRender = true;
+    abeState.mShadowEnabled = true;
     abeState.mIsDrawable = true;
     abeState.mHealth = FP_FromInteger(1);
+    abeState.mCollisionLineType = pData->mAbe_LineType;
+    abeState.mLastLineYPos = static_cast<u16>(pData->mAbe_YPos);
+    abeState.mSay = -1;
     abeState.mInternalState = static_cast<s16>(pData->mAbe_StoneState);
     abeState.mGnFrame = 0;
     abeState.mTimer = pData->mAbe_Timer;
@@ -100,6 +108,7 @@ void SaveGame::LoadFromMemory(SaveData* pData, s32 bKillObjects, BaseMap& map)
     abeState.mContinuePointClearFromId = pData->mAbe_ContinuePointClearFromId;
     abeState.mContinuePointClearToId = pData->mAbe_ContinuePointClearToId;
     abeState.mContinuePointSpriteScale = pData->mAbe_ContinuePointSpriteScale;
+    abeState.mAbeRespawnFlipX = abeState.bAnimFlipX;
     abeState.mSavedRingTimer = pData->mAbe_SavedRingTimer;
     abeState.mSavedHaveShrykull = pData->mAbe_SavedHaveShrykull;
 
@@ -288,10 +297,59 @@ void SaveGame::SaveToMemory(SaveData* pSaveData, BaseMap& map)
     }
     pSaveData->mCurrentControllerIdx = Input().CurrentController() == InputObject::PadIndex::First ? 0 : 1;
 
-    // TLV bly flags aren't part of this legacy format (see LoadFromMemory) -
-    // field_2B0_pSaveBuffer is left zeroed.
+    // Converted saves and demos can carry the original binary BLY payload.
+    // Named checkpoints use GUIDs to keep their progress tied to map objects.
 }
 
+
+void SaveGame::CaptureCheckpoint(BaseMap& map)
+{
+    gSaveBuffer = {};
+    SaveToMemory(&gSaveBuffer, map);
+    auto& world = gSaveBuffer.mNamedSaveWorld.emplace();
+    world.mSwitchStates = gSwitchStates;
+    for (const auto& path : map.GetLoadedPaths())
+    {
+        for (const auto& camera : path->GetCameras())
+        {
+            for (const auto& tlv : camera->mTlvs.mTlvs)
+            {
+                // Match the original named format. Live objects are spawned from
+                // their TLVs, while previously destroyed objects stay gone.
+                const bool destroyed = tlv->mTlvFlags.Get(relive::eBit2_Destroyed)
+                    && !tlv->mTlvFlags.Get(relive::eBit1_Created);
+                world.mTlvs.emplace(tlv->mId, NamedSaveWorld::TlvState{destroyed, tlv->mTlvSpecificMeaning});
+            }
+        }
+    }
+}
+
+void SaveGame::RestoreNamedWorld(const SaveData& save, BaseMap& map)
+{
+    if (!save.mNamedSaveWorld)
+    {
+        return;
+    }
+
+    const auto& world = *save.mNamedSaveWorld;
+    gSwitchStates = world.mSwitchStates;
+    for (const auto& path : map.GetLoadedPaths())
+    {
+        for (const auto& camera : path->GetCameras())
+        {
+            for (const auto& tlv : camera->mTlvs.mTlvs)
+            {
+                const auto state = world.mTlvs.find(tlv->mId);
+                if (state != world.mTlvs.end())
+                {
+                    tlv->mTlvFlags.Clear(relive::eBit1_Created);
+                    tlv->mTlvFlags.Set(relive::eBit2_Destroyed, state->second.mDestroyed);
+                    tlv->mTlvSpecificMeaning = state->second.mMeaning;
+                }
+            }
+        }
+    }
+}
 
 s16 SaveGame::LoadFromFile(const char_type* name, BaseMap& map)
 {
@@ -309,10 +367,12 @@ s16 SaveGame::LoadFromFile(const char_type* name, BaseMap& map)
     }
 
     nlohmann::json j = nlohmann::json::parse(jsonStr);
-    from_json(j, sSaveToLoadBuffer);
+    sSaveToLoadBuffer = j.get<SaveData>();
     gSaveBuffer = sSaveToLoadBuffer;
 
-    LoadFromMemory(&gSaveBuffer, 1, map);
+    static_cast<Map&>(map).SetPendingNamedSave(sSaveToLoadBuffer);
+    LoadFromMemory(&sSaveToLoadBuffer, 1, map);
+    gSkipGameObjectUpdates = true;
     gSaveBuffer.mCurrentCamera = gSaveBuffer.mAbe_ContinuePoint_Camera;
     Input().SetCurrentController(InputObject::PadIndex::First);
     gSaveBuffer.mCurrentLevel = gSaveBuffer.mAbe_ContinuePointLevel;

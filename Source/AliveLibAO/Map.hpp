@@ -24,6 +24,8 @@ extern const CameraSwapEffects kPathChangeEffectToInternalScreenChangeEffect[10]
 
 namespace AO {
 
+struct SaveData;
+
 class CameraSwapper;
 
 struct CameraName final
@@ -71,6 +73,8 @@ public:
     ScreenChangeResult ScreenChange() override;
     void VCameraSwapFinished() override;
     ScreenChangeResult Handle_PathTransition() override;
+    void SetPendingNamedSave(const SaveData& save);
+    void VClearPendingSaveRestore() override;
 
 private:
     // Tells the objects about the screen change, the part of ScreenChange after the purple lights
@@ -87,6 +91,8 @@ private:
     void FinishLoadCamera();
     // After the path transition's camera change, see Handle_PathTransition
     void FinishPathTransition();
+
+    const SaveData* mPendingNamedSave = nullptr;
 
     // StartLoadCamera's state kept for FinishLoadCamera
     s16 mLoadCameraPrevPath = 0;

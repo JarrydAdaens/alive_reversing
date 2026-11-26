@@ -12,13 +12,17 @@ metadata:
 # Milestone 1 — Oddysee quick save and quick load
 
 Let the player retry a section from a point they chose during play. This milestone
-tracks the status of the feature.
+also tracks reported Oddysee save and respawn failures and verifies Exoddus save
+and load behavior where it serves as the reference for Oddysee.
 
 ## Story Index
 
 | # | Story | Type | Status |
 | --- | --- | --- | --- |
 | 1 | [Quick save and quick load in Oddysee](#story-1) | Feature | In progress |
+| 2 | [Keep the Paramonian Temple route playable after loading](#story-2) | Bug | Done |
+| 3 | [Restore Elum after a cross-path checkpoint death](#story-3) | Bug | Not started |
+| 4 | [Verify Exoddus save and load edge cases](#story-4) | Investigation | Not started |
 
 ## Stories
 
@@ -71,9 +75,85 @@ state. [Playtest record](../implementation-plans/milestone-1/oddysee-quiksave/pl
 - Verify the Windows build with the original Steam data and launch it through a
   separate executable.
 
+<a id="story-2"></a>
+
+### Story 2 — Keep the Paramonian Temple route playable after loading
+
+On Windows, a player loaded a named save after entering the first door on the
+right in the Paramonian Temple. The Paramite failed to trigger the mechanism by
+the wheel and wooden structure, leaving Abe stuck. The same save worked in the
+original executable according to the reporter. Use the report's log and screenshot
+to recreate a staged save on the playable beta-based fork. [Upstream report #1691](https://github.com/AliveTeam/alive_reversing/issues/1691)
+
+#### Acceptance
+
+- Record the level, path, camera, save route, and state of the Paramite and wheel
+  before saving. Compare the restored state with the equivalent original-game
+  save where practical.
+- After loading a save from before the trigger, the Paramite can activate the
+  mechanism when Abe approaches. After loading a save from after the trigger,
+  the route is still passable. Repeated loads leave the puzzle completable.
+
+#### Verification
+
+The Windows Debug test used stock Paramonian Temple path 2. The pause menu
+wrote the camera 6 checkpoint before the trigger and camera 13 checkpoint
+after it. After loading, the Paramite pressed switch 119 in camera 12 and
+the stopper activated switch 120. All three post-trigger loads left the
+route collision clear. Older beta JSON loaded, and a stock DeathDrop
+returned Abe to the named checkpoint with the manual quick-save slot empty.
+The reporter's save was unavailable. Comparison used the older R.E.L.I.V.E.
+implementation's source. [Execution receipt](../_boss-runs/milestone-1-save-load/story-2.json)
+
+<a id="story-3"></a>
+
+### Story 3 — Restore Elum after a cross-path checkpoint death
+
+Elum can fail to respawn after Abe activates a checkpoint and dies on a different
+path. Upstream labels this an original-game bug. Identify a stock Oddysee route
+that crosses a path boundary after a checkpoint with Elum present. [Upstream report #832](https://github.com/AliveTeam/alive_reversing/issues/832)
+
+#### Acceptance
+
+- With the manual quick-save slot empty, activate a checkpoint while Elum is
+  present, cross into another path, and die before reaching a newer checkpoint.
+- Abe returns to the checkpoint and Elum respawns where Abe can mount him and
+  continue. Same-path checkpoint deaths still restore normally.
+
+<a id="story-4"></a>
+
+### Story 4 — Verify Exoddus save and load edge cases
+
+Verify the Exoddus reference with the same engine build used for Oddysee. Open
+reports describe an intermittent mine-car crash, a crash after repeated loads
+on a custom level, and off-screen workers abandoning their lever jobs after a
+restore. [Mine car #35](https://github.com/AliveTeam/alive_reversing/issues/35) · [Custom level #1551](https://github.com/AliveTeam/alive_reversing/issues/1551) · [Lever workers #1124](https://github.com/AliveTeam/alive_reversing/issues/1124)
+
+#### Acceptance
+
+- Repeat QuikSave and QuikLoad while riding a mine car and record whether the
+  car remains controllable and the game stays responsive.
+- Repeat the cycle on the reported Qt-editor level when a compatible map is
+  available. Record the map, engine build, and cycle count. The report provides
+  a screenshot, so the original map and exact sequence may need to be recovered.
+- Use the lever-worker scenario from #1124 to compare QuikLoad, named load, and
+  death. Record whether the off-screen Mudokon resumes pulling the lever.
+- Compare any failure with the pinned Exoddus reference and record which ones
+  reproduce on the current fork. Fix and retest regressions introduced by shared
+  save/load changes in this milestone.
+
 ## Dependencies
 
-Playtesting requires a runnable R.E.L.I.V.E. build and local Oddysee game data.
-The plan first evaluates upstream’s Oddysee QuikSave on `beta`. The pinned
-Exoddus source remains the parity reference. Direct retail comparison can check
-timing and edition differences when Exoddus data is available.
+Use the verified Windows beta-based build with staged Steam data. Milestone 1
+owns story status. Upstream issues provide the source reports.
+
+| Story | Prerequisite and sequencing |
+| --- | --- |
+| 1 | Use the playable Oddysee build and the pinned Exoddus reference. |
+| 2 | Reproduce on the playable fork before changing the named-load path. A comparable save can be created from local Oddysee data. |
+| 3 | Establish the checkpoint-only behavior on a stock Oddysee route. Verify it again if Story 1 changes checkpoint or death behavior. |
+| 4 | Run the current engine with staged Exoddus data. Check these cases when Story 1 or another fix changes shared save/load code. The custom-level case needs a compatible map. |
+
+The Oddysee cases can be reproduced independently on the current build. The
+scope of each fix depends on the reproduction and which behavior the reference
+build shows.

@@ -500,13 +500,13 @@ void RollingBall::CrushThingsInTheWay()
 
 void RollingBall::KillRollingBallShaker() 
 {
-    if (mRollingBallShakerId.IsValid())
+    if (auto pShaker = static_cast<RollingBallShaker*>(
+            sObjectIds.Find(mRollingBallShakerId, ReliveTypes::eRollingBallStopperShaker)))
     {
-        auto pShaker = static_cast<RollingBallShaker*>(sObjectIds.Find_Impl(mRollingBallShakerId));
         pShaker->mStopShaking = true;
         pShaker->SetDead(true);
-        mRollingBallShakerId = {};
     }
+    mRollingBallShakerId = {};
 }
 
 

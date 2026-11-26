@@ -1,0 +1,26 @@
+# Milestone 1 save and load execution
+
+[Milestone 1](../../milestones/milestone-1.md) owns story status. The authorized
+queue is [Story 2](../../milestones/milestone-1.md#story-2), then
+[Story 3](../../milestones/milestone-1.md#story-3), then
+[Story 4](../../milestones/milestone-1.md#story-4).
+
+Work takes place in the playable beta worktree on `jarryd/main`, starting at
+`370ced0ac`. The initial unstaged milestone edit adds the three requested
+stories. It is preserved as scope intake. The starting staged and untracked
+sets were empty.
+
+One implementation worker at a time. Each worker produces deterministic
+acceptance evidence and commits the approved story with commit-log after the
+coordinator checks the result. Review is selected for consequential changes.
+The user authorized one commit per story and requested an HTML report.
+No publication is part of this run.
+
+## Dispatch
+
+- Story 2 dispatch intent. The worker owns the Oddysee named-save diagnosis,
+  disposable runtime fixtures, and the narrowly scoped engine fix if reproduced.
+  The coordinator owns the milestone and delivery receipt. Model and effort
+  requested `inherit`, observed identity unknown. Receipt `story-2.json`.
+- Story 2 worker lease `/root/paramonian`.
+- Story 2 read-only review by `/root/review_paramonian`. Model and effort requested `inherit`, observed identity unknown. Reviewed source diff and stock runtime evidence.

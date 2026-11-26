@@ -1,0 +1,238 @@
+{
+  "checked": {
+    "artifact_identity": "8fbd9bc0b0470f0cb85f01de66915ccf74fb3f06ae165c7b0b409803ca75ccb0",
+    "base": "370ced0ac7fa6e64931f8d65f467dbaa329194e4",
+    "diff_identity": "88cb291b7f2b50dacfe72773eed7ab23c6abfd3a384719c36a5fa7c7fb373941",
+    "files": {
+      "CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "213b0583d0626ac1922a6589b5f1339ec2a483371413a8ceb577cd993d1db842"
+      },
+      "Source/AliveLibAO/Abe.cpp": {
+        "kind": "file",
+        "sha256": "4b418859e7b9aa7887f571e5dd9953c83ec9fc6765afa22dc65ca45c86110aca"
+      },
+      "Source/AliveLibAO/Abe.hpp": {
+        "kind": "file",
+        "sha256": "3fec9a5a4388e6e65c26101a883b9f01d510c640e884dd02e7dbcdfbb95ce3cc"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "kind": "file",
+        "sha256": "ce312d69cbda1d81ace9d89837561835ff7010f4ebc4006e4345152d9986ee26"
+      },
+      "Source/AliveLibAO/Map.hpp": {
+        "kind": "file",
+        "sha256": "4c5fd075dee4cd974283756215c7d5a7a5c7e464bf47a13ba3f2fa9dcc3b2656"
+      },
+      "Source/AliveLibAO/RollingBall.cpp": {
+        "kind": "file",
+        "sha256": "29f66b422a0b8273e630b3b2d5a5c7148a208a56e3b08f71b11cca0b69c0d717"
+      },
+      "Source/AliveLibAO/SaveGame.cpp": {
+        "kind": "file",
+        "sha256": "bb3d031f9537c918a5bd3f4d0dc242bf4e6377e1f5be8a9c7c6da397ccdc35d0"
+      },
+      "Source/AliveLibAO/SaveGame.hpp": {
+        "kind": "file",
+        "sha256": "583ea3d954db0f1eebb296ca21e2f018c35a5d7ef1b17d46cef9ab4e965c8e8c"
+      },
+      "Source/relive_lib/CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "db293be099932420e96c7eb2162165175c5201fc78ffe3772f78e8197cd7d88a"
+      },
+      "Source/relive_lib/data_conversion/AOSaveSerialization.hpp": {
+        "kind": "file",
+        "sha256": "2f5e70d600509dd65f93a451d41b39cd98ee29b815d4d2ee132b8812cc9e16b2"
+      }
+    },
+    "head": "370ced0ac7fa6e64931f8d65f467dbaa329194e4"
+  },
+  "commit_authority": "User requested each story worker use commit-log --commit after acceptance.",
+  "commit_policy": "single",
+  "decisions": [
+    "The user authorized serial delivery with an acceptance gate and one commit per story by the implementation worker.",
+    "The runtime fixture stages camera travel and positions with stock Steam game data. It uses the pause Save confirmation, the named loader, actual updates, collision rays, and the stock DeathDrop.",
+    "The original reporter save was unavailable. The older R.E.L.I.V.E. source was used for comparison."
+  ],
+  "delivery": {
+    "artifact_identity": "8d39ff606a8d8f1096cbaf500517051a0dac01553ebd1bb48b749a494f935e0d",
+    "base": "370ced0ac7fa6e64931f8d65f467dbaa329194e4",
+    "committed_files": {
+      "CMakeLists.txt": {
+        "git_blob": "6ac9ca4069875033ab809520fa73b7eb2d9cb272",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Abe.cpp": {
+        "git_blob": "a539914be3abeb4d728950f8f34ae12064d82623",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Abe.hpp": {
+        "git_blob": "4ca5721b9ed850ef10636dcd8556376e60569517",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "git_blob": "b74cdfd4126148f92e96b878264a2af836426574",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Map.hpp": {
+        "git_blob": "9bb14719104686480e3680e7b5eb5f61020d355b",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/RollingBall.cpp": {
+        "git_blob": "a8ce90d2847d467b611112653b20bfcd00d121d6",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/SaveGame.cpp": {
+        "git_blob": "ac5d8e2bae158170874207981ee0da2b71e7170a",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/SaveGame.hpp": {
+        "git_blob": "c6ef01090b4276a07ebff940a6beadf46c323388",
+        "kind": "file"
+      },
+      "Source/relive_lib/CMakeLists.txt": {
+        "git_blob": "6a9711e5be6b46ccbf4e1d87ce19fb24baa51a24",
+        "kind": "file"
+      },
+      "Source/relive_lib/data_conversion/AOSaveSerialization.hpp": {
+        "git_blob": "6d5a27c6b665c465fab97b108c91daddb2c78f52",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-1-save-load/briefing.md": {
+        "git_blob": "1afd7487b710b169be2b8ffe5bc6e63d743e3396",
+        "kind": "file"
+      },
+      "context/milestones/milestone-1.md": {
+        "git_blob": "46055c2858f8398657f6e6252de1ef009309af60",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "8a5c115fed40d187651913719af04ed784e87a4ad0d66d6fc5a0140d0ba6d27c",
+    "files": {
+      "CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "213b0583d0626ac1922a6589b5f1339ec2a483371413a8ceb577cd993d1db842"
+      },
+      "Source/AliveLibAO/Abe.cpp": {
+        "kind": "file",
+        "sha256": "4b418859e7b9aa7887f571e5dd9953c83ec9fc6765afa22dc65ca45c86110aca"
+      },
+      "Source/AliveLibAO/Abe.hpp": {
+        "kind": "file",
+        "sha256": "3fec9a5a4388e6e65c26101a883b9f01d510c640e884dd02e7dbcdfbb95ce3cc"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "kind": "file",
+        "sha256": "ce312d69cbda1d81ace9d89837561835ff7010f4ebc4006e4345152d9986ee26"
+      },
+      "Source/AliveLibAO/Map.hpp": {
+        "kind": "file",
+        "sha256": "4c5fd075dee4cd974283756215c7d5a7a5c7e464bf47a13ba3f2fa9dcc3b2656"
+      },
+      "Source/AliveLibAO/RollingBall.cpp": {
+        "kind": "file",
+        "sha256": "29f66b422a0b8273e630b3b2d5a5c7148a208a56e3b08f71b11cca0b69c0d717"
+      },
+      "Source/AliveLibAO/SaveGame.cpp": {
+        "kind": "file",
+        "sha256": "bb3d031f9537c918a5bd3f4d0dc242bf4e6377e1f5be8a9c7c6da397ccdc35d0"
+      },
+      "Source/AliveLibAO/SaveGame.hpp": {
+        "kind": "file",
+        "sha256": "583ea3d954db0f1eebb296ca21e2f018c35a5d7ef1b17d46cef9ab4e965c8e8c"
+      },
+      "Source/relive_lib/CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "db293be099932420e96c7eb2162165175c5201fc78ffe3772f78e8197cd7d88a"
+      },
+      "Source/relive_lib/data_conversion/AOSaveSerialization.hpp": {
+        "kind": "file",
+        "sha256": "2f5e70d600509dd65f93a451d41b39cd98ee29b815d4d2ee132b8812cc9e16b2"
+      },
+      "context/_boss-runs/milestone-1-save-load/briefing.md": {
+        "kind": "file",
+        "sha256": "8354ef2e39d92968dcc93271fa6a205f41e286150bd0d857e1da8cc449c817e6"
+      },
+      "context/milestones/milestone-1.md": {
+        "kind": "file",
+        "sha256": "4da60c906f1b07393fd01bc406d02f525209040a4a66df5b5cb65431cb94349c"
+      }
+    },
+    "head": "370ced0ac7fa6e64931f8d65f467dbaa329194e4"
+  },
+  "evidence": {
+    "baseline_log_sha256": "D979D50BB0D9E43C132B0901F0386625A891842626F7B621E49379A830543593",
+    "checks": [
+      {
+        "artifact_identity": "8fbd9bc0b0470f0cb85f01de66915ccf74fb3f06ae165c7b0b409803ca75ccb0",
+        "command": "cmake --build build --config Debug --target relive relive_lib_tests --parallel 6",
+        "outcome": "PASS",
+        "result": "Uninstrumented Windows x64 Debug build. relive.exe SHA-256 B89597064C7C87496487F7CEF5CA93788C3C00EFC6AECE0BACF1A86E59246108."
+      },
+      {
+        "artifact_identity": "8fbd9bc0b0470f0cb85f01de66915ccf74fb3f06ae165c7b0b409803ca75ccb0",
+        "command": "ctest --test-dir build -C Debug -R ^relive_lib_tests$ --output-on-failure",
+        "outcome": "PASS",
+        "result": "1/1 passed with the Debug executable directory on PATH."
+      },
+      {
+        "artifact_identity": "8fbd9bc0b0470f0cb85f01de66915ccf74fb3f06ae165c7b0b409803ca75ccb0",
+        "command": "RELIVE_STORY2=run SDL_AUDIODRIVER=dummy verified-fixture.exe AO -max_fps=120",
+        "log": "build/story-2-paramonian/fixed-scenario.txt",
+        "log_sha256": "A14EFE2DF8F6ED94EEB338F7875AA1BA4B8A0FBA173A086D10C92005735FB8BF",
+        "outcome": "PASS",
+        "result": "Stock Paramonian Temple path 2. Named pre-trigger save returned to camera 6 with visible Abe. At camera 12 the Paramite pressed 119 and stopper released 120. All 3 loads of the camera 13 save kept the camera 12 wall raycast clear. Legacy JSON after modern JSON recovered stock closed room. Stock DeathDrop in camera 14 returned to camera 13 with manual slot empty."
+      },
+      {
+        "artifact_identity": "8fbd9bc0b0470f0cb85f01de66915ccf74fb3f06ae165c7b0b409803ca75ccb0",
+        "command": "RELIVE_STORY2=fresh SDL_AUDIODRIVER=dummy verified-fixture.exe AO -max_fps=120",
+        "log": "build/story-2-paramonian/fixed-fresh.txt",
+        "log_sha256": "89C80844D479564091E829C442445547B05117DFDF975EB906D6104B15E2C388",
+        "outcome": "PASS",
+        "result": "Fresh process restored visible Abe, switches 119 and 120, and first death returned to the named checkpoint."
+      },
+      {
+        "artifact_identity": "8fbd9bc0b0470f0cb85f01de66915ccf74fb3f06ae165c7b0b409803ca75ccb0",
+        "command": "RELIVE_STORY2=existing SDL_AUDIODRIVER=dummy verified-fixture.exe AO -max_fps=120",
+        "log": "build/story-2-paramonian/fixed-existing.txt",
+        "log_sha256": "044BD82CD6C63A917EDD4789A4A202EC183EF0210022A9CC7B7F8EEE7EFA2ABF",
+        "outcome": "PASS",
+        "result": "Fresh process loaded legacy beta JSON with a visible Abe and unchanged stock puzzle defaults."
+      },
+      {
+        "artifact_identity": "8fbd9bc0b0470f0cb85f01de66915ccf74fb3f06ae165c7b0b409803ca75ccb0",
+        "command": "git diff --check",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "The user authorized serial delivery with an acceptance gate and one commit per story by the implementation worker.",
+      "The runtime fixture stages camera travel and positions with stock Steam game data. It uses the pause Save confirmation, the named loader, actual updates, collision rays, and the stock DeathDrop.",
+      "The original reporter save was unavailable. The older R.E.L.I.V.E. source was used for comparison."
+    ],
+    "fixture_sha256": "04D9B4E4B4F37D6EC93B13FE11DF6FB41CD134386A424584F6DF9D2DDCFF0C98",
+    "review": {
+      "artifact_identity": "8fbd9bc0b0470f0cb85f01de66915ccf74fb3f06ae165c7b0b409803ca75ccb0",
+      "outcome": "PASS",
+      "result": "Reviewed the checkpoint boundary, deferred restoration, JSON compatibility, original converter layout, map refresh and runtime evidence. No release-blocking finding.",
+      "worker": "/root/review_paramonian"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-1-save-load/briefing.md": {
+      "kind": "file",
+      "sha256": "ea9e6598d7e628158737d38466a98848e46be5bb439efbe6bea1aaed132c6492"
+    },
+    "context/milestones/milestone-1.md": {
+      "kind": "file",
+      "sha256": "36225c58502a1efa4b8ee327608f48236a762f69d49855a891a51086aeda0d1e"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-1-save-load/story-2.json",
+  "repo": "D:\\Games\\ai-game-projects\\alive_reversing-beta",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-1.md#story-2",
+  "transaction_id": "44bbddad208b42a19501ec20ec88edc9"
+}

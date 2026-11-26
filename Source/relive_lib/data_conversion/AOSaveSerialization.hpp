@@ -233,6 +233,17 @@ NLOHMANN_JSON_SERIALIZE_ENUM(eElumMotions, {
     {eElumMotions::Motion_50_Knockback, "knockback"},
 })
 
+inline void to_json(nlohmann::json& j, const NamedSaveWorld::TlvState& p)
+{
+    j = {{"destroyed", p.mDestroyed}, {"meaning", p.mMeaning}};
+}
+
+inline void from_json(const nlohmann::json& j, NamedSaveWorld::TlvState& p)
+{
+    j.at("destroyed").get_to(p.mDestroyed);
+    j.at("meaning").get_to(p.mMeaning);
+}
+
 inline void to_json(nlohmann::json& j, const SaveData& p)
 {
     j = nlohmann::json{
@@ -300,6 +311,13 @@ inline void to_json(nlohmann::json& j, const SaveData& p)
         {"current_controller_idx", p.mCurrentControllerIdx},
         {"save_buffer", p.field_2B0_pSaveBuffer},
     };
+    if (p.mNamedSaveWorld)
+    {
+        j["world"] = {
+            {"switch_states", p.mNamedSaveWorld->mSwitchStates.mData},
+            {"tlvs", p.mNamedSaveWorld->mTlvs},
+        };
+    }
 }
 
 inline void from_json(const nlohmann::json& j, SaveData& p)
@@ -367,6 +385,16 @@ inline void from_json(const nlohmann::json& j, SaveData& p)
     j.at("death_gas_timer").get_to(p.mDeathGasTimer);
     j.at("current_controller_idx").get_to(p.mCurrentControllerIdx);
     j.at("save_buffer").get_to(p.field_2B0_pSaveBuffer);
+    if (const auto world = j.find("world"); world != j.end())
+    {
+        auto& state = p.mNamedSaveWorld.emplace();
+        world->at("switch_states").get_to(state.mSwitchStates.mData);
+        world->at("tlvs").get_to(state.mTlvs);
+    }
+    else
+    {
+        p.mNamedSaveWorld.reset();
+    }
 }
 
 

@@ -73,7 +73,6 @@ namespace AO {
 s16 gAbeInvulnerableCheat = 0;
 s16 gAbeInvisibleCheat = 0;
 
-extern SaveData gSaveBuffer;
 
 using TAbeMotionFunction = decltype(&Abe::Motion_0_Idle);
 
@@ -2380,6 +2379,7 @@ void Abe::VOnTlvCollision(TlvIterator tlvIterator)
                     GameEnderController::gRestartRuptureFarmsSavedMuds = gRescuedMudokons;
                 }
 
+                SaveGame::CaptureCheckpoint(mMap);
                 QuikSave::SaveCheckpoint(mMap);
 
                 const FP camXPos = FP_NoFractional(gScreenManager->CamXPos());

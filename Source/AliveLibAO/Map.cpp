@@ -10,6 +10,7 @@
 #include "../relive_lib/GameObjects/BaseAliveGameObject.hpp"
 #include "Abe.hpp"
 #include "QuikSave.hpp"
+#include "SaveGame.hpp"
 #include "../relive_lib/PsxDisplay.hpp"
 #include "AmbientSound.hpp"
 #include "../relive_lib/GameObjects/BackgroundMusic.hpp"
@@ -355,6 +356,16 @@ ScreenChangeResult Map::GoTo_Camera()
     return ScreenChangeResult::eWaiting;
 }
 
+void Map::SetPendingNamedSave(const SaveData& save)
+{
+    mPendingNamedSave = &save;
+}
+
+void Map::VClearPendingSaveRestore()
+{
+    mPendingNamedSave = nullptr;
+}
+
 ScreenChangeResult Map::StartLoadCamera()
 {
     // NOTE: None check changed to match AE
@@ -508,6 +519,11 @@ void Map::ContinueLoadCamera()
         mPendingSaveRestore = nullptr;
     }
 
+    if (mPendingNamedSave)
+    {
+        SaveGame::RestoreNamedWorld(*mPendingNamedSave, *this);
+    }
+
     // Copy camera array and blank out the source
     for (s32 i = 0; i < ALIVE_COUNTOF(mCurrentCameras); i++)
     {
@@ -579,6 +595,13 @@ void Map::FinishLoadCamera()
         {
             gElum->VCheckCollisionLineStillValid(10);
         }
+    }
+
+    if (mPendingNamedSave)
+    {
+        // Main-menu load installs a checkpoint for the first death after loading.
+        mPendingNamedSave = nullptr;
+        QuikSave::SaveCheckpoint(*this);
     }
 
     Create_FG1s();
