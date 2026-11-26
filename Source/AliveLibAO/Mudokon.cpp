@@ -4407,7 +4407,10 @@ void Mudokon::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManager
         pMud->mPersist = pState->mPersist;
         pMud->mBit7_Unknown = pState->mBit7_Unknown;
         pMud->mBit8_Unknown = pState->mBit8_Unknown;
-        pMud->mAlerted = pState->mAlerted;
+        if (pState->mAlerted)
+        {
+            pMud->AddAlerted();
+        }
         pMud->mGiveRingWithoutPassword = pState->mGiveRingWithoutPassword;
         pMud->mDeaf = pState->mDeaf;
         pMud->field_184 = pState->mJob184;
