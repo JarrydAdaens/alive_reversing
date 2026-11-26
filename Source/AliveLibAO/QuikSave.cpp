@@ -50,6 +50,18 @@ namespace AO {
 
 Quicksave QuikSave::gActiveQuicksaveData;
 
+bool QuikSave::HasActiveSave()
+{
+    return gActiveQuicksaveData.mWorldInfo.mLevel != EReliveLevelIds::eNone;
+}
+
+void QuikSave::ClearActiveSave()
+{
+    gActiveQuicksaveData.mWorldInfo = {};
+    gActiveQuicksaveData.mObjectsStateData.WriteRewind();
+    gActiveQuicksaveData.mObjectBlyData.WriteRewind();
+}
+
 void QuikSave::SaveWorldInfo(QuicksaveWorldInfoBase& pInfo, BaseMap& map)
 {
     const PSX_RECT rect = sControlledCharacter->VGetBoundingRect();
@@ -106,6 +118,11 @@ void QuikSave::DoQuicksave(BaseMap& map)
 
 void QuikSave::LoadActive(BaseMap& map)
 {
+    if (!HasActiveSave())
+    {
+        return;
+    }
+
     map.GetResourceManager().RequestLoadingWait(LoadingIcon::eNow);
 
     DestroyObjects();

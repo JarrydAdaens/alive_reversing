@@ -48,6 +48,8 @@ struct Quicksave final : PendingObjectRestoreData
 class QuikSave final
 {
 public:
+    static bool HasActiveSave();
+    static void ClearActiveSave();
     static void DoQuicksave(BaseMap& map);
     static void LoadActive(BaseMap& map);
     static void SaveWorldInfo(QuicksaveWorldInfoBase& pInfo, BaseMap& map);

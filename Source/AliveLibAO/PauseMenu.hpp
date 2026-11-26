@@ -26,7 +26,7 @@ public:
         u8 mBlue;
         s8 field_B;
     };
-    void DrawEntries(OrderingTable& ot, PauseEntry* entries, s16 compilerhack, s32 polyOffset);
+    void DrawEntries(OrderingTable& ot, const PauseEntry* entries, s16 selectedEntryId, s32 polyOffset);
 
     FontContext mFontContext;
     PalResource mPal;

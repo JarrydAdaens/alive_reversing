@@ -26,6 +26,11 @@ PauseMenu* gPauseMenu = nullptr;
 PauseMenu::PauseMenu(ResourceManagerWrapper& resMan, BaseMap& map)
     : BaseAnimatedWithPhysicsGameObject(0, resMan, map)
 {
+    // The pause object survives quick loads and checkpoint restores within a game.
+    QuikSave::ClearActiveSave();
+    gQuicksave_SaveNextFrame = false;
+    gQuicksave_LoadNextFrame = false;
+
     SetType(ReliveTypes::ePauseMenu);
     SetUpdateDelay(25);
 
@@ -90,10 +95,29 @@ enum PauseMenuPages
     eQuit_3 = 3
 };
 
+enum class PauseOption : s16
+{
+    eContinue,
+    eQuikSave,
+    eQuikLoad,
+    eSave,
+    eControls,
+    eQuit
+};
+
+static s16 MovePauseSelection(s16 selection, s16 direction)
+{
+    constexpr s16 optionCount = static_cast<s16>(PauseOption::eQuit) + 1;
+    const auto nextOption = static_cast<s16>((selection + direction + optionCount) % optionCount);
+    if (nextOption == static_cast<s16>(PauseOption::eQuikLoad) && !QuikSave::HasActiveSave())
+    {
+        return static_cast<s16>(nextOption + direction);
+    }
+    return nextOption;
+}
+
 void PauseMenu::VUpdate()
 {
-    // TODO: AO::QuikSave only saves/restores TLV bly flags so far, not
-    // per-object or world-position state - see AliveLibAO/QuikSave.cpp.
     if (gQuicksave_SaveNextFrame)
     {
         gQuicksave_SaveNextFrame = false;
@@ -167,35 +191,19 @@ ModalState PauseMenu::VModalUpdate()
         field_11E_selected_glow += field_120_selected_glow_counter;
     }
 
-    enum Page1Selectables
-    {
-        eContinue_0 = 0,
-        eSave_1 = 1,
-        eControls_2 = 2,
-        eQuit_3 = 3
-    };
-
     switch (field_126_page)
     {
         case PauseMenuPages::ePause_0:
         {
             if (Input().IsAnyPressed(InputCommands::eCheatMode | InputCommands::eDown))
             {
-                field_124++;
-                if (field_124 > 3)
-                {
-                    field_124 = 0;
-                }
+                field_124 = MovePauseSelection(field_124, 1);
                 SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
             }
 
             if (Input().IsAnyPressed(InputCommands::eUp))
             {
-                field_124--;
-                if (field_124 < 0)
-                {
-                    field_124 = 3;
-                }
+                field_124 = MovePauseSelection(field_124, -1);
                 SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
             }
 
@@ -215,16 +223,28 @@ ModalState PauseMenu::VModalUpdate()
 #endif
             if (optionClicked)
             {
-                switch (field_124)
+                const auto option = static_cast<PauseOption>(field_124);
+                switch (option)
                 {
-                    case Page1Selectables::eContinue_0:
+                    case PauseOption::eQuikLoad:
+                        if (!QuikSave::HasActiveSave())
+                        {
+                            break;
+                        }
+                        [[fallthrough]];
+                    case PauseOption::eQuikSave:
+                        // The gameplay update services menu requests and F5/F6 alike.
+                        gQuicksave_SaveNextFrame = option == PauseOption::eQuikSave;
+                        gQuicksave_LoadNextFrame = option == PauseOption::eQuikLoad;
+                        [[fallthrough]];
+                    case PauseOption::eContinue:
                     {
                         field_11C = 0;
                         SFX_Play_Pitch(relive::SoundEffects::PossessEffect, 40, 2400);
                         SND_Restart(mMap);
                         break;
                     }
-                    case Page1Selectables::eSave_1:
+                    case PauseOption::eSave:
                     {
                         field_126_page = PauseMenuPages::eSave_1;
                         field_12C = 0;
@@ -266,14 +286,14 @@ ModalState PauseMenu::VModalUpdate()
 #endif
                         break;
                     }
-                    case Page1Selectables::eControls_2:
+                    case PauseOption::eControls:
                     {
                         field_126_page = PauseMenuPages::eControls_2;
                         field_128_controller_id = 0;
                         SfxPlayMono(relive::SoundEffects::IngameTransition, 90);
                         break;
                     }
-                    case Page1Selectables::eQuit_3:
+                    case PauseOption::eQuit:
                     {
                         field_126_page = PauseMenuPages::eQuit_3;
                         field_124 = 0;
@@ -474,11 +494,13 @@ ModalState PauseMenu::VModalUpdate()
     return ModalState::eRunning;
 }
 
-PauseMenu::PauseEntry pauseEntries_4CDE50[6] = {
-    {184, 85, "CONTINUE", 128u, 16u, 255u, '\x01'},
-    {184, 110, "SAVE", 128u, 16u, 255u, '\x01'},
-    {184, 135, "CONTROLS", 128u, 16u, 255u, '\x01'},
-    {184, 160, "QUIT", 128u, 16u, 255u, '\x01'},
+static constexpr PauseMenu::PauseEntry kPauseEntries[] = {
+    {184, 66, "CONTINUE", 128u, 16u, 255u, '\x01'},
+    {184, 88, "QUIKSAVE", 128u, 16u, 255u, '\x01'},
+    {184, 110, "QUIKLOAD", 128u, 16u, 255u, '\x01'},
+    {184, 132, "SAVE", 128u, 16u, 255u, '\x01'},
+    {184, 154, "CONTROLS", 128u, 16u, 255u, '\x01'},
+    {184, 176, "QUIT", 128u, 16u, 255u, '\x01'},
     {184, 42, "- paused -", 228u, 116u, 99u, '\x01'},
     {0, 0, nullptr, 0u, 0u, 0u, '\0'}};
 
@@ -562,7 +584,7 @@ PauseMenu::PauseEntry keyboardGameSpeak_4CE0D0[21] = {
     {202, 170, "8", 160u, 160u, 160u, '\0'},
     {0, 0, nullptr, 0u, 0u, 0u, '\0'}};
 
-void PauseMenu::DrawEntries(OrderingTable& ot, PauseEntry* entry, s16 selectedEntryId, s32 polyOffset = 0)
+void PauseMenu::DrawEntries(OrderingTable& ot, const PauseEntry* entry, s16 selectedEntryId, s32 polyOffset = 0)
 {
     for (s16 entryId = 0; entry[entryId].field_4_strBuf; ++entryId)
     {
@@ -600,6 +622,9 @@ void PauseMenu::DrawEntries(OrderingTable& ot, PauseEntry* entry, s16 selectedEn
         {
             clampedFontWidth = entry[entryId].x;
         }
+        const bool disabled = entry == kPauseEntries
+            && entryId == static_cast<s16>(PauseOption::eQuikLoad)
+            && !QuikSave::HasActiveSave();
         polyOffset = field_E4_font.DrawString(
             ot,
             formattedString,
@@ -609,9 +634,9 @@ void PauseMenu::DrawEntries(OrderingTable& ot, PauseEntry* entry, s16 selectedEn
             1,
             0,
             Layer::eLayer_Menu_41,
-            static_cast<u8>(colourOffset + entry[entryId].mRed),
-            static_cast<u8>(colourOffset + entry[entryId].mGreen),
-            static_cast<u8>(colourOffset + entry[entryId].mBlue),
+            disabled ? 80u : static_cast<u8>(colourOffset + entry[entryId].mRed),
+            disabled ? 80u : static_cast<u8>(colourOffset + entry[entryId].mGreen),
+            disabled ? 80u : static_cast<u8>(colourOffset + entry[entryId].mBlue),
             polyOffset,
             FP_FromInteger(1),
             640,
@@ -640,10 +665,10 @@ void PauseMenu::VRender(OrderingTable& ot)
         case PauseMenuPages::ePause_0:
         case PauseMenuPages::eQuit_3:
         {
-            PauseEntry* entries = &quitEntries_4CDEA8[0];
+            const PauseEntry* entries = &quitEntries_4CDEA8[0];
             if (field_126_page != PauseMenuPages::eQuit_3)
             {
-                entries = &pauseEntries_4CDE50[0];
+                entries = kPauseEntries;
             }
             char_type cameraNameBuffer[48] = {};
             Path_Format_CameraName(

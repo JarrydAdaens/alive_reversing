@@ -18,7 +18,7 @@ tracks the status of the feature.
 
 | # | Story | Type | Status |
 | --- | --- | --- | --- |
-| 1 | [Quick save and quick load in Oddysee](#story-1) | Feature | Not started |
+| 1 | [Quick save and quick load in Oddysee](#story-1) | Feature | In progress |
 
 ## Stories
 
@@ -48,10 +48,14 @@ and upstream contribution notes.
   descendants on 2026-11-26. Two additional listings returned 404. Sean Horton’s
   `audio` branch inherits the beta implementation. MrSapps’s related branches
   include an automation variant. [Sean Horton’s branch](https://github.com/sean-horton/alive_reversing/tree/0a67b300a43c6a0f05a35c0fc53653e0f60223b0) · [MrSapps’s automation branch](https://github.com/MrSapps/alive_reversing/tree/4da137865efc30af780fb42e1de8d38a2543a8b6)
-- The beta restores a separate checkpoint on death, has no dedicated pause-menu
+- The upstream beta restores a separate checkpoint on death, has no dedicated pause-menu
   QuikSave or QuikLoad actions, and writes named saves as JSON. Continue the staged
   playtest on the beta-based fork to check which gaps remain.
   [Beta evaluation steps](../implementation-plans/milestone-1/oddysee-quiksave/plan.md#0-evaluate-the-existing-beta)
+
+The fork's pause menu now offers QuikSave and QuikLoad. The Windows playtest
+verified both directions of interoperability with F5/F6 and the empty-slot
+state. [Playtest record](../implementation-plans/milestone-1/oddysee-quiksave/plan.md#evidence-and-execution-record)
 
 #### Acceptance
 
