@@ -22,7 +22,7 @@ and load behavior where it serves as the reference for Oddysee.
 | 1 | [Quick save and quick load in Oddysee](#story-1) | Feature | In progress |
 | 2 | [Keep the Paramonian Temple route playable after loading](#story-2) | Bug | Done |
 | 3 | [Restore Elum after a cross-path checkpoint death](#story-3) | Bug | Done |
-| 4 | [Verify Exoddus save and load edge cases](#story-4) | Investigation | Not started |
+| 4 | [Verify Exoddus save and load edge cases](#story-4) | Investigation | Partially verified |
 
 ## Stories
 
@@ -152,6 +152,23 @@ restore. [Mine car #35](https://github.com/AliveTeam/alive_reversing/issues/35) 
 - Compare any failure with the pinned Exoddus reference and record which ones
   reproduce on the current fork. Fix and retest regressions introduced by shared
   save/load changes in this milestone.
+
+#### Verification
+
+- Five stock Mines path 5, camera 2 sessions produced 120 successful
+  mine-car reloads. Right drove the restored car on every cycle.
+- The available edited Brewery map passed 24 F5/F6 cycles. The map, save,
+  and sequence for the original Qt-editor report remain unavailable.
+- In the reported Brewery fixture, the pinned Exoddus build reproduced
+  off-screen lever failure after QuikLoad, named load, and death. Native
+  beta saves reproduced it after QuikLoad and named load. The no-load beta
+  control pulled the lever at 60 frames. The beta death fixture reached
+  zero health after triggering a drill and produced no healthy respawn
+  observation.
+- The original-save beta import exposed separate portal and UXB reference
+  faults. Native beta saves were used for the lever comparison. This
+  investigation changes documentation and evidence.
+  [Execution receipt](../_boss-runs/milestone-1-save-load/story-4.json)
 
 ## Dependencies
 

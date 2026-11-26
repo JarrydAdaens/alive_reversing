@@ -1,0 +1,257 @@
+{
+  "checked": {
+    "artifact_identity": "e200f690f01eb7405da0efb960a93e848645baa279c6356d14a524830ba90e0d",
+    "base": "8d7eada3cf57b4469b8a7ed5140779fe49a894a3",
+    "diff_identity": "e200f690f01eb7405da0efb960a93e848645baa279c6356d14a524830ba90e0d",
+    "files": {
+      "CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "213b0583d0626ac1922a6589b5f1339ec2a483371413a8ceb577cd993d1db842"
+      },
+      "Source/AliveLibAE/Abe.cpp": {
+        "kind": "file",
+        "sha256": "399935e0ee0ba2a68d1f83a35b844449142e70de490277cae3b0d2899574002d"
+      },
+      "Source/AliveLibAE/MineCar.cpp": {
+        "kind": "file",
+        "sha256": "dfe37e2e0f570bf6ef533748cdbb863d1c6ce59f07b1004aaba59e59f832f44a"
+      },
+      "Source/AliveLibAE/Mudokon.cpp": {
+        "kind": "file",
+        "sha256": "913649c09276dc7603dce06ca9f34c25d2775bc15dba3d70f95c10d8303b95f1"
+      },
+      "Source/AliveLibAE/PauseMenu.cpp": {
+        "kind": "file",
+        "sha256": "dba9a076e617026aa6c41bd9fe522f6b86da009ac41546999848374fc0aa960e"
+      },
+      "Source/AliveLibAE/QuikSave.cpp": {
+        "kind": "file",
+        "sha256": "42ef72f97efdfc60a285a9eb386e379fb8df32d093edb79620fa888fc871d889"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "kind": "file",
+        "sha256": "6a6fa7acf57e1af3dd68d32fad72e030429bb8e03eef6df1806d8b916f3acb0a"
+      },
+      "Source/relive_lib/data_conversion/AESaveConverter.cpp": {
+        "kind": "file",
+        "sha256": "c15725da831c7492ea8c13a787f80f2316569cb66e331ae86371e7d260eec19b"
+      },
+      "Source/relive_lib/data_conversion/AESaveConverter.hpp": {
+        "kind": "file",
+        "sha256": "6757bea162fc5b7af0a454855ec006008d6e860e0444fa0e8839d40905cbea3b"
+      }
+    },
+    "head": "8d7eada3cf57b4469b8a7ed5140779fe49a894a3"
+  },
+  "commit_authority": "User requested each story worker use commit-log --commit after acceptance.",
+  "commit_policy": "single",
+  "decisions": [
+    "Commit the verified investigation results. Milestone Story 4 remains partially verified because the beta death route did not reach a healthy restore.",
+    "No production change. The confirmed Exoddus lever failure also occurs in the pinned upstream reference. The 2022 custom-map report provides only a screenshot, so the analogous test used the attached Brewery map."
+  ],
+  "delivery": {
+    "artifact_identity": "6010cf7a2c4a1ec4d4d7b04a15ce4beb13c73d16d694d4cc97bc4fbc40af3046",
+    "base": "8d7eada3cf57b4469b8a7ed5140779fe49a894a3",
+    "committed_files": {
+      "CMakeLists.txt": {
+        "git_blob": "6ac9ca4069875033ab809520fa73b7eb2d9cb272",
+        "kind": "file"
+      },
+      "Source/AliveLibAE/Abe.cpp": {
+        "git_blob": "c39a488392e151402e7877182084d5ab319e05c4",
+        "kind": "file"
+      },
+      "Source/AliveLibAE/MineCar.cpp": {
+        "git_blob": "0b8cd4c93a1979b528b32061b8610c5a01d0c9d6",
+        "kind": "file"
+      },
+      "Source/AliveLibAE/Mudokon.cpp": {
+        "git_blob": "129a0d9d0958a2bec6dbd48ea503403dae5e4c6d",
+        "kind": "file"
+      },
+      "Source/AliveLibAE/PauseMenu.cpp": {
+        "git_blob": "7ba625eb73dff5bcf3eccd477d2b2190e82c6406",
+        "kind": "file"
+      },
+      "Source/AliveLibAE/QuikSave.cpp": {
+        "git_blob": "1a87a8d956f83a85d32cb2760a4b0c3e24542cd1",
+        "kind": "file"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "git_blob": "081feab9553d5effb95b1fca0045fd5a7b5b65bf",
+        "kind": "file"
+      },
+      "Source/relive_lib/data_conversion/AESaveConverter.cpp": {
+        "git_blob": "27d1ce15640af392047fde6554da8850d2625772",
+        "kind": "file"
+      },
+      "Source/relive_lib/data_conversion/AESaveConverter.hpp": {
+        "git_blob": "4b6b0ba1c934be3c829b2054bafa120de233b62a",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-1-save-load/briefing.md": {
+        "git_blob": "40d586161600331990a20df45c8443a04296d43f",
+        "kind": "file"
+      },
+      "context/milestones/milestone-1.md": {
+        "git_blob": "d7f42f741ac557f6b0da3e81516c59fa69350d4f",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "c3700fcd34456ffef65b2cb826ac702be816232b6aff35180f2c82202b648e94",
+    "files": {
+      "CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "213b0583d0626ac1922a6589b5f1339ec2a483371413a8ceb577cd993d1db842"
+      },
+      "Source/AliveLibAE/Abe.cpp": {
+        "kind": "file",
+        "sha256": "399935e0ee0ba2a68d1f83a35b844449142e70de490277cae3b0d2899574002d"
+      },
+      "Source/AliveLibAE/MineCar.cpp": {
+        "kind": "file",
+        "sha256": "dfe37e2e0f570bf6ef533748cdbb863d1c6ce59f07b1004aaba59e59f832f44a"
+      },
+      "Source/AliveLibAE/Mudokon.cpp": {
+        "kind": "file",
+        "sha256": "913649c09276dc7603dce06ca9f34c25d2775bc15dba3d70f95c10d8303b95f1"
+      },
+      "Source/AliveLibAE/PauseMenu.cpp": {
+        "kind": "file",
+        "sha256": "dba9a076e617026aa6c41bd9fe522f6b86da009ac41546999848374fc0aa960e"
+      },
+      "Source/AliveLibAE/QuikSave.cpp": {
+        "kind": "file",
+        "sha256": "42ef72f97efdfc60a285a9eb386e379fb8df32d093edb79620fa888fc871d889"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "kind": "file",
+        "sha256": "6a6fa7acf57e1af3dd68d32fad72e030429bb8e03eef6df1806d8b916f3acb0a"
+      },
+      "Source/relive_lib/data_conversion/AESaveConverter.cpp": {
+        "kind": "file",
+        "sha256": "c15725da831c7492ea8c13a787f80f2316569cb66e331ae86371e7d260eec19b"
+      },
+      "Source/relive_lib/data_conversion/AESaveConverter.hpp": {
+        "kind": "file",
+        "sha256": "6757bea162fc5b7af0a454855ec006008d6e860e0444fa0e8839d40905cbea3b"
+      },
+      "context/_boss-runs/milestone-1-save-load/briefing.md": {
+        "kind": "file",
+        "sha256": "a7d72f676d1d68496474deaa97db896f6df0832bef3154f2bc51c9e7aef80283"
+      },
+      "context/milestones/milestone-1.md": {
+        "kind": "file",
+        "sha256": "6209fc0f5e4a821dcc24b76fe3e9a9d7eb571562c5e79cdce234a6139637dbf4"
+      }
+    },
+    "head": "8d7eada3cf57b4469b8a7ed5140779fe49a894a3"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "e200f690f01eb7405da0efb960a93e848645baa279c6356d14a524830ba90e0d",
+        "command": "build/story-4-exoddus/run-fixture.ps1 -Fixture play -Executable beta-mine-fixture.exe -Modes mine (five launches)",
+        "outcome": "PASS",
+        "result": "Stock Mines P5C2. Five saves in motion, 24 F6 reloads each. All 120 cycles restored occupied car control and input moved the car x455 to x462."
+      },
+      {
+        "artifact_identity": "e200f690f01eb7405da0efb960a93e848645baa279c6356d14a524830ba90e0d",
+        "command": "build/story-4-exoddus/run-fixture.ps1 -Fixture lever-reference -Executable reference-verified-fixture.exe -Modes control,quick,named,death -Prefix master",
+        "outcome": "PASS",
+        "result": "Pinned upstream master with exact attachment. Switch 14 was 1 after 180 frames without restore and 0 after each of QuikLoad, named load, and death. The bug reproduced."
+      },
+      {
+        "artifact_identity": "e200f690f01eb7405da0efb960a93e848645baa279c6356d14a524830ba90e0d",
+        "command": "build/story-4-exoddus/run-fixture.ps1 -Fixture lever-beta -Executable beta-native-fixture.exe -Modes quick,named,custombrew -Prefix native-final",
+        "outcome": "PASS",
+        "result": "On reporter Brewery map with native beta snapshots, switch 14 was 0 after 180 frames off-screen following QuikLoad and named load, and 1 when Abe returned. Comparable edited map completed 24 F5/F6 cycles with Abe alive at P2C15."
+      },
+      {
+        "artifact_identity": "e200f690f01eb7405da0efb960a93e848645baa279c6356d14a524830ba90e0d",
+        "command": "git diff --name-only 155ae1d2637f21ae4762b012f6585acb4b962a41..HEAD -- Source CMakeLists.txt",
+        "outcome": "PASS",
+        "result": "Fork source changes apply to Oddysee. Exoddus runtime and converter match the adopted beta pin."
+      },
+      {
+        "artifact_identity": "e200f690f01eb7405da0efb960a93e848645baa279c6356d14a524830ba90e0d",
+        "command": "cmake --build build --config Debug --target relive relive_lib_tests --parallel 6",
+        "outcome": "PASS",
+        "result": "Windows Debug production build with test hooks removed. relive.exe SHA-256 EF71ACEDCA5C9A1672926171498F8FD56B7C3215D6E48B996BBB7E80A178ECD9."
+      },
+      {
+        "artifact_identity": "e200f690f01eb7405da0efb960a93e848645baa279c6356d14a524830ba90e0d",
+        "command": "ctest --test-dir build -C Debug -R ^relive_lib_tests$ --output-on-failure",
+        "outcome": "PASS",
+        "result": "1/1 passed."
+      },
+      {
+        "artifact_identity": "e200f690f01eb7405da0efb960a93e848645baa279c6356d14a524830ba90e0d",
+        "command": "git diff --exit-code -- Source",
+        "outcome": "PASS",
+        "result": "Both worktrees have no production diff from their respective HEAD."
+      },
+      {
+        "artifact_identity": "e200f690f01eb7405da0efb960a93e848645baa279c6356d14a524830ba90e0d",
+        "command": "git diff --check",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Commit the verified investigation results. Milestone Story 4 remains partially verified because the beta death route did not reach a healthy restore.",
+      "No production change. The confirmed Exoddus lever failure also occurs in the pinned upstream reference. The 2022 custom-map report provides only a screenshot, so the analogous test used the attached Brewery map."
+    ],
+    "log_sha256": {
+      "first-stock-story4-mine.txt": "F43E1C607AA67AA703B375DBAEBAD90BFCE605926017AF9A3049E592E98558C3",
+      "master-story4-ref-control.txt": "4CA397D8B946E2149731249C5EE85BBA85D823984ECB1DEA17B2A961CE7CFFEA",
+      "master-story4-ref-death.txt": "F3348C6C493B48803E73B688C59BD50924F5D469553394CC8B3797C68831FE6A",
+      "master-story4-ref-named.txt": "B8A6D52CE5DA03E7E732BAD8713CD72571C5CE4D65FD6D563F2152BF982A2EF2",
+      "master-story4-ref-quick.txt": "B8A6D52CE5DA03E7E732BAD8713CD72571C5CE4D65FD6D563F2152BF982A2EF2",
+      "native-drill-story4-control.txt": "15CC57A45A812A57CC69B429B79BF57265D821DEAF6565AFEB37501822A9008D",
+      "native-drill-story4-death.txt": "183550C1E25B135FBDBB887847B74F26A96B5B8E67F488B45430F34AF2222028",
+      "native-final-story4-custombrew.txt": "5A9574F51F0C9BD9B5B6AD22D713C97F2DE74CB5F78493510CF600DB3375EB4C",
+      "native-final-story4-named.txt": "CBA25052ED04D2D72F4118A1231CB6F9E62E2E9E8ED7429641E00961AAC58D84",
+      "native-final-story4-quick.txt": "E902A04B9B00509F65570C9B5C00A0DDC2A2036082ED1F931C80855BD8E7CF4B",
+      "stock-mine-1-story4-mine.txt": "F43E1C607AA67AA703B375DBAEBAD90BFCE605926017AF9A3049E592E98558C3",
+      "stock-mine-2-story4-mine.txt": "F43E1C607AA67AA703B375DBAEBAD90BFCE605926017AF9A3049E592E98558C3",
+      "stock-mine-3-story4-mine.txt": "F43E1C607AA67AA703B375DBAEBAD90BFCE605926017AF9A3049E592E98558C3",
+      "stock-mine-4-story4-mine.txt": "F43E1C607AA67AA703B375DBAEBAD90BFCE605926017AF9A3049E592E98558C3",
+      "verified-beta-story4-control.txt": "9CE10AB5216909D8EB7CA996B26D37727DBD292C4CB6F9B5A6503D4E7F9EDB4C",
+      "verified-beta-story4-quick.txt": "226233ABDB858930E9B8EF47C2F2C4F0C727F5BF64DE858620B072AB75893F46"
+    },
+    "master_pin": "fe6f54c4b349f344fccd1bc0bf0839ee58db7e34",
+    "native_beta_fixture_sha256": "014CC7D8C4BBE7B9A42F7AB93AB1A4A798966E9397F8D5D4DDC9D7A8772DBF0B",
+    "reference_fixture_sha256": "431D11A81E726338E8890543D0B49E972CDAD7F7181150B1E17FB9F917BCB169",
+    "remaining_coverage": [
+      {
+        "case": "Native beta Brewery death",
+        "result": "The original and retry fixtures did not reach terminal evidence. A map drill reduced Abe health to zero after a valid F5 snapshot and the trace ended before a healthy respawn. The pinned master death case completed."
+      },
+      {
+        "case": "Native beta Brewery control through 180 frames",
+        "result": "The adjusted no-load control observed switch 14 set at frame 60. A normalized legacy-import beta control finished at 180 frames with switch 14 set."
+      },
+      {
+        "case": "Original report 1551",
+        "result": "Exact Qt-edited level, steps, save and revision unavailable. A comparable edited-map 24-cycle test passed."
+      }
+    ],
+    "review_required": false
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-1-save-load/briefing.md": {
+      "kind": "file",
+      "sha256": "3141713e1c429497144a06267eab61f22345f6084a17440d604f246648956895"
+    },
+    "context/milestones/milestone-1.md": {
+      "kind": "file",
+      "sha256": "1e188f82f1e9b97c64b353a884c8c460f752e37564cfb11b3c7945fa865d0053"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-1-save-load/story-4.json",
+  "repo": "D:\\Games\\ai-game-projects\\alive_reversing-beta",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-1.md#story-4",
+  "transaction_id": "4f7cb6a15ae04e7eadd030e03b10fbf1"
+}

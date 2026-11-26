@@ -32,3 +32,19 @@ No publication is part of this run.
   requested `inherit`, observed identity unknown. Receipt `story-3.json`.
 - Story 3 worker lease `/root/elum`.
 - Story 3 uses deterministic stock fixture evidence. Production source matches the starting commit for this story.
+
+- Story 3 reconciled to `8d7eada3cf57b4469b8a7ed5140779fe49a894a3`.
+- Story 4 dispatch intent. The worker owns the Exoddus runtime comparison and
+  disposable fixtures for the three reports, plus a targeted engine change if
+  they reproduce a fork regression. The coordinator owns milestone and receipt.
+  Model and effort requested `inherit`, observed identity unknown. Receipt
+  `story-4.json`.
+- Story 4 worker lease `/root/exoddus`.
+
+- The Story 4 worker completed mine-car and reference Brewery runs. Its turn
+  ended twice with an automated cybersecurity classification during continued
+  verification. The successor will run local gameplay fixtures, restore the
+  temporary test hook, and complete the evidence and delivery for this story.
+  Model and effort requested `inherit`, observed identity unknown.
+- Story 4 successor worker lease `/root/exoddus_finish`.
+- Story 4 delivery covers the recorded investigation. The milestone records the remaining Exoddus coverage. The engine source matches Story 4 starting state.
