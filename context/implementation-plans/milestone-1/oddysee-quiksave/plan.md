@@ -26,7 +26,7 @@ Deliver a local Windows mod that starts from the owner’s original Steam game d
 
 The release criterion is that Abe can save in midair, die, and resume the saved motion with the room and its gameplay objects restored. The same save must work through F6 and the menu. The original Windows executable remains available as a launch option, and existing Oddysee named saves remain readable by the original executable and the mod. The mod covers the base game through the ending and uses one session slot. Its object records use Oddysee types and resources. The package consists of the replacement runtime and required runtime dependencies and uses the owner’s installed levels, movies, and sound data.
 
-The planned launch is a separate executable in the existing game directory. The initial build and all tests that write saves use a staging copy. Steam-library launch integration is optional and outside the completion criteria for this plan. Develop and test on a topic branch from `jarryd/develop`. A local Windows build is the delivery target. Upstream acceptance is a separate decision. [Fork branch workflow](../../../branch-workflow.md)
+The planned launch is a separate executable in the existing game directory. The initial build and all tests that write saves use a staging copy. Steam-library launch integration is optional and outside the completion criteria for this plan. Use `jarryd/main` for development and playable builds. A local Windows build is the delivery target. Upstream acceptance is a separate decision. [Fork branch workflow](../../../branch-workflow.md)
 
 ## Current understanding
 
