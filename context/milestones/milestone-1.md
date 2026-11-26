@@ -41,16 +41,17 @@ and upstream contribution notes.
 
 - AliveTeam’s `beta` at `155ae1d2637f21ae4762b012f6585acb4b962a41` already
   handles F5/F6 in Oddysee. It snapshots Abe, world state, switches, map-entry
-  flags, and supported live objects. Upstream Windows x64 CI passed. Gameplay
-  verification is pending. [Source](https://github.com/AliveTeam/alive_reversing/blob/155ae1d2637f21ae4762b012f6585acb4b962a41/Source/AliveLibAO/QuikSave.cpp#L79-L138) · [Windows x64 build](https://github.com/AliveTeam/alive_reversing/actions/runs/36474489379/artifacts/10993700733)
+  flags, and supported live objects. Upstream Windows x64 CI passed. The local
+  playtest verified F5/F6, slot overwrite, and restoration from the adjacent room.
+  [Source](https://github.com/AliveTeam/alive_reversing/blob/155ae1d2637f21ae4762b012f6585acb4b962a41/Source/AliveLibAO/QuikSave.cpp#L79-L138) · [Playtest record](../implementation-plans/milestone-1/oddysee-quiksave/plan.md#evidence-and-execution-record)
 - Three agents checked 417 public branch heads across 52 accessible forks and
   descendants on 2026-11-26. Two additional listings returned 404. Sean Horton’s
   `audio` branch inherits the beta implementation. MrSapps’s related branches
   include an automation variant. [Sean Horton’s branch](https://github.com/sean-horton/alive_reversing/tree/0a67b300a43c6a0f05a35c0fc53653e0f60223b0) · [MrSapps’s automation branch](https://github.com/MrSapps/alive_reversing/tree/4da137865efc30af780fb42e1de8d38a2543a8b6)
 - The beta restores a separate checkpoint on death, has no dedicated pause-menu
-  QuikSave or QuikLoad actions, and writes named saves as JSON. Playtest the pinned
-  build with staged Steam data first, then use the observed gaps to decide what
-  to extend or port. [Beta evaluation steps](../implementation-plans/milestone-1/oddysee-quiksave/plan.md#0-evaluate-the-existing-beta)
+  QuikSave or QuikLoad actions, and writes named saves as JSON. Continue the staged
+  playtest to check these differences and decide what to extend or port.
+  [Beta evaluation steps](../implementation-plans/milestone-1/oddysee-quiksave/plan.md#0-evaluate-the-existing-beta)
 
 #### Acceptance
 
