@@ -5,6 +5,13 @@ R.E.L.I.V.E. is a fan-made, open-source project that intends to become a fully c
 
 For more details, please check the project's website: https://aliveteam.github.io/
 
+## Working on this fork
+
+This fork uses AliveTeam's beta as the base for quick save and quick load in
+Abe's Oddysee. See [AGENTS.md](AGENTS.md) for local build and test commands, the
+[branch workflow](context/branch-workflow.md) for upstream integration, and
+[Milestone 1](context/milestones/milestone-1.md) for playtest results and planned work.
+
 ## Function Keys
 | Key | Name |
 | :-: | :--: |
