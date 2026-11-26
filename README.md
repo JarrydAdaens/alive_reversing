@@ -5,6 +5,16 @@ R.E.L.I.V.E. is a fan-made, open-source project that intends to become a fully c
 
 For more details, please check the project's website: https://aliveteam.github.io/
 
+## Working on this fork
+
+The goal of this fork is to add quick save and quick load to Oddworld: Abe's Oddysee.
+
+See [AGENTS.md](AGENTS.md) for commands, constraints, and conditional context routing.
+See [context/design.md](context/design.md) when an architecture decision is relevant.
+The selected **core** profile and source baseline are recorded in `.agentic-rails.json`.
+See the [active milestone](context/milestones/milestone-1.md) for the story.
+See the [Agentic Rails guide](AGENTIC_RAILS_README.MD) for reusable templates.
+
 ## Function Keys
 | Key | Name |
 | :-: | :--: |

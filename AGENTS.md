@@ -1,0 +1,60 @@
+---
+name: agents
+description: Project instructions and conditional context routing.
+metadata:
+  version: "4.0"
+  agentic_rails_source_version: "4.0"
+  owner: "Jarryd Adaens"
+  repo: "alive_reversing"
+---
+<!-- Adapted from the Agentic Rails context starter for R.E.L.I.V.E. -->
+
+# R.E.L.I.V.E. instructions
+
+This fork of R.E.L.I.V.E. is for playing Oddworld: Abe's Oddysee with quick save and quick load.
+
+The project owner is Jarryd Adaens. The selected profile is **core**, recorded with the framework baseline in `.agentic-rails.json`. Project decisions and product identity belong to this repository. The manifest records framework provenance; it does not authorize replacing project content or selecting tools on the owner's behalf.
+
+## Commands and constraints
+
+| Task | Command |
+| --- | --- |
+| Initialize submodules | `git submodule update --init --recursive` |
+| Configure Windows x64 | `cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DSDL3_DIR="$env:SDL3_DIR"` |
+| Build Debug | `cmake --build build --config Debug` |
+| Run CTest | `ctest --test-dir build -C Debug --output-on-failure` |
+| Check changes for whitespace errors | `git diff --check` |
+| Launch Oddysee from the game-data directory | `.\relive.exe AO` |
+
+- Keep original game data, personal saves, and credentials outside Git.
+- Preserve the existing Oddysee save and checkpoint behavior and Exoddus quick save and quick load.
+
+Use these commands for their documented purpose, from the project root unless stated otherwise. Inspect actual source and configuration before inventing build or test commands. If a needed command has not been adopted, identify that gap and select a check appropriate to the changed artifact. Installation presence alone does not prove a plugin, rule, or host adapter is active.
+
+For the Windows configure command, set the PowerShell environment variable
+SDL3_DIR to the architecture-matched directory containing SDL3Config.cmake.
+Initialize submodules when the checkout needs them. See the project README for
+Linux instructions. CTest runs the registered API unit test suite.
+
+Run the launcher from the local Oddysee game-data directory. Put relive.exe and
+the matching SDL3.dll there or make them available from that working directory.
+The launcher checks for s1.lvl and r1.lvl when selecting Oddysee.
+
+## Context routing
+
+Start with this file and the files directly involved in the request. Architecture changes lead to relevant sections of `context/design.md`; routine edits do not require a design read. For substantial work, read the relevant milestone and its linked implementation plan. An adopted harness module leads to that module's instructions when its documented trigger applies. Read release and product-version policy only when the change affects those decisions. Load reference documents and shared skills when their contents are needed to resolve the current work.
+
+Read the [active milestone](context/milestones/milestone-1.md) for the quick save
+and quick load story and its status. Use the implementation plan linked there once
+its location is available. See the [Agentic Rails guide](AGENTIC_RAILS_README.MD)
+for optional templates and references.
+
+The engine uses C++17, CMake, and SDL3. Add project process when the work or user calls for it.
+
+## Working agreement
+
+Investigate discoverable uncertainty in repository evidence before asking the user. State assumptions when they materially affect the result. Honor established user authorization and current scope. Resolve an ambiguous choice before dependent work only when the evidence cannot determine it. Make the smallest coherent change that fulfills the request; refactor when necessary for that outcome. Preserve unrelated modifications, project decisions, historical paths, and original evidence. Give each policy and tracked fact one authoritative home.
+
+Validate external input at filesystem, network, process, and data boundaries. Keep credentials out of source, logs, context, and generated artifacts. Choose verification according to the affected artifact and concrete risk. New behavior and bug fixes need meaningful checks; documentation and configuration changes need checks that establish their actual contract. A required check that cannot run remains an explicit incomplete result.
+
+Maintain the current plan when one exists, including acceptance evidence and the next step for interrupted work. Do not create duplicate status trackers. Report what changed, why, checks performed, and material limitations. Claim runtime or visible behavior only with matching evidence. Commit, push, publish, and deploy only within explicit user authorization; the selected profile never grants that authorization. Resume from durable repository state so another session can continue without the whole conversation.

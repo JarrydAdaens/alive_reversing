@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "R.E.L.I.V.E.",
+    "owner": "Jarryd Adaens",
+    "repo": "alive_reversing"
+  },
+  "profile": "core",
+  "host": "codex",
+  "components": [
+    "core"
+  ],
+  "stack_packs": [],
+  "inputs": {
+    "profile": "core",
+    "host": "codex",
+    "name": "R.E.L.I.V.E.",
+    "owner": "Jarryd Adaens",
+    "repo": "alive_reversing",
+    "purpose": "This fork of R.E.L.I.V.E. is for playing Oddworld: Abe's Oddysee with quick save and quick load.",
+    "objective": "",
+    "review_scope": "",
+    "recovery": "",
+    "setup": [
+      "git submodule update --init --recursive",
+      "cmake -S . -B build -G \"Visual Studio 17 2022\" -A x64 -DSDL3_DIR=\"$env:SDL3_DIR\""
+    ],
+    "build": [
+      "cmake --build build --config Debug"
+    ],
+    "check": [
+      "ctest --test-dir build -C Debug --output-on-failure",
+      "git diff --check"
+    ],
+    "run": [
+      ".\\relive.exe AO"
+    ],
+    "constraint": [
+      "Keep original game data, personal saves, and credentials outside Git.",
+      "Preserve the existing Oddysee save and checkpoint behavior and Exoddus quick save and quick load."
+    ],
+    "acceptance": [],
+    "dependency": [],
+    "stack_pack": []
+  },
+  "source": {
+    "repository": "agentic_rails_context_starter",
+    "revision": null,
+    "template_tree_sha256": "71671e81d805a2c444ea5adc30cb592bf6cafd55c7e594db4dc82b35552c467c",
+    "rendered_sha256": "72098260d23955688ec803b3d51312e82d7e18266540d6cbb26e63bfc67919b0",
+    "dirty_source_supported": true
+  },
+  "files": {
+    "AGENTS.md": {
+      "baseline": "---\nname: agents\ndescription: Project instructions and conditional context routing.\nmetadata:\n  version: \"4.0\"\n  agentic_rails_source_version: \"4.0\"\n  owner: \"Jarryd Adaens\"\n  repo: \"alive_reversing\"\n---\n# R.E.L.I.V.E. instructions\n\nThis fork of R.E.L.I.V.E. is for playing Oddworld: Abe's Oddysee with quick save and quick load.\n\nThe project owner is Jarryd Adaens. The selected profile is **core**, recorded with the framework baseline in `.agentic-rails.json`. Project decisions and product identity belong to this repository. The manifest records framework provenance; it does not authorize replacing project content or selecting tools on the owner's behalf.\n\n## Commands and constraints\n\n- Setup: `git submodule update --init --recursive`\n- Setup: `cmake -S . -B build -G \"Visual Studio 17 2022\" -A x64 -DSDL3_DIR=\"$env:SDL3_DIR\"`\n- Build: `cmake --build build --config Debug`\n- Check: `ctest --test-dir build -C Debug --output-on-failure`\n- Check: `git diff --check`\n- Run: `.\\relive.exe AO`\n\n- Keep original game data, personal saves, and credentials outside Git.\n- Preserve the existing Oddysee save and checkpoint behavior and Exoddus quick save and quick load.\n\nUse these commands for their documented purpose, from the project root unless stated otherwise. Inspect actual source and configuration before inventing build or test commands. If a needed command has not been adopted, identify that gap and select a check appropriate to the changed artifact. Installation presence alone does not prove a plugin, rule, or host adapter is active.\n\n## Context routing\n\nStart with this file and the files directly involved in the request. Architecture changes lead to relevant sections of `context/design.md`; routine edits do not require a design read. Continuing substantial work leads to the current plan named below and its recovery note, if present. An adopted harness module leads to that module's instructions when its documented trigger applies. Read release and product-version policy only when the change affects those decisions. Load reference documents and shared skills when their contents are needed to resolve the current work.\n\nNo current delivery plan is adopted. Work directly from the request.\n\nNo stack pack is selected; inspect actual configuration before adopting one.\n\nCore requires no milestone, numerical complexity/effort/risk score, memory capture, advisor, persona, or per-story commit. Add process when the user, current plan, or actual consequences justify it. Use the repository's actual stack to choose optional guidance. XAML alone does not identify WPF; C++ alone does not distinguish Qt from Unreal. Host selection does not silently install stack rules or adopt enforcement plugins.\n\n## Working agreement\n\nInvestigate discoverable uncertainty in repository evidence before asking the user. State assumptions when they materially affect the result. Honor established user authorization and current scope. Resolve an ambiguous choice before dependent work only when the evidence cannot determine it. Make the smallest coherent change that fulfills the request; refactor when necessary for that outcome. Preserve unrelated modifications, project decisions, historical paths, and original evidence. Give each policy and tracked fact one authoritative home.\n\nValidate external input at filesystem, network, process, and data boundaries. Keep credentials out of source, logs, context, and generated artifacts. Choose verification according to the affected artifact and concrete risk. New behavior and bug fixes need meaningful checks; documentation and configuration changes need checks that establish their actual contract. A required check that cannot run remains an explicit incomplete result.\n\nMaintain the current plan when one exists, including acceptance evidence and the next step for interrupted work. Do not create duplicate status trackers. Report what changed, why, checks performed, and material limitations. Claim runtime or visible behavior only with matching evidence. Commit, push, publish, and deploy only within explicit user authorization; the selected profile never grants that authorization. Resume from durable repository state so another session can continue without the whole conversation.\n",
+      "sha256": "d104dc1b4e86f57036c37aaca32653a39b62073da5fa926705bc40b2c841fcca"
+    },
+    "README.md": {
+      "baseline": "---\nname: readme\ndescription: Project purpose and operational entry point.\nmetadata:\n  version: \"4.0\"\n  agentic_rails_source_version: \"4.0\"\n  owner: \"Jarryd Adaens\"\n  repo: \"alive_reversing\"\n---\n# R.E.L.I.V.E.\n\nThis fork of R.E.L.I.V.E. is for playing Oddworld: Abe's Oddysee with quick save and quick load.\n\n## Working here\n\nSee [AGENTS.md](AGENTS.md) for commands, constraints, and conditional context routing.\nSee [context/design.md](context/design.md) when an architecture decision is relevant.\nThe selected **core** profile and source baseline are recorded in `.agentic-rails.json`.\n",
+      "sha256": "564991ad37d1c20222a898dda5f951cc7c88df3088ffd1eab8d0c55597e744d6"
+    },
+    "context/design.md": {
+      "baseline": "---\nname: design\ndescription: Project purpose and maintained architecture decisions.\nmetadata:\n  version: \"4.0\"\n  agentic_rails_source_version: \"4.0\"\n  owner: \"Jarryd Adaens\"\n  repo: \"alive_reversing\"\n---\n# R.E.L.I.V.E. design\n\nThis fork of R.E.L.I.V.E. is for playing Oddworld: Abe's Oddysee with quick save and quick load.\n\nThe initial scope is the stated purpose. Maintain architecture decisions here as they\nare made, with their reason and affected boundaries. Actual source and configuration\ndefine the current implementation; no stack, milestone, or product version has been\ninferred from the project name or selected host.\n\nProject commands and constraints have one home in [AGENTS.md](../AGENTS.md).\n",
+      "sha256": "da0a056e8166c5e980a2046297a965bd402212401b94e52cc3e1711a1b3d887c"
+    }
+  }
+}
