@@ -1,0 +1,171 @@
+{
+  "checked": {
+    "artifact_identity": "85a776554078d9175af61c98e22f83fbcef0395f7cbe2dae58f661533fae38c8",
+    "base": "3e147a44888c05697c827c024af53d331d5b88a0",
+    "diff_identity": "85a776554078d9175af61c98e22f83fbcef0395f7cbe2dae58f661533fae38c8",
+    "files": {
+      "CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "213b0583d0626ac1922a6589b5f1339ec2a483371413a8ceb577cd993d1db842"
+      },
+      "Source/AliveLibAO/Abe.cpp": {
+        "kind": "file",
+        "sha256": "4b418859e7b9aa7887f571e5dd9953c83ec9fc6765afa22dc65ca45c86110aca"
+      },
+      "Source/AliveLibAO/Elum.cpp": {
+        "kind": "file",
+        "sha256": "98e4c935f607fdfee2dd87ec4178eb20890cc23b0c0232b10b3986f6b4cf24ae"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "kind": "file",
+        "sha256": "ce312d69cbda1d81ace9d89837561835ff7010f4ebc4006e4345152d9986ee26"
+      },
+      "Source/AliveLibAO/QuikSave.cpp": {
+        "kind": "file",
+        "sha256": "99dac53de35b2ce74a3abb0f3766474b8f36a1a742807e67698a0fab3b353f89"
+      }
+    },
+    "head": "3e147a44888c05697c827c024af53d331d5b88a0"
+  },
+  "commit_authority": "User requested each story worker use commit-log --commit after acceptance.",
+  "commit_policy": "single",
+  "decisions": [
+    "Evidence-only verification. Existing checkpoint behavior passed all stock cases, so there is no production patch.",
+    "Issue 832 does not provide the original route. Recreated two real stock paths in an isolated fixture and staged positions and input."
+  ],
+  "delivery": {
+    "artifact_identity": "ef46530eca11cda7ac662c611d6befb03987533d23a11a92ca34416cce6b3458",
+    "base": "3e147a44888c05697c827c024af53d331d5b88a0",
+    "committed_files": {
+      "CMakeLists.txt": {
+        "git_blob": "6ac9ca4069875033ab809520fa73b7eb2d9cb272",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Abe.cpp": {
+        "git_blob": "a539914be3abeb4d728950f8f34ae12064d82623",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Elum.cpp": {
+        "git_blob": "723d33eae443388d59050cee344e4a7ce6473e25",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "git_blob": "b74cdfd4126148f92e96b878264a2af836426574",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/QuikSave.cpp": {
+        "git_blob": "53e0778ccdf473ccb740cca748430e60090059e9",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-1-save-load/briefing.md": {
+        "git_blob": "05f0e6dfdfc005e6a1afc8e58ba9db67cdb56b41",
+        "kind": "file"
+      },
+      "context/milestones/milestone-1.md": {
+        "git_blob": "ceb8eec07f07f597dc151e8dd1760ae81eb4515e",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "46ba202937d3fed0be6e31e835431f1e0873d9fddd9e43cc5ac7f079f09796d2",
+    "files": {
+      "CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "213b0583d0626ac1922a6589b5f1339ec2a483371413a8ceb577cd993d1db842"
+      },
+      "Source/AliveLibAO/Abe.cpp": {
+        "kind": "file",
+        "sha256": "4b418859e7b9aa7887f571e5dd9953c83ec9fc6765afa22dc65ca45c86110aca"
+      },
+      "Source/AliveLibAO/Elum.cpp": {
+        "kind": "file",
+        "sha256": "98e4c935f607fdfee2dd87ec4178eb20890cc23b0c0232b10b3986f6b4cf24ae"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "kind": "file",
+        "sha256": "ce312d69cbda1d81ace9d89837561835ff7010f4ebc4006e4345152d9986ee26"
+      },
+      "Source/AliveLibAO/QuikSave.cpp": {
+        "kind": "file",
+        "sha256": "99dac53de35b2ce74a3abb0f3766474b8f36a1a742807e67698a0fab3b353f89"
+      },
+      "context/_boss-runs/milestone-1-save-load/briefing.md": {
+        "kind": "file",
+        "sha256": "594ae16aa68bf315fbe88ffb6445a60888a11e0be499bf9cbc7be78379520edd"
+      },
+      "context/milestones/milestone-1.md": {
+        "kind": "file",
+        "sha256": "1760d75cc671657d1992b4154e5084df4ece9474b019583f7d322217b7c82463"
+      }
+    },
+    "head": "3e147a44888c05697c827c024af53d331d5b88a0"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "85a776554078d9175af61c98e22f83fbcef0395f7cbe2dae58f661533fae38c8",
+        "command": "build/story-3-elum/run-fixture.ps1 -Executable scenario-test.exe",
+        "outcome": "PASS",
+        "result": "Stock Paramonia P1C5 zone 30 captured exactly one Elum. Cross-path DeathDrop in P2C1 passed with Elum following, left behind, and mounted while crossing. Same-path DeathDrop passed. All returned alive to P1C5 with manual slot empty, mounted and rode 8 units."
+      },
+      {
+        "artifact_identity": "85a776554078d9175af61c98e22f83fbcef0395f7cbe2dae58f661533fae38c8",
+        "command": "build/story-3-elum/run-fixture.ps1 -Executable checkpoint-ride.exe -Modes mounted -Prefix ride",
+        "outcome": "PASS",
+        "result": "Mounted checkpoint restored Elum as active controller. Right moved both 8 units and changed Abe from idle to mounted walk."
+      },
+      {
+        "artifact_identity": "85a776554078d9175af61c98e22f83fbcef0395f7cbe2dae58f661533fae38c8",
+        "command": "cmake --build build --config Debug --target relive relive_lib_tests --parallel 6",
+        "outcome": "PASS",
+        "result": "Uninstrumented Windows Debug build. SHA-256 5CF894DD0F810D368959E02A3D31AB8894E730CEAAF4A492557F38CBF2DB6301."
+      },
+      {
+        "artifact_identity": "85a776554078d9175af61c98e22f83fbcef0395f7cbe2dae58f661533fae38c8",
+        "command": "ctest --test-dir build -C Debug -R ^relive_lib_tests$ --output-on-failure",
+        "outcome": "PASS",
+        "result": "1/1 passed."
+      },
+      {
+        "artifact_identity": "85a776554078d9175af61c98e22f83fbcef0395f7cbe2dae58f661533fae38c8",
+        "command": "git diff --exit-code -- Source",
+        "outcome": "PASS",
+        "result": "No production diff."
+      },
+      {
+        "artifact_identity": "85a776554078d9175af61c98e22f83fbcef0395f7cbe2dae58f661533fae38c8",
+        "command": "git diff --check",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Evidence-only verification. Existing checkpoint behavior passed all stock cases, so there is no production patch.",
+      "Issue 832 does not provide the original route. Recreated two real stock paths in an isolated fixture and staged positions and input."
+    ],
+    "log_sha256": {
+      "expanded-cross.txt": "6D78964D097FFC6DC2120A26EED6E4A5EF44740B5F1F74FFB750B69C78173C9A",
+      "expanded-left.txt": "F24C1C7CE5D35D1736F0F29B824B0512F871C1A1E1162FF09311D295D349CCC8",
+      "expanded-mounted.txt": "F2CA5167585A6B65EA6FC65F3096165FC4841CBAE96042D51DAB71BFA88D50FA",
+      "expanded-same.txt": "4EE93323F59978B63C4F718D28D8C27B3F365EEC7E94D7128016473B717A1C35",
+      "ride-mounted.txt": "D10F1C88E6B2E0CA5FAB1CE39DBF7BAF39F993867D8FB3C9355CE5984338A1D6"
+    },
+    "matrix_fixture_sha256": "499D8A72879D3CB71F6733117E8718CED7A53D3E4579C3B6CDFEE2B5B8A97040",
+    "mounted_checkpoint_fixture_sha256": "0B565A39655C31F559F3C2F5FD4AE55B63607C1BCBF5BB2CCE36A60532185F01",
+    "review_required": false
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-1-save-load/briefing.md": {
+      "kind": "file",
+      "sha256": "14a31d5aa64753adb8f4fd7f4e9f8eea371104959721ca2e79f94dbc97a00294"
+    },
+    "context/milestones/milestone-1.md": {
+      "kind": "file",
+      "sha256": "52f55190d0e2a3759ef8140e14433d36b635d20d08ebcbfade05d353c86691ed"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-1-save-load/story-3.json",
+  "repo": "D:\\Games\\ai-game-projects\\alive_reversing-beta",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-1.md#story-3",
+  "transaction_id": "0ec7a0d9d5614bb6a924ca8e27ec0f9a"
+}

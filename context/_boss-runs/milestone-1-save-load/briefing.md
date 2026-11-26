@@ -24,3 +24,11 @@ No publication is part of this run.
   requested `inherit`, observed identity unknown. Receipt `story-2.json`.
 - Story 2 worker lease `/root/paramonian`.
 - Story 2 read-only review by `/root/review_paramonian`. Model and effort requested `inherit`, observed identity unknown. Reviewed source diff and stock runtime evidence.
+
+- Story 2 reconciled to `3e147a44888c05697c827c024af53d331d5b88a0`.
+- Story 3 dispatch intent. The worker owns the Oddysee death/checkpoint and
+  Elum diagnosis, a stock-data fixture, and the narrowly scoped engine fix if
+  reproduced. The coordinator owns the milestone and receipt. Model and effort
+  requested `inherit`, observed identity unknown. Receipt `story-3.json`.
+- Story 3 worker lease `/root/elum`.
+- Story 3 uses deterministic stock fixture evidence. Production source matches the starting commit for this story.

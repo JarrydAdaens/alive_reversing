@@ -21,7 +21,7 @@ and load behavior where it serves as the reference for Oddysee.
 | --- | --- | --- | --- |
 | 1 | [Quick save and quick load in Oddysee](#story-1) | Feature | In progress |
 | 2 | [Keep the Paramonian Temple route playable after loading](#story-2) | Bug | Done |
-| 3 | [Restore Elum after a cross-path checkpoint death](#story-3) | Bug | Not started |
+| 3 | [Restore Elum after a cross-path checkpoint death](#story-3) | Bug | Done |
 | 4 | [Verify Exoddus save and load edge cases](#story-4) | Investigation | Not started |
 
 ## Stories
@@ -119,6 +119,17 @@ that crosses a path boundary after a checkpoint with Elum present. [Upstream rep
   present, cross into another path, and die before reaching a newer checkpoint.
 - Abe returns to the checkpoint and Elum respawns where Abe can mount him and
   continue. Same-path checkpoint deaths still restore normally.
+
+#### Verification
+
+The current engine passed five stock Paramonia checkpoint cases with the
+manual slot empty. Path 1, camera 5, zone 30 captured one Elum. Both returned
+there after a same-path DeathDrop and after dying in path 2, camera 1 with
+Elum following, left behind, or mounted. Abe could mount and ride after
+restoring the on-foot checkpoint. A mounted checkpoint restored Elum as
+the active controller and accepted ridden movement. The existing checkpoint
+serializer passed this route without an engine change. The upstream report
+does not identify its original route. [Execution receipt](../_boss-runs/milestone-1-save-load/story-3.json)
 
 <a id="story-4"></a>
 
