@@ -45,9 +45,8 @@ The launcher checks for s1.lvl and r1.lvl when selecting Oddysee.
 Start with this file and the files directly involved in the request. Architecture changes lead to relevant sections of `context/design.md`; routine edits do not require a design read. For substantial work, read the relevant milestone and its linked implementation plan. An adopted harness module leads to that module's instructions when its documented trigger applies. Read release and product-version policy only when the change affects those decisions. Load reference documents and shared skills when their contents are needed to resolve the current work.
 
 Read the [active milestone](context/milestones/milestone-1.md) for the quick save
-and quick load story and its status. Use the implementation plan linked there once
-its location is available. See the [Agentic Rails guide](AGENTIC_RAILS_README.MD)
-for optional templates and references.
+and quick load story, its status, and the linked implementation plan. See the
+[Agentic Rails guide](AGENTIC_RAILS_README.MD) for optional templates and references.
 
 The engine uses C++17, CMake, and SDL3. Add project process when the work or user calls for it.
 

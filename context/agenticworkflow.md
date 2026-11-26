@@ -17,7 +17,7 @@ Start with [AGENTS.md](../AGENTS.md) and open context relevant to the change.
 | --- | --- |
 | Routine correction | Affected files and relevant checks. |
 | Architecture | Relevant sections of [Design](design.md) and affected code. |
-| Quick save and quick load | [Milestone 1](milestones/milestone-1.md) and its implementation plan when available. |
+| Quick save and quick load | [Milestone 1, Story 1](milestones/milestone-1.md#story-1) and its linked implementation plan. |
 | Roadmap | [Design index](design.md#milestones-index), active milestones, and any relevant backlog entries. |
 | Release | [Versioning](versioning-policy.md) and build configuration. |
 | Recover project intent | Relevant [dictation](dictations-tier-0/README-DICTATIONS-TIER-0.md), when available. |
