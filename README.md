@@ -14,6 +14,7 @@ See [context/design.md](context/design.md) when an architecture decision is rele
 The selected **core** profile and source baseline are recorded in `.agentic-rails.json`.
 See the [active milestone](context/milestones/milestone-1.md) for the story.
 See the [Agentic Rails guide](AGENTIC_RAILS_README.MD) for reusable templates.
+See the [branch workflow](context/branch-workflow.md) for fork branches and upstream sync.
 
 ## Function Keys
 | Key | Name |

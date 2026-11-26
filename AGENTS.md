@@ -51,6 +51,9 @@ for optional templates and references.
 
 The engine uses C++17, CMake, and SDL3. Add project process when the work or user calls for it.
 
+Before choosing a branch for fork work, syncing upstream, or publishing a branch,
+read the [branch workflow](context/branch-workflow.md).
+
 ## Working agreement
 
 Investigate discoverable uncertainty in repository evidence before asking the user. State assumptions when they materially affect the result. Honor established user authorization and current scope. Resolve an ambiguous choice before dependent work only when the evidence cannot determine it. Make the smallest coherent change that fulfills the request; refactor when necessary for that outcome. Preserve unrelated modifications, project decisions, historical paths, and original evidence. Give each policy and tracked fact one authoritative home.
