@@ -2891,7 +2891,12 @@ void Menu::ButtonRemap_Update()
         mSelectedButtonIndex.remap_menu = RemapOptions::eRun_0;
     }
 
-    if (Input().IsAnyPressed(InputObject::PadIndex::First, InputCommands::eBack | InputCommands::eHop))
+    // Keep the gamepad's menu commands independent of the bindings being edited.
+    const bool gamepad = Input().IsJoyStickEnabled();
+    const auto back = gamepad ? InputCommands::eBack : InputCommands::eBack | InputCommands::eHop;
+    const auto confirm = gamepad ? InputCommands::eUnPause_OrConfirm
+                                 : InputCommands::eThrowItem | InputCommands::eUnPause_OrConfirm | InputCommands::eDoAction;
+    if (Input().IsAnyPressed(InputObject::PadIndex::First, back))
     {
         // Show abe motions screen
         auto pMenuTrans = static_cast<MainMenuTransition*>(sObjectIds.Find_Impl(mMenuTransId));
@@ -2900,7 +2905,7 @@ void Menu::ButtonRemap_Update()
         mFnUpdate = &Menu::To_ShowAbeMotions_ChangeCamera_Update;
     }
 
-    if (Input().IsAnyPressed(InputObject::PadIndex::First, (InputCommands::eThrowItem | InputCommands::eUnPause_OrConfirm | InputCommands::eDoAction)))
+    else if (Input().IsAnyPressed(InputObject::PadIndex::First, confirm))
     {
         // Rebind a key (in that horrible white blinding screen)
         auto pMenuTrans = static_cast<MainMenuTransition*>(sObjectIds.Find_Impl(mMenuTransId));

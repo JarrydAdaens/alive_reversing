@@ -446,20 +446,17 @@ s32 Input_Remap_492680(InputCommands inputCmd)
         u32 buttons = 0;
         Input_GetJoyState_460280(&x1, &y1, &x2, &y2, &buttons);
 
-        // Mask of buttons that exist for this controller
-        const s32 allButtonsMask = (1 << sJoystickNumButtons_5C2EFC) - 1;
-
-        const s32 buttonsToRebind = allButtonsMask & buttons;
-
-        buttons &= allButtonsMask;
+        // The SDL reader reports mapped button slots, including triggers that are physical axes.
+        constexpr s32 bindingCount = ALIVE_COUNTOF(sGamePadBindings_5C98E0);
+        buttons &= (1u << bindingCount) - 1u;
         if (buttons)
         {
             s32 bindIdx = 0;
 
             // get bindIdx from the mask
-            for (bindIdx = 0; bindIdx < 10; bindIdx++)
+            for (bindIdx = 0; bindIdx < bindingCount; bindIdx++)
             {
-                if ((1 << bindIdx) & buttonsToRebind)
+                if ((1u << bindIdx) & buttons)
                 {
                     break;
                 }
