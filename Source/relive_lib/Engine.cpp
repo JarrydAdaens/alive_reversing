@@ -415,7 +415,6 @@ void Engine::Game_Loop(BaseMap& map)
             {
                 if (LoadingTick(*mSys, *mResMan, map, showLoadingIcon) == Sys::PumpResult::eQuit)
                 {
-                    map.EndAllModals();
                     break;
                 }
                 mLoadingIconShown = mLoadingIconShown || showLoadingIcon;
@@ -432,8 +431,6 @@ void Engine::Game_Loop(BaseMap& map)
         // question still waits until no modal is active.
         if (mSys->PumpEvents(map.GetActiveModal() ? nullptr : &map) == Sys::PumpResult::eQuit)
         {
-            // Quit confirmed: abandon whatever was running and shut down normally
-            map.EndAllModals();
             break;
         }
 
@@ -443,7 +440,6 @@ void Engine::Game_Loop(BaseMap& map)
             if (state == ModalState::eQuitGame)
             {
                 GetGameAutoPlayer().SyncPoint(SyncPoints::MainLoopExit);
-                map.EndAllModals();
                 break;
             }
 
@@ -466,6 +462,9 @@ void Engine::Game_Loop(BaseMap& map)
         RunFrame(map);
     } // Main loop end
 
+    // Silence playback before modal and object cleanup, including when Quit came from the title menu.
+    SND_Pause_Audio();
+    map.EndAllModals();
     PSX_VSync(VSyncMode::UncappedFps);
 
     // Destroy all game objects

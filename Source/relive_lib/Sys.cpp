@@ -609,17 +609,17 @@ void Sys::QuitEvent(bool isRecordedEvent, bool isRecording, BaseMap* pMap)
         GetGameAutoPlayer().RecordEvent(recEvent);
     }
 
-    if (SND_Seq_Table_Valid() && pMap)
-    {
-        GetSoundAPI().mSND_Restart(*pMap);
-    }
-
     if (button == MessageBoxButton::eYes)
     {
         mQuitConfirmed = true;
     }
     else
     {
+        if (SND_Seq_Table_Valid() && pMap)
+        {
+            GetSoundAPI().mSND_Restart(*pMap);
+        }
+
         if (forcedWindowMode)
         {
             mWindow.SetFullscreen(true);
