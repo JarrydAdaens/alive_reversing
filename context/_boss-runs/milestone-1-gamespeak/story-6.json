@@ -1,0 +1,181 @@
+{
+  "checked": {
+    "artifact_identity": "28a2e0860640ab70d5af9f6b86dc9bc377f6b7816c63beea2b0cf8e13510c0a7",
+    "base": "115085325e0d2116ef6b996ca18f06943e060e62",
+    "diff_identity": "bb2eca8eef23496534bbbc8f203f8f06003cd236dacee10da5c6e6775f57cb52",
+    "files": {
+      "Source/AliveLibAE/Input.cpp": {
+        "kind": "file",
+        "sha256": "0b214bf8386a9bca58efa163feaa2cd62bec150f5e9e1f3483a126922cbf8ba8"
+      },
+      "Source/AliveLibAE/Input.hpp": {
+        "kind": "file",
+        "sha256": "7e0c665df390cc89fcdba92f104e1cec07f82fde33a349424dec7c310d554645"
+      },
+      "Source/AliveLibAO/GameSpeakHints.cpp": {
+        "kind": "file",
+        "sha256": "a6046fe17c0c03f8b041e76cd164b4eaad4cc7b2ca3299b80c304fbfdf38c43d"
+      },
+      "Source/AliveLibAO/GameSpeakHints.hpp": {
+        "kind": "file",
+        "sha256": "03e4578375cf5b855f5df19374e5bec392f691f3a76674a0c11d4ad82969e2f7"
+      },
+      "Source/relive_lib/CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "7c250ae7ddaa94ba57a2f513778af9794a566ff48d087588257e23d8c1fba37d"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "kind": "file",
+        "sha256": "c765a46dc0a216c1215994934b458c48140f8dfc64eb77bd42c288454d4c5cad"
+      },
+      "Source/relive_lib/Engine.hpp": {
+        "kind": "file",
+        "sha256": "de9beaac0a252e2ecc939a3d693939fecf7e919857ef479fff67518bd018f702"
+      }
+    },
+    "head": "115085325e0d2116ef6b996ca18f06943e060e62"
+  },
+  "commit_authority": null,
+  "commit_policy": "none",
+  "decisions": [
+    {
+      "decision": "No Git commit. The run produced a Story 5 commit message and left both changesets uncommitted."
+    }
+  ],
+  "delivery": {
+    "artifact_identity": "233d34efca11d8eab4ef7ce2408a0bf7681c97e62e12c0c5f91ef67e575a4b90",
+    "base": "115085325e0d2116ef6b996ca18f06943e060e62",
+    "committed_files": {
+      "Source/AliveLibAE/Input.cpp": {
+        "git_blob": "67b96eeaf74ff519067c8bfc7481d846963541e0",
+        "kind": "file"
+      },
+      "Source/AliveLibAE/Input.hpp": {
+        "git_blob": "e2465a5cc198c6c844523c0145f02985ad1dfdbe",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/GameSpeakHints.cpp": {
+        "git_blob": "0f0b5b5af664f3a1de2355ba4b7bfe0d77ec36bb",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/GameSpeakHints.hpp": {
+        "git_blob": "201d56592038a7084b26705b01e9ef15967f6547",
+        "kind": "file"
+      },
+      "Source/relive_lib/CMakeLists.txt": {
+        "git_blob": "d09ecb9341d308b12f801c43e00d0e548d9cde70",
+        "kind": "file"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "git_blob": "5bad66014f26695aacf6a82cb016afaf7b3ece78",
+        "kind": "file"
+      },
+      "Source/relive_lib/Engine.hpp": {
+        "git_blob": "fd8956b1cc5e3f05777f139048f673cd3a57c27e",
+        "kind": "file"
+      },
+      "context/milestones/milestone-1.md": {
+        "git_blob": "e5798f287961db2ad36315ef76a0beb7844e097d",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "3ae339788d8bfd709a7e8da321c2867b74a30176f8a1aa7dfd58333556b60fef",
+    "files": {
+      "Source/AliveLibAE/Input.cpp": {
+        "kind": "file",
+        "sha256": "0b214bf8386a9bca58efa163feaa2cd62bec150f5e9e1f3483a126922cbf8ba8"
+      },
+      "Source/AliveLibAE/Input.hpp": {
+        "kind": "file",
+        "sha256": "7e0c665df390cc89fcdba92f104e1cec07f82fde33a349424dec7c310d554645"
+      },
+      "Source/AliveLibAO/GameSpeakHints.cpp": {
+        "kind": "file",
+        "sha256": "a6046fe17c0c03f8b041e76cd164b4eaad4cc7b2ca3299b80c304fbfdf38c43d"
+      },
+      "Source/AliveLibAO/GameSpeakHints.hpp": {
+        "kind": "file",
+        "sha256": "03e4578375cf5b855f5df19374e5bec392f691f3a76674a0c11d4ad82969e2f7"
+      },
+      "Source/relive_lib/CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "7c250ae7ddaa94ba57a2f513778af9794a566ff48d087588257e23d8c1fba37d"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "kind": "file",
+        "sha256": "c765a46dc0a216c1215994934b458c48140f8dfc64eb77bd42c288454d4c5cad"
+      },
+      "Source/relive_lib/Engine.hpp": {
+        "kind": "file",
+        "sha256": "de9beaac0a252e2ecc939a3d693939fecf7e919857ef479fff67518bd018f702"
+      },
+      "context/milestones/milestone-1.md": {
+        "kind": "file",
+        "sha256": "7c8cc5c159eb4aa297508655e16ca9c4ea890c720500e42184c93b6c35c5a54a"
+      }
+    },
+    "head": "115085325e0d2116ef6b996ca18f06943e060e62"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "28a2e0860640ab70d5af9f6b86dc9bc377f6b7816c63beea2b0cf8e13510c0a7",
+        "command": "cmake --build build --config Release --target relive relive_lib_tests",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "28a2e0860640ab70d5af9f6b86dc9bc377f6b7816c63beea2b0cf8e13510c0a7",
+        "command": "ctest --test-dir build -C Release -R ^relive_lib_tests$ --output-on-failure",
+        "outcome": "PASS",
+        "result": "1/1"
+      },
+      {
+        "artifact_identity": "28a2e0860640ab70d5af9f6b86dc9bc377f6b7816c63beea2b0cf8e13510c0a7",
+        "command": "story6-validation.exe AO -ddnoskip -max_fps=120 with SDL3 virtual Xbox-style input",
+        "outcome": "PASS",
+        "result": "All eight Slig GameSpeak events. Both modifiers entered and ended possession. After return, with right modifier held, the capture shows Abe's Whistle 1/Laugh/Fart/Whistle 2 hints."
+      },
+      {
+        "artifact_identity": "28a2e0860640ab70d5af9f6b86dc9bc377f6b7816c63beea2b0cf8e13510c0a7",
+        "command": "python relive-story6-pixels.py",
+        "outcome": "PASS",
+        "result": "Eight captures gained 191 to 210 amber pixels on the expected button, with zero gains on the other buttons. Both overlay sets and the control transitions were inspected."
+      },
+      {
+        "artifact_identity": "28a2e0860640ab70d5af9f6b86dc9bc377f6b7816c63beea2b0cf8e13510c0a7",
+        "command": "story5-regression.exe AO -ddnoskip -max_fps=120",
+        "outcome": "PASS",
+        "result": "Eight Abe events and the modifier switch, Chant, pause, title-map suppression, and disconnect regressions passed."
+      },
+      {
+        "artifact_identity": "28a2e0860640ab70d5af9f6b86dc9bc377f6b7816c63beea2b0cf8e13510c0a7",
+        "command": "git diff --check",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      {
+        "decision": "No Git commit. The run produced a Story 5 commit message and left both changesets uncommitted."
+      }
+    ],
+    "review": {
+      "artifact_identity": "28a2e0860640ab70d5af9f6b86dc9bc377f6b7816c63beea2b0cf8e13510c0a7",
+      "outcome": "PASS",
+      "result": "Verified raw pad-position mappings, living possession and render capacity. Raised edge clipping, then verified the correction in the captures with roughly 19 px of clearance. Plaque height is cosmetic. Abe's theme restores after return.",
+      "reviewer": "/root/story5, independent of Story 6 implementation"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/milestones/milestone-1.md": {
+      "kind": "file",
+      "sha256": "af1791621c7e1a4a9a8b6a44cfcd001527266748b071d9f4e2286f0ac1e701e6"
+    }
+  },
+  "phase": "VERIFIED_UNCOMMITTED",
+  "record": "context/_boss-runs/milestone-1-gamespeak/story-6.json",
+  "repo": "D:\\Games\\ai-game-projects\\alive_reversing-beta",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-1.md#story-6",
+  "transaction_id": "acb943e486a544db8fac94a2e58b0692"
+}

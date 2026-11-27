@@ -25,7 +25,7 @@ an in-game hint for both Oddysee GameSpeak modifiers.
 | 3 | [Restore Elum after a cross-path checkpoint death](#story-3) | Bug | Done |
 | 4 | [Verify Exoddus save and load edge cases](#story-4) | Investigation | Partially verified |
 | 5 | [Show GameSpeak button hints while a speech modifier is held](#story-5) | Feature | Done |
-| 6 | [Show Slig GameSpeak hints during possession](#story-6) | Feature | In progress |
+| 6 | [Show Slig GameSpeak hints during possession](#story-6) | Feature | Done |
 
 ## Stories
 
@@ -250,6 +250,20 @@ Keep the ABXY buttons and labels easy to read.
   when his modifier is held. Preserve the existing two-modifier behavior
   that ends possession when permitted. Check these transitions in a
   Windows controller playtest.
+
+#### Verification
+
+The Windows Release build and engine tests passed. In the RuptureFarms
+controller fixture, holding both modifiers possessed the Slig and later
+returned control to Abe. Each of the eight Slig commands produced the expected
+event. Captures confirmed the industrial plate and that only the corresponding
+face button highlighted. The right modifier showed Abe's original plate and
+second set when control returned. The full Abe controller regression also passed.
+
+The Windows tests used an SDL virtual Xbox-style controller. The test fixture
+held the stock Slig in place until Abe's normal Chant took control. The game
+then ran the Slig's usual speech and depossession logic.
+[Execution receipt](../_boss-runs/milestone-1-gamespeak/story-6.json)
 
 ## Dependencies
 
