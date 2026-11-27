@@ -47,19 +47,18 @@ public:
 
         mAcceptConnections = false;
 
-        // Destroy server to unblock WaitForClient if it uses blocking primitives
-        mServer.reset();
-
         if (mAcceptThread)
         {
             if (mAcceptThread->joinable())
             {
                 LOG_INFO("Wait for thread to exit...");
+                mServer->Interrupt(*mAcceptThread);
                 mAcceptThread->join();
                 LOG_INFO("Thread exited");
             }
             mAcceptThread.reset();
         }
+        mServer.reset();
     }
 
     void SendLevelChanged(const std::string& fileName)
@@ -99,7 +98,7 @@ private:
             LOG_INFO("Waiting for client connection...");
             auto conn = mServer->WaitForClient();
             LOG_INFO("Client connected or error");
-            if (conn)
+            if (conn && mAcceptConnections)
             {
                 HandleConnection(*conn);
             }

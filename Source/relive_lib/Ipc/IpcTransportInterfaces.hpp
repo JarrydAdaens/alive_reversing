@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <memory>
 #include <string>
+#include <thread>
 
 class IConnection
 {
@@ -23,6 +24,8 @@ public:
 
     // Blocks until a client connects, returns a connected endpoint
     virtual std::unique_ptr<IConnection> WaitForClient() = 0;
+    // Unblock the listener and any read on its accepted connection before joining it.
+    virtual void Interrupt(std::thread& listener) = 0;
 };
 
 class IClient

@@ -91,6 +91,18 @@ public:
         // Do nothing WaitForClient does the listen in Win32
     }
 
+    void Interrupt(std::thread& listener) override
+    {
+        const auto thread = listener.native_handle();
+        // Cancellation affects only I/O already pending. Retry in case the
+        // listener was between checking the stop flag and starting its next I/O.
+        do
+        {
+            ::CancelSynchronousIo(thread);
+        }
+        while (::WaitForSingleObject(thread, 10) == WAIT_TIMEOUT);
+    }
+
     std::unique_ptr<IConnection> WaitForClient() override
     {
         HANDLE hPipe = ::CreateNamedPipeW(

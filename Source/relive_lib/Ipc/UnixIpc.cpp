@@ -10,6 +10,7 @@
 #include <errno.h>
 #include <string>
 #include <cstring>
+#include <mutex>
 
 static constexpr const char* kSocketPath = "/tmp/relive_ipc.sock";
 
@@ -126,19 +127,62 @@ public:
 
     std::unique_ptr<IConnection> WaitForClient() override
     {
+        {
+            std::lock_guard<std::mutex> lock(mMutex);
+            CloseClient();
+            if (mStopped)
+            {
+                return nullptr;
+            }
+        }
+
         int clientFd = ::accept(mSocket, nullptr, nullptr);
         if (clientFd < 0)
         {
             LOG_ERROR("accept failed %d", errno);
             return nullptr;
         }
+        std::lock_guard<std::mutex> lock(mMutex);
+        if (mStopped)
+        {
+            ::close(clientFd);
+            return nullptr;
+        }
+        // Keep a descriptor for shutdown even after the connection closes its own descriptor.
+        mClientSocket = ::dup(clientFd);
+        if (mClientSocket < 0)
+        {
+            ::close(clientFd);
+            return nullptr;
+        }
         LOG_INFO("New IPC client connected");
         return std::make_unique<UnixConnection>(clientFd);
     }
 
+    void Interrupt(std::thread&) override
+    {
+        std::lock_guard<std::mutex> lock(mMutex);
+        mStopped = true;
+        ::shutdown(mSocket, SHUT_RDWR);
+        if (mClientSocket >= 0)
+        {
+            ::shutdown(mClientSocket, SHUT_RDWR);
+        }
+    }
+
 private:
+    void CloseClient()
+    {
+        if (mClientSocket >= 0)
+        {
+            ::close(mClientSocket);
+            mClientSocket = -1;
+        }
+    }
+
     void Close()
     {
+        CloseClient();
         if (mSocket > 0)
         {
             ::shutdown(mSocket, SHUT_RDWR);
@@ -149,6 +193,9 @@ private:
 
     std::string mServerPath;
     int mSocket = 0;
+    int mClientSocket = -1;
+    std::mutex mMutex;
+    bool mStopped = false;
 };
 
 class UnixClient final : public IClient
