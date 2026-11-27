@@ -10,6 +10,7 @@ struct CommandLineOptions;
 class BaseMap;
 class Sys;
 class Window;
+namespace AO { class GameSpeakHints; }
 enum class EReliveLevelIds : s16;
 
 extern u32 sGnFrame;
@@ -77,6 +78,7 @@ private:
     bool mLoadingIconShown = false;
     std::unique_ptr<ResourceManagerWrapper> mResMan;
     std::unique_ptr<BaseMap> mMap;
+    std::unique_ptr<AO::GameSpeakHints> mGameSpeakHints;
     relive::Factory mFactory;
     std::string mActiveModDisplayName;
 };

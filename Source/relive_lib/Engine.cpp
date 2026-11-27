@@ -59,6 +59,7 @@
 #include "../relive_lib/PsxDisplay.hpp"
 #include "../AliveLibAO/Map.hpp"
 #include "../AliveLibAO/GameSpeak.hpp"
+#include "../AliveLibAO/GameSpeakHints.hpp"
 #include "../relive_lib/GameObjects/CheatController.hpp"
 #include "../AliveLibAO/DDCheat.hpp"
 #include "../AliveLibAO/MusicController.hpp"
@@ -121,6 +122,7 @@ Engine::Engine(GameType gameType, FileSystem& fs, const CommandLineOptions& opti
 Engine::~Engine()
 {
     TRACE_ENTRYEXIT;
+    mGameSpeakHints.reset();
     mIpcInterface.reset();
     mSys.reset();
     mWindow.reset();
@@ -436,6 +438,10 @@ void Engine::Game_Loop(BaseMap& map)
 
         if (BaseGameObject* pModal = map.GetActiveModal())
         {
+            if (mGameSpeakHints)
+            {
+                mGameSpeakHints->Reset();
+            }
             const ModalState state = pModal->VModalUpdate();
             if (state == ModalState::eQuitGame)
             {
@@ -587,6 +593,11 @@ void Engine::RunFrame(BaseMap& map)
         gPsxDisplay.mDebugFont.DebugFont_Flush();
         gScreenManager->VRender(gPsxDisplay.mDrawEnv.mOrderingTable);
 
+        if (mGameSpeakHints)
+        {
+            mGameSpeakHints->Render(gPsxDisplay.mDrawEnv.mOrderingTable, map, SDL_GetKeyboardFocus() == mWindow->Get());
+        }
+
         GetGameAutoPlayer().SyncPoint(SyncPoints::RenderOT);
         gPsxDisplay.RenderOrderingTable();
 
@@ -718,6 +729,7 @@ void Engine::Game_Run(EReliveLevelIds startLevel, s32 startPath, s32 startCamera
     else
     {
         AO::Input_Init(*mResMan);
+        mGameSpeakHints = std::make_unique<AO::GameSpeakHints>(*mResMan);
     }
 
     Init_Sound_DynamicArrays_And_Others();
@@ -758,6 +770,7 @@ void Engine::Game_Run(EReliveLevelIds startLevel, s32 startPath, s32 startCamera
     DestroyAllObjects();
 
     mMap->Shutdown();
+    mGameSpeakHints.reset();
     mMap.reset();
 
     if (mGameType == GameType::eAe)

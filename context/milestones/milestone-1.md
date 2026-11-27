@@ -1,6 +1,6 @@
 ---
 name: milestone-1
-description: Deliver quick save and quick load in Oddysee.
+description: Deliver quick save, quick load, and in-game GameSpeak hints in Oddysee.
 metadata:
   version: "3.0"
   agentic_rails_source_version: "3.0"
@@ -13,7 +13,8 @@ metadata:
 
 Let the player retry a section from a point they chose during play. This milestone
 also tracks reported Oddysee save and respawn failures and verifies Exoddus save
-and load behavior where it serves as the reference for Oddysee.
+and load behavior where it serves as the reference for Oddysee. It also adds
+an in-game hint for both Oddysee GameSpeak modifiers.
 
 ## Story Index
 
@@ -23,6 +24,8 @@ and load behavior where it serves as the reference for Oddysee.
 | 2 | [Keep the Paramonian Temple route playable after loading](#story-2) | Bug | Done |
 | 3 | [Restore Elum after a cross-path checkpoint death](#story-3) | Bug | Done |
 | 4 | [Verify Exoddus save and load edge cases](#story-4) | Investigation | Partially verified |
+| 5 | [Show GameSpeak button hints while a speech modifier is held](#story-5) | Feature | Done |
+| 6 | [Show Slig GameSpeak hints during possession](#story-6) | Feature | In progress |
 
 ## Stories
 
@@ -170,6 +173,84 @@ restore. [Mine car #35](https://github.com/AliveTeam/alive_reversing/issues/35) 
   investigation changes documentation and evidence.
   [Execution receipt](../_boss-runs/milestone-1-save-load/story-4.json)
 
+<a id="story-5"></a>
+
+### Story 5 — Show GameSpeak button hints while a speech modifier is held
+
+As an Oddysee player using an Xbox-style controller, I want to see the four
+commands for the GameSpeak button I am holding so I can choose a line during
+play without opening the training screen.
+
+Use the supplied GameSpeak 1 mockup as the visual reference. Place Y at the
+top, X at the left, B at the right, and A at the bottom on a textured diamond
+backplate, with the command names outside the buttons. Use the same layout for
+both sets. The visual references are local to the owner's machine at
+`E:\Downloads\oddworld`, including `hint-example.png`,
+`rount-backplate-example.jpg`, and `square-backplate-example.jpg`.
+
+#### Acceptance
+
+- Hold either GameSpeak modifier during Oddysee gameplay. The corresponding
+  diagram fades in quickly and disappears when that modifier is released.
+  Switching modifiers updates the labels. Holding both preserves Chant and
+  displays a Chant hint instead of either set.
+- With the illustrated Xbox layout, GameSpeak 1 shows **Y Hello**, **X Follow**,
+  **B Angry**, and **A Wait**. GameSpeak 2 shows **Y Whistle 1**, **X Laugh**,
+  **B Fart**, and **A Whistle 2**. Verify both whistle labels and all eight
+  prompts against the live input mapping. Display the effective bindings
+  when the game's controls are remapped.
+- Press each face button while holding its modifier. The matching button
+  gives the same kind of visual feedback as a highlighted main-menu button,
+  and Abe performs the corresponding existing GameSpeak action.
+- The overlay leaves gameplay running and preserves the timing of speech and
+  Chant inputs. Verify both sets, release, switching, and the two-modifier
+  combo in a Windows controller playtest. Verify it clears on pause, return
+  to the title screen, and controller disconnect.
+
+#### Verification
+
+The Windows Release build and engine tests passed. A virtual Xbox-style
+controller produced all eight expected Abe events, including the high and
+low whistles. In-game captures verified the two layouts, fade, held-button
+highlight, release, direct modifier switch, and Chant. The pause screen and
+title map suppressed the hint, and unplugging the virtual controller cleared it.
+The run used default bindings. The hint reads the remapped modifier commands
+from the shared input converter.
+[Execution receipt](../_boss-runs/milestone-1-gamespeak/story-5.json)
+
+<a id="story-6"></a>
+
+### Story 6 — Show Slig GameSpeak hints during possession
+
+As a player controlling a possessed Slig, I want the speech hints to show
+the Slig's own commands and an industrial backplate so I can choose the
+right command without remembering a second set of controls.
+
+Build on [Story 5](#story-5). Use the owner's metallic references at
+`E:\Downloads\oddworld\metallic-backplate-round-example.jpg` and
+`E:\Downloads\oddworld\metallic-backplate-square-example.jpg` for the
+alien-metal direction. Make the in-game Slig backplate feel like worn factory
+equipment, with dark, grimy metal, scuffs, and oil or soot in the seams.
+Keep the ABXY buttons and labels easy to read.
+
+#### Acceptance
+
+- While controlling a possessed Slig, hold each GameSpeak modifier and show
+  its four Slig commands using the active controller bindings. The first set
+  covers **Hi**, **Here, Boy**, **Freeze**, and **Get Him**. The second covers
+  **Laugh**, **Look Out**, and the two **Bullshit** variants. Verify the
+  assignment of all eight commands against the Oddysee engine.
+  [Slig GameSpeak dispatch](../../Source/AliveLibAO/Slig.cpp#L1454)
+- The Slig uses its own industrial backplate. Both speech sets retain the
+  quick fade and main-menu-style pressed-button highlight from Story 5.
+  Confirm each prompt highlights the button that plays the corresponding
+  Slig line.
+- Verify possession and return to Abe while switching modifiers. Clear the
+  Slig art and commands when control returns to Abe and show Abe's prompts
+  when his modifier is held. Preserve the existing two-modifier behavior
+  that ends possession when permitted. Check these transitions in a
+  Windows controller playtest.
+
 ## Dependencies
 
 Use the verified Windows beta-based build with staged Steam data. Milestone 1
@@ -181,6 +262,8 @@ owns story status. Upstream issues provide the source reports.
 | 2 | Reproduce on the playable fork before changing the named-load path. A comparable save can be created from local Oddysee data. |
 | 3 | Establish the checkpoint-only behavior on a stock Oddysee route. Verify it again if Story 1 changes checkpoint or death behavior. |
 | 4 | Run the current engine with staged Exoddus data. Check these cases when Story 1 or another fix changes shared save/load code. The custom-level case needs a compatible map. |
+| 5 | Use the playable Windows Oddysee build, an Xbox-style controller, and the owner's reference art. Can proceed independently of Stories 1–4. |
+| 6 | Depends on Story 5's overlay. Verify in a playable Oddysee scene with a possessable Slig. |
 
 The Oddysee cases can be reproduced independently on the current build. The
 scope of each fix depends on the reproduction and which behavior the reference

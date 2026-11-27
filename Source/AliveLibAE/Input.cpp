@@ -1464,6 +1464,11 @@ bool InputObject::IsJoyStickEnabled() const
     return sJoystickEnabled;
 }
 
+bool InputObject::IsGamepadConnected() const
+{
+    return pSDLController && SDL_GamepadConnected(pSDLController);
+}
+
 s32 InputObject::IsDemoPlaying()
 {
     return mbDemoPlaying;

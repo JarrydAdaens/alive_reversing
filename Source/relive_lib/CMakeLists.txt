@@ -162,6 +162,8 @@ SET(AliveLibSrcAO
    ../AliveLibAO/GameSpeak.cpp
    ../AliveLibAO/Abe.hpp
    ../AliveLibAO/Abe.cpp
+   ../AliveLibAO/GameSpeakHints.hpp
+   ../AliveLibAO/GameSpeakHints.cpp
    ../AliveLibAO/Elum.hpp
    ../AliveLibAO/Elum.cpp
    ../AliveLibAO/ZBall.hpp
