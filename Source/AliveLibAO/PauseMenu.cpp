@@ -92,8 +92,16 @@ enum PauseMenuPages
     ePause_0 = 0,
     eSave_1 = 1,
     eControls_2 = 2,
-    eQuit_3 = 3
+    eQuit_3 = 3,
+    eQuikSaveRelease
 };
+
+#if ORIGINAL_PS1_BEHAVIOR
+static constexpr u32 kPauseSelectInputs = InputCommands::eUnPause_OrConfirm;
+#else
+static constexpr u32 kPauseSelectInputs =
+    InputCommands::eHop | InputCommands::eThrowItem | InputCommands::eUnPause_OrConfirm | InputCommands::eDoAction | InputCommands::eBack;
+#endif
 
 enum class PauseOption : s16
 {
@@ -216,26 +224,27 @@ ModalState PauseMenu::VModalUpdate()
                 break;
             }
 
-            const bool optionClicked = Input().IsAnyPressed(InputCommands::eUnPause_OrConfirm);
+            const bool optionClicked = Input().IsAnyPressed(kPauseSelectInputs);
 #else
-            const bool optionClicked = Input().IsAnyHeld(
-                InputCommands::eHop | InputCommands::eThrowItem | InputCommands::eUnPause_OrConfirm | InputCommands::eDoAction | InputCommands::eBack);
+            const bool optionClicked = Input().IsAnyHeld(kPauseSelectInputs);
 #endif
             if (optionClicked)
             {
                 const auto option = static_cast<PauseOption>(field_124);
                 switch (option)
                 {
+                    case PauseOption::eQuikSave:
+                        // Confirm can share a button with a gameplay action. Keep the world paused
+                        // until it is released, then snapshot before any gameplay objects update.
+                        field_126_page = PauseMenuPages::eQuikSaveRelease;
+                        break;
                     case PauseOption::eQuikLoad:
                         if (!QuikSave::HasActiveSave())
                         {
                             break;
                         }
-                        [[fallthrough]];
-                    case PauseOption::eQuikSave:
-                        // The gameplay update services menu requests and F5/F6 alike.
-                        gQuicksave_SaveNextFrame = option == PauseOption::eQuikSave;
-                        gQuicksave_LoadNextFrame = option == PauseOption::eQuikLoad;
+                        gQuicksave_SaveNextFrame = false;
+                        gQuicksave_LoadNextFrame = true;
                         [[fallthrough]];
                     case PauseOption::eContinue:
                     {
@@ -451,6 +460,19 @@ ModalState PauseMenu::VModalUpdate()
             }
             break;
         }
+        case PauseMenuPages::eQuikSaveRelease:
+        {
+            if (!Input().IsAnyHeld(kPauseSelectInputs))
+            {
+                gQuicksave_SaveNextFrame = false;
+                gQuicksave_LoadNextFrame = false;
+                QuikSave::DoQuicksave(mMap);
+                field_11C = 0;
+                SFX_Play_Pitch(relive::SoundEffects::PossessEffect, 40, 2400);
+                SND_Restart(mMap);
+            }
+            break;
+        }
         case PauseMenuPages::eQuit_3:
         {
             if (Input().IsAnyPressed(InputCommands::eBack | InputCommands::eHop))
@@ -643,7 +665,7 @@ void PauseMenu::DrawEntries(OrderingTable& ot, const PauseEntry* entry, s16 sele
             0);
     }
 
-    const u8 color = field_126_page != PauseMenuPages::ePause_0 ? 100 : 160;
+    const u8 color = (field_126_page == PauseMenuPages::ePause_0 || field_126_page == PauseMenuPages::eQuikSaveRelease) ? 160 : 100;
     Poly_G4* pPrim = &field_158;
     pPrim->SetRGB0(color, color, color);
     pPrim->SetRGB1(color, color, color);
@@ -663,6 +685,7 @@ void PauseMenu::VRender(OrderingTable& ot)
     switch (field_126_page)
     {
         case PauseMenuPages::ePause_0:
+        case PauseMenuPages::eQuikSaveRelease:
         case PauseMenuPages::eQuit_3:
         {
             const PauseEntry* entries = &quitEntries_4CDEA8[0];
