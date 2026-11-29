@@ -3180,6 +3180,13 @@ void Elum::VUpdate()
         SetRestoredFromQuickSave(false);
     }
 
+    // A mounted checkpoint hands control back to Elum before Abe's respawn is done.
+    // Elum's motion changes would replace Abe's respawn before it makes him visible.
+    if (sControlledCharacter == this && gAbe && gAbe->mCurrentMotion == eAbeMotions::Motion_61_Respawn)
+    {
+        return;
+    }
+
     if (gDDCheat_FlyingEnabled && sControlledCharacter == this)
     {
         VOnTrapDoorOpen();
