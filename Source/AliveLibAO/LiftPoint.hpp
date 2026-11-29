@@ -18,6 +18,8 @@ struct LiftPointSaveState final : public SaveStateBase
     { }
     FP mXPos = {};
     FP mYPos = {};
+    FP mVelX = {};
+    FP mVelY = {};
     Guid mPlatformId;
     Guid mTlvId;
     FP mFloorLevelY = {};
@@ -28,6 +30,7 @@ struct LiftPointSaveState final : public SaveStateBase
     bool mBottomFloor = false;
     bool mMoveToFloorLevel = false;
     bool mKeepOnMiddleFloor = false;
+    bool mIgnoreLiftMover = false;
 };
 
 class LiftPoint final : public ::PlatformBase

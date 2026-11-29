@@ -773,6 +773,8 @@ void LiftPoint::VGetSaveState(SerializedObjectData& pSaveBuffer)
 
     data.mXPos = mXPos;
     data.mYPos = mYPos;
+    data.mVelX = mVelX;
+    data.mVelY = mVelY;
     data.mPlatformId = mPlatformBaseTlvInfo;
     data.mTlvId = mTlvId;
     data.mFloorLevelY = mFloorLevelY;
@@ -784,6 +786,7 @@ void LiftPoint::VGetSaveState(SerializedObjectData& pSaveBuffer)
     data.mBottomFloor = mBottomFloor;
     data.mMoveToFloorLevel = mMoveToFloorLevel;
     data.mKeepOnMiddleFloor = mKeepOnMiddleFloor;
+    data.mIgnoreLiftMover = mIgnoreLiftMover;
 
     pSaveBuffer.Write(data);
 }
@@ -800,6 +803,8 @@ void LiftPoint::CreateFromSaveState(SerializedObjectData& pData, ResourceManager
     {
         pLiftPoint->mXPos = pState->mXPos;
         pLiftPoint->mYPos = pState->mYPos;
+        pLiftPoint->mVelX = pState->mVelX;
+        pLiftPoint->mVelY = pState->mVelY;
         pLiftPoint->SyncCollisionLinePosition();
 
         Rope* pRope2 = sObjectIds.Find<Rope>(pLiftPoint->mRopeId2, ReliveTypes::eRope);
@@ -824,6 +829,7 @@ void LiftPoint::CreateFromSaveState(SerializedObjectData& pData, ResourceManager
         pLiftPoint->mBottomFloor = pState->mBottomFloor;
         pLiftPoint->mMoveToFloorLevel = pState->mMoveToFloorLevel;
         pLiftPoint->mKeepOnMiddleFloor = pState->mKeepOnMiddleFloor;
+        pLiftPoint->mIgnoreLiftMover = pState->mIgnoreLiftMover;
     }
 
     // mTlvId tracks whichever nearby floor-TLV the lift is currently

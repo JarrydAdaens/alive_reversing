@@ -26,16 +26,15 @@ enum class LiftMoverStates : s16
     eMovingDone_5 = 5,
 };
 
-// Only mTlvId + mState are persisted - mTargetLift is a runtime object id
-// that isn't meaningful across a save/load (matches AE's LiftMover, which
-// re-resolves its target LiftPoint by the TLV-derived mTargetLiftPointId
-// rather than trying to carry the id itself across a restore).
+// The active speed can be reversed from the TLV's starting direction.
+// The target's runtime id is resolved again after loading.
 struct LiftMoverSaveState final : public SaveStateBase
 {
     LiftMoverSaveState()
         : SaveStateBase(ReliveTypes::eLiftMover, sizeof(*this))
     { }
     Guid mTlvId;
+    FP mLiftSpeed = {};
     LiftMoverStates mState = LiftMoverStates::eInactive_0;
 };
 

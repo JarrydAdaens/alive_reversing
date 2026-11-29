@@ -150,6 +150,7 @@ struct SligSaveState final : public SaveStateBase
     eSligMotions mNextMotion = eSligMotions::Motion_0_StandIdle;
     u16 mLastLineYPos = 0;
     eLineTypes mCollisionLineType = eLineTypes::eNone_m1;
+    Guid mPlatformId;
     bool bActiveChar = false;
     s16 mBrainSubState = 0;
     s16 mGameSpeakPitchMin = 0;

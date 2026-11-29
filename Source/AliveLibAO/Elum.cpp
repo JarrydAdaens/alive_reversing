@@ -3591,6 +3591,7 @@ void Elum::VGetSaveState(SerializedObjectData& pSaveBuffer)
         data.mCollisionLineType = BaseAliveGameObjectCollisionLine->mLineType;
     }
 
+    data.mPlatformId = PlatformBase::GetRiderPlatformTlvId(*this);
     data.bActiveChar = (this == sControlledCharacter);
     data.mTlvId = mTlvId;
     data.mAbeForcedDownFromElum = field_154_bAbeForcedDownFromElum;
@@ -3672,6 +3673,7 @@ void Elum::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWra
         pElum->mNextMotion = pState->mNextMotion;
         pElum->BaseAliveGameObjectLastLineYPos = FP_FromInteger(pState->mLastLineYPos);
         pElum->BaseAliveGameObjectCollisionLineType = static_cast<s16>(pState->mCollisionLineType);
+        pElum->BaseAliveGameObject_PlatformId = pState->mPlatformId;
 
         pElum->mTlvId = pState->mTlvId;
         pElum->field_154_bAbeForcedDownFromElum = pState->mAbeForcedDownFromElum;

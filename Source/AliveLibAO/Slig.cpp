@@ -5537,6 +5537,7 @@ void Slig::VGetSaveState(SerializedObjectData& pSaveBuffer)
         data.mCollisionLineType = BaseAliveGameObjectCollisionLine->mLineType;
     }
 
+    data.mPlatformId = PlatformBase::GetRiderPlatformTlvId(*this);
     data.bActiveChar = (this == sControlledCharacter);
     data.mBrainSubState = mBrainSubState;
     data.mGameSpeakPitchMin = mGameSpeakPitchMin;
@@ -5646,6 +5647,7 @@ void Slig::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWra
         pSlig->mNextMotion = pState->mNextMotion;
         pSlig->BaseAliveGameObjectLastLineYPos = FP_FromInteger(pState->mLastLineYPos);
         pSlig->BaseAliveGameObjectCollisionLineType = static_cast<s16>(pState->mCollisionLineType);
+        pSlig->BaseAliveGameObject_PlatformId = pState->mPlatformId;
 
         pSlig->mBrainSubState = pState->mBrainSubState;
         pSlig->mGameSpeakPitchMin = pState->mGameSpeakPitchMin;

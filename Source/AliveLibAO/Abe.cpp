@@ -654,7 +654,6 @@ void Abe::VUpdate()
             BaseAliveGameObjectCollisionLineType = -1;
         }
 
-        BaseAliveGameObject_PlatformId = BaseGameObject::RefreshId(BaseAliveGameObject_PlatformId);
         mFadeId = BaseGameObject::RefreshId(mFadeId);
         field_15C_pThrowable = BaseGameObject::RefreshId(field_15C_pThrowable);
         mPullRingRope = BaseGameObject::RefreshId(mPullRingRope);
@@ -2593,15 +2592,7 @@ void Abe::GetSaveState(AbeSaveState& pSaveState)
         pSaveState.mCollisionLineType = BaseAliveGameObjectCollisionLine->mLineType;
     }
 
-    pSaveState.mPlatformId = BaseAliveGameObject_PlatformId;
-    if (BaseAliveGameObject_PlatformId != Guid{})
-    {
-        auto pObj = sObjectIds.Find_Impl(BaseAliveGameObject_PlatformId);
-        if (pObj)
-        {
-            pSaveState.mPlatformId = pObj->mBaseGameObjectTlvInfo;
-        }
-    }
+    pSaveState.mPlatformId = PlatformBase::GetRiderPlatformTlvId(*this);
 
     pSaveState.mIsAbeControlled = (this == sControlledCharacter);
 

@@ -325,6 +325,26 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
     }
 
     map.RestoreQuicksaveBlyData(pSaveData.mObjectBlyData);
+
+    // All saved platforms and riders now exist. Reattach before either can update.
+    for (s32 index = 0; index < gBaseAliveGameObjects->Size(); ++index)
+    {
+        auto* rider = gBaseAliveGameObjects->ItemAt(index);
+        if (!rider || rider->GetDead() || !rider->GetRestoredFromQuickSave())
+        {
+            continue;
+        }
+        switch (rider->Type())
+        {
+            case ReliveTypes::eAbe:
+            case ReliveTypes::eElum:
+            case ReliveTypes::eSlig:
+                PlatformBase::RestoreRiderPlatform(*rider);
+                break;
+            default:
+                break;
+        }
+    }
 }
 
 void QuikSave::SaveCheckpoint(BaseMap& map)

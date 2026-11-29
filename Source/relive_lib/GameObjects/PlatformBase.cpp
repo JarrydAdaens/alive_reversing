@@ -8,6 +8,7 @@
 #include "../GameType.hpp"
 #include "FatalError.hpp"
 #include "BaseMap.hpp"
+#include "ObjectIds.hpp"
 
 DynamicArrayT<BaseGameObject>* PlatformBase::sPlatformsArray = nullptr;
 
@@ -30,6 +31,38 @@ DynamicArrayT<BaseGameObject>& PlatformBase::Platforms()
         ALIVE_FATAL("sPlatformsArray is null");
     }
     return *sPlatformsArray;
+}
+
+Guid PlatformBase::GetRiderPlatformTlvId(const BaseAliveGameObject& rider)
+{
+    const auto* platform = sObjectIds.Find_Impl(rider.BaseAliveGameObject_PlatformId);
+    return platform ? platform->mBaseGameObjectTlvInfo : Guid{};
+}
+
+void PlatformBase::RestoreRiderPlatform(BaseAliveGameObject& rider)
+{
+    const Guid platformTlvId = rider.BaseAliveGameObject_PlatformId;
+    rider.BaseAliveGameObject_PlatformId = Guid{};
+    if (!platformTlvId.IsValid())
+    {
+        return;
+    }
+
+    auto& platforms = Platforms();
+    for (s32 index = 0; index < platforms.Size(); ++index)
+    {
+        auto* platform = static_cast<PlatformBase*>(platforms.ItemAt(index));
+        if (platform && !platform->GetDead() && platform->mBaseGameObjectTlvInfo == platformTlvId
+            && platform->mCurrentLevel == rider.mCurrentLevel && platform->mCurrentPath == rider.mCurrentPath
+            && platform->mPlatformBaseCollisionLine)
+        {
+            platform->VAdd(&rider);
+            rider.BaseAliveGameObject_PlatformId = platform->mBaseGameObjectId;
+            rider.BaseAliveGameObjectCollisionLine = platform->mPlatformBaseCollisionLine;
+            rider.BaseAliveGameObjectCollisionLineType = -1;
+            return;
+        }
+    }
 }
 
 PlatformBase::PlatformBase(ResourceManagerWrapper& resMan, BaseMap& map)

@@ -112,6 +112,7 @@ struct ElumSaveState final : public SaveStateBase
     eElumMotions mNextMotion = eElumMotions::Motion_0_Respawn;
     u16 mLastLineYPos = 0;
     eLineTypes mCollisionLineType = eLineTypes::eNone_m1;
+    Guid mPlatformId;
     bool bActiveChar = false;
     Guid mTlvId;
     s16 mAbeForcedDownFromElum = 0;
