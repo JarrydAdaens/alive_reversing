@@ -435,11 +435,12 @@ mod preferences. The older save parity goals and evidence remain in Story 1.
   later checkpoint replacement, Restart Path, deferred F5 and Elum recovery.
   R.E.L.I.V.E. read and wrote stock PC saves, including Load → Save As, and
   the independent byte check matched the original checksum and stock BLY
-  ordering. Original Steam executable interoperability and named mounted
-  reconstruction remain open.
+  ordering. Named JSON and stock PC .sav restored Elum and mounted movement,
+  including a fresh R.E.L.I.V.E. launch. The original Steam executable
+  round trip remains open.
 - Story 4. The edited Brewery replay repeated 24 QuikLoads and reproduced the
   prior quick and named lever behavior. The corrected death fixture observed
-  Abe die but did not observe a healthy restore. The original screenshot-only
+  Abe die and the diagnostic then observed a movie modal and camera change. A healthy restore was not observed. The original screenshot-only
   custom-level report supplies no map or save.
 - Stories 7, 9 and 14. Keyboard and virtual Xbox replays covered all eight
   Mod Options combinations, relaunch, gameplay loads and hiding hints while

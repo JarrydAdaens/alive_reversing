@@ -188,6 +188,7 @@ named and Save As replay in R.E.L.I.V.E. The binary report verified 8,192 bytes,
 the 1,919-word checksum, and all 709 stock R1 BLY pairs.
 
 The original Steam executable is still needed for the retail compatibility
-leg. Test a newly created stock save in both clients and verify named mounted
-control and Elum reconstruction. Retain the separate in-memory Elum results.
+leg. Test a newly created stock save in both clients. The fork's mounted and
+on-foot named restores now pass with both JSON and .sav, including a
+fresh-process .sav load. The in-memory Elum cases also passed.
 See the [run evidence](../../../_boss-runs/milestone-1-outstanding/briefing.md).

@@ -11,6 +11,8 @@ enum eLineTypes : s16;
 
 namespace AO {
 
+struct SaveData;
+
 enum class EnvironmentSfx : u8;
 
 #define ELUM_MOTIONS_ENUM(ENTRY)                \
@@ -218,6 +220,7 @@ public:
     void LoadAnimations();
     virtual void VOnTlvCollision(TlvIterator tlvIterator) override;
     void RecordContinuePoint(const relive::Path_ContinuePoint& point);
+    void RestoreNamedCheckpoint(const SaveData& save);
     virtual bool VTakeDamage(BaseGameObject* pFrom) override;
     virtual void VOnTrapDoorOpen() override;
     virtual s16 VGetMotion(eMotionType motionType) override

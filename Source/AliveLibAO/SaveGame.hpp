@@ -108,6 +108,7 @@ public:
     static void CaptureCheckpoint(BaseMap& map);
     static void RestoreNamedWorld(const SaveData& save, BaseMap& map);
     static void RestoreNamedTimeline(const SaveData& save, Map& map);
+    static void RestoreNamedElum(const SaveData& save, BaseMap& map);
     static s16 LoadFromFile(const char_type* name, BaseMap& map);
     static bool SaveToFile(const char_type* name);
 

@@ -540,6 +540,10 @@ void Map::ContinueLoadCamera()
     {
         SaveGame::RestoreNamedWorld(*mPendingNamedSave, *this);
         SaveGame::RestoreNamedTimeline(*mPendingNamedSave, *this);
+        if (mPendingNamedSave->mElumExists)
+        {
+            mResourceManager.PendAnims(Elum::gElumMotionAnimIds);
+        }
     }
 
     // Copy camera array and blank out the source
@@ -652,7 +656,9 @@ void Map::FinishLoadCamera()
 
     if (mPendingNamedSave)
     {
-        // Main-menu load installs a checkpoint for the first death after loading.
+        // The authored camera objects and collision lines are ready. Restore
+        // Elum before taking the recovery checkpoint for this named load.
+        SaveGame::RestoreNamedElum(*mPendingNamedSave, *this);
         mPendingNamedSave = nullptr;
         QuikSave::SaveCheckpoint(*this);
     }

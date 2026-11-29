@@ -8,6 +8,7 @@
 #include "Engine.hpp"
 #include "Input.hpp"
 #include "Abe.hpp"
+#include "SaveGame.hpp"
 #include "../relive_lib/Collisions.hpp"
 #include "Sfx.hpp"
 #include "../relive_lib/GameObjects/Gibs.hpp"
@@ -115,6 +116,82 @@ void Elum::RecordContinuePoint(const relive::Path_ContinuePoint& point)
 
         mRespawnOnDead = 1;
     }
+}
+
+void Elum::RestoreNamedCheckpoint(const SaveData& save)
+{
+    VOnTrapDoorOpen();
+    BaseAliveGameObjectCollisionLine = nullptr;
+    BaseAliveGameObjectCollisionLineType = -1;
+    BaseAliveGameObjectPathTLV = TlvIterator::Invalid();
+    SetDead(false);
+    SetRestoredFromQuickSave(false);
+    mHealth = FP_FromInteger(1);
+    mCurrentLevel = save.mElum_CurrentLevel;
+    mCurrentPath = save.mElum_CurrentPath;
+    mXPos = FP_FromInteger(save.mElum_XPos);
+    mYPos = FP_FromInteger(save.mElum_YPos);
+    mVelX = {};
+    mVelY = {};
+
+    mRespawnOnDead = save.mElum_RespawnOnDead;
+    mContinuePointRect = save.mElum_ContinuePointRect;
+    mPreviousContinuePointZoneNumber = save.mElum_PreviousContinueZonePointNumber;
+    mAbeZoneNumber = save.mElum_AbeZoneNumber;
+    mContinuePointPath = save.mElum_ContinuePointPath;
+    mContinuePointLevel = save.mElum_ContinuePointLevel;
+    mContinuePointSpriteScale = save.mElum_ContinuePointSpriteScale;
+    // The named format does not store Elum's continue camera separately.
+    mContinueCamera = mContinuePointLevel == save.mAbe_ContinuePointLevel
+            && mContinuePointPath == save.mAbe_ContinuePointPath
+            && mPreviousContinuePointZoneNumber == save.mAbe_ContinuePointZoneNumber
+        ? save.mAbe_ContinuePoint_Camera : 0;
+
+    mBrainIdx = save.mElum_BrainIdx == 1 ? 1 : 0;
+    mBrainSubState = save.mElum_BrainSubState;
+    mDontFollowAbe = save.mElum_DontFollowAbe;
+    mHoneyXPos = static_cast<s16>(save.mElum_HoneyXPos);
+    mHoneyCamera = save.mElum_HoneyCamera;
+    mStrugglingWithBees = (save.mElum_StrugglingWithBees & 1) != 0;
+    mStungByBees = (save.mElum_StungByBees & 1) != 0;
+    mFoundHoney = (save.mElum_FoundHoney & 1) != 0;
+    mFalling = (save.mElum_Falling & 1) != 0;
+    field_120_bUnknown = 0;
+    field_110_timer = sGnFrame;
+    mNextMotion = eElumMotions::None_m1;
+
+    const bool inLoadedPath = mCurrentLevel == mMap.mCurrentLevel && mCurrentPath == mMap.mCurrentPath;
+    const bool mounted = inLoadedPath && (save.mControllingElum & 1) != 0;
+    const auto savedScale = save.mElum_ContinuePointSpriteScale;
+    const auto spriteScale = !mounted && (savedScale == FP_FromDouble(0.5) || savedScale == FP_FromInteger(1))
+        ? savedScale : gAbe->GetSpriteScale();
+    SetSpriteScale(spriteScale);
+    SetScale(spriteScale == FP_FromDouble(0.5) ? Scale::Bg : Scale::Fg);
+
+    // Like the original named load, rebuild grounded idle or let Elum land.
+    // The file has no velocity or animation-frame state for his live motion.
+    mCurrentMotion = eElumMotions::Motion_21_Land;
+    if (inLoadedPath && save.mElum_LineType != eLineTypes::eNone_m1)
+    {
+        FP hitX{}, hitY{};
+        if (gCollisions->Raycast(mXPos, mYPos - FP_FromInteger(60), mXPos, mYPos + FP_FromInteger(60),
+                &BaseAliveGameObjectCollisionLine, &hitX, &hitY, GetScale() == Scale::Fg ? kFgFloor : kBgFloor))
+        {
+            mYPos = hitY;
+            mCurrentMotion = eElumMotions::Motion_1_Idle;
+        }
+    }
+    if (mFoundHoney && !mounted)
+    {
+        mCurrentMotion = eElumMotions::Motion_25_LickingHoney;
+    }
+    mPreviousMotion = mCurrentMotion;
+    GetAnimation().Set_Animation_Data(GetAnimRes(gElumMotionAnimIds[static_cast<u32>(mCurrentMotion)]));
+    GetAnimation().SetFlipX((save.mElum_FlipX & 1) != 0);
+    GetAnimation().SetRender(true);
+    GetAnimation().SetRenderLayer(GetScale() == Scale::Fg ? Layer::eLayer_ZapLinesElumMuds_28 : Layer::eLayer_ZapLinesMudsElum_Half_9);
+    VCheckCollisionLineStillValid(10);
+    BaseAliveGameObjectLastLineYPos = mYPos;
 }
 
 void Elum::VOnTlvCollision(TlvIterator tlvIterator)

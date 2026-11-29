@@ -1,0 +1,182 @@
+{
+  "checked": {
+    "artifact_identity": "db04842042f2afd9d6e1d3f9c3d0acfb5aaa18a8d6ed8ae165c8cd00d9b21788",
+    "base": "8c6abb1f7632bf4147506e87ff25ca615ec6ec35",
+    "diff_identity": "9600206b34b5633b818389607c530290670f3f1be54cb44043000b148e97da04",
+    "files": {
+      "Source/AliveLibAO/Elum.cpp": {
+        "kind": "file",
+        "sha256": "41c85d1fa24a7cffe5a441dc1065bb47f38e8820e58e00c9381aeb72c4fd6198"
+      },
+      "Source/AliveLibAO/Elum.hpp": {
+        "kind": "file",
+        "sha256": "b292a6dc9b8bc62263df06c8cd86e280263db33991fd40be37c28b3d2dfe6529"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "kind": "file",
+        "sha256": "55c6d251672106b380b59882a9f5056c01beaa7d53c755cf8af1a769803da0f0"
+      },
+      "Source/AliveLibAO/SaveGame.cpp": {
+        "kind": "file",
+        "sha256": "7dd64228126c6228a602f917f38f70ac172553ab53a2db64aa64234f9f96908b"
+      },
+      "Source/AliveLibAO/SaveGame.hpp": {
+        "kind": "file",
+        "sha256": "bea4a4019b3f30f8623ff6c9a57ce6760e07b403f76c5b023299c1929cda04b9"
+      }
+    },
+    "head": "8c6abb1f7632bf4147506e87ff25ca615ec6ec35"
+  },
+  "commit_authority": "User explicitly requested commit-log --commit for verified Milestone 1 implementation",
+  "commit_policy": "single",
+  "decisions": [
+    "Story 1 remains in progress only for the original Steam executable leg. All relevant R.E.L.I.V.E. named Elum cases passed."
+  ],
+  "delivery": {
+    "artifact_identity": "9d6bacde310d97db5f2cccc67f72f25f6761550f74bdec80fdc44b49b1094620",
+    "base": "8c6abb1f7632bf4147506e87ff25ca615ec6ec35",
+    "committed_files": {
+      "Source/AliveLibAO/Elum.cpp": {
+        "git_blob": "d049d0916eec1a56b9f419ec1a04983603f09e2e",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Elum.hpp": {
+        "git_blob": "1862910c6c709974780eeef81730d4c04d61ccbc",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "git_blob": "8177d6d8c6e2d0159ea6070e062cce63ef3da968",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/SaveGame.cpp": {
+        "git_blob": "1f384b9a16e7c7994fc31022cb869e7cb0e0fbf5",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/SaveGame.hpp": {
+        "git_blob": "74091297e31c7ffa3b5b129c5ea00382a0977522",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-1-outstanding/briefing.md": {
+        "git_blob": "5d98b4d0588d1f0ee16546686f5787e01bb29be0",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-1/oddysee-quiksave/plan.md": {
+        "git_blob": "a9f2e3346ae3d9685d37908273da615b551f3910",
+        "kind": "file"
+      },
+      "context/milestones/milestone-1.md": {
+        "git_blob": "5b023c54abffa5eeeb580b7f201d6ff75ec9c9c6",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "e710c2291fa62520a387e6658be61bd41621efb383406b331bdc12e1768c76e5",
+    "files": {
+      "Source/AliveLibAO/Elum.cpp": {
+        "kind": "file",
+        "sha256": "41c85d1fa24a7cffe5a441dc1065bb47f38e8820e58e00c9381aeb72c4fd6198"
+      },
+      "Source/AliveLibAO/Elum.hpp": {
+        "kind": "file",
+        "sha256": "b292a6dc9b8bc62263df06c8cd86e280263db33991fd40be37c28b3d2dfe6529"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "kind": "file",
+        "sha256": "55c6d251672106b380b59882a9f5056c01beaa7d53c755cf8af1a769803da0f0"
+      },
+      "Source/AliveLibAO/SaveGame.cpp": {
+        "kind": "file",
+        "sha256": "7dd64228126c6228a602f917f38f70ac172553ab53a2db64aa64234f9f96908b"
+      },
+      "Source/AliveLibAO/SaveGame.hpp": {
+        "kind": "file",
+        "sha256": "bea4a4019b3f30f8623ff6c9a57ce6760e07b403f76c5b023299c1929cda04b9"
+      },
+      "context/_boss-runs/milestone-1-outstanding/briefing.md": {
+        "kind": "file",
+        "sha256": "ab45e81e6c93a7473ff43fd8fe360f78033c374972e16582e1224cc535be0d57"
+      },
+      "context/implementation-plans/milestone-1/oddysee-quiksave/plan.md": {
+        "kind": "file",
+        "sha256": "9dd50c4ced3415625811fccfc45b52eb58bc998233c0c701bef785a2099bd31e"
+      },
+      "context/milestones/milestone-1.md": {
+        "kind": "file",
+        "sha256": "e3510a300bb156adfe86b6a3164f6a9d48bb286b22cf87f7a1d6b87d6f9b2261"
+      }
+    },
+    "head": "8c6abb1f7632bf4147506e87ff25ca615ec6ec35"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "db04842042f2afd9d6e1d3f9c3d0acfb5aaa18a8d6ed8ae165c8cd00d9b21788",
+        "command": "cmake --build build --config Debug --target relive relive_lib_tests --parallel 4",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "db04842042f2afd9d6e1d3f9c3d0acfb5aaa18a8d6ed8ae165c8cd00d9b21788",
+        "command": "ctest --test-dir build -C Debug -R '^relive_lib_tests$' --output-on-failure",
+        "outcome": "PASS",
+        "result": "140 tests passed."
+      },
+      {
+        "artifact_identity": "db04842042f2afd9d6e1d3f9c3d0acfb5aaa18a8d6ed8ae165c8cd00d9b21788",
+        "command": "relive_lib_tests.exe --gtest_also_run_disabled_tests --gtest_filter=RescueProgressTest.DISABLED_ConvertedStockCampaignMatchesNinetyNineWorkerContract:SacredStoneCheckpointTest.DISABLED_StockContinuePointPlacements",
+        "outcome": "PASS",
+        "result": "Both stock audits passed with regenerated v21 data."
+      },
+      {
+        "artifact_identity": "db04842042f2afd9d6e1d3f9c3d0acfb5aaa18a8d6ed8ae165c8cd00d9b21788",
+        "command": "story1-named-elum-v3-fixture.exe AO",
+        "outcome": "PASS",
+        "result": "Warm and fresh stock Paramonia native and retail-format loads, one Elum, mounted control and travel, on-foot and no-Elum saves."
+      },
+      {
+        "artifact_identity": "db04842042f2afd9d6e1d3f9c3d0acfb5aaa18a8d6ed8ae165c8cd00d9b21788",
+        "command": "Story 3 same/cross/left/mounted in-memory checkpoint replays",
+        "outcome": "PASS",
+        "result": "All four passed."
+      },
+      {
+        "artifact_identity": "db04842042f2afd9d6e1d3f9c3d0acfb5aaa18a8d6ed8ae165c8cd00d9b21788",
+        "command": "cmake --build build --config Release --target relive --parallel 4",
+        "outcome": "PASS",
+        "result": "Release executable launched from isolated stock v21 data. SHA-256 F4C2B6057CF0E28728A21791BD63FB9A10B0E104838DA87EA4362CBC57048C58"
+      },
+      {
+        "artifact_identity": "db04842042f2afd9d6e1d3f9c3d0acfb5aaa18a8d6ed8ae165c8cd00d9b21788",
+        "command": "git diff --check --ignore-submodules=all",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Story 1 remains in progress only for the original Steam executable leg. All relevant R.E.L.I.V.E. named Elum cases passed."
+    ],
+    "review": {
+      "artifact_identity": "db04842042f2afd9d6e1d3f9c3d0acfb5aaa18a8d6ed8ae165c8cd00d9b21788",
+      "outcome": "PASS",
+      "result": "Independent reviewer checked resource prep, single Elum construction or reuse, saved position/control and recovery checkpoint capture after restore."
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-1-outstanding/briefing.md": {
+      "kind": "file",
+      "sha256": "7965c087a9de6f8115dd9b75c52dc143b1146aecd53d560926c677e0e1637c7e"
+    },
+    "context/implementation-plans/milestone-1/oddysee-quiksave/plan.md": {
+      "kind": "file",
+      "sha256": "4dba01565bd92b3921dc30b6d03b978f94ea546d9e550492a0817e0bc85890ea"
+    },
+    "context/milestones/milestone-1.md": {
+      "kind": "file",
+      "sha256": "8d753913692c8bd00e803d8a4a3ed2af684cd67906500f48c1c4cc032672e641"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-1-outstanding/named-elum.json",
+  "repo": "D:\\Games\\ai-game-projects\\alive_reversing-beta",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-1.md#story-1",
+  "transaction_id": "87c1506393ba49ac8787dd5a4979a448"
+}

@@ -1,6 +1,7 @@
 #include "stdafx_ao.h"
 #include "Abe.hpp"
 #include "../relive_lib/Collisions.hpp"
+#include "../relive_lib/Shadow.hpp"
 #include "Elum.hpp"
 #include "Engine.hpp"
 #include "../relive_lib/GameObjects/Grenade.hpp"
@@ -523,6 +524,38 @@ void SaveGame::RestoreNamedTimeline(const SaveData& save, Map& map)
     timeline.mSacredStones.mActive = FindLegacyCheckpoint(save, map);
     map.RestoreModTimeline(timeline);
     gSaveBuffer.mModTimeline = std::move(timeline);
+}
+
+void SaveGame::RestoreNamedElum(const SaveData& save, BaseMap& map)
+{
+    if (!save.mElumExists)
+    {
+        return;
+    }
+
+    // A camera may already have constructed Elum from an authored TLV.
+    if (!gElum)
+    {
+        Elum::Spawn({}, map.GetResourceManager(), map);
+    }
+    auto& elum = *gElum;
+    elum.RestoreNamedCheckpoint(save);
+    if ((save.mControllingElum & 1) == 0 || elum.mCurrentLevel != map.mCurrentLevel || elum.mCurrentPath != map.mCurrentPath)
+    {
+        return;
+    }
+
+    auto& abe = *gAbe;
+    abe.mRidingElum = true;
+    abe.mXPos = elum.mXPos;
+    abe.mYPos = elum.mYPos;
+    abe.BaseAliveGameObjectLastLineYPos = elum.BaseAliveGameObjectLastLineYPos;
+    abe.BaseAliveGameObjectCollisionLineType = -1;
+    abe.SyncToElum(static_cast<s16>(elum.mCurrentMotion));
+    abe.mPreviousMotion = abe.mCurrentMotion;
+    abe.GetShadow()->mEnabled = false;
+    sControlledCharacter = &elum;
+    MusicController::static_PlayMusic(MusicController::MusicTypes::eAbeOnElum_1, nullptr, 0, 0);
 }
 
 namespace {

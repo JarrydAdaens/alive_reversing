@@ -480,3 +480,36 @@ Release SDL3.dll SHA-256 9FA7BCB4C3667BFE4CF5E5B740A1DA708151AF0D499C2D0AFEE50C9
 Normal Debug relive.exe SHA-256 9B37C5E522F8A77F060B960C6CE2D03F8F78B6A66E77249F32A801AED66163FC.
 Integrated Save As runtime trace SHA-256 3628D60C548D6946117DF911458B1E4357C87B882EF77C42F9803406DAABAF8B.
 Logs and disposable game data are under build/milestone-1-outstanding.
+
+
+## Remaining local Story 1 acceptance
+
+After the integrated build, quiksave_parity owns the remaining named
+Elum reconstruction gap. Limit changes to AO named-save capture/restore
+and Elum state or camera lifecycle code needed to retain the original
+named checkpoint contract. Verify a mounted stock named checkpoint through
+native JSON and the stock binary adapter, with exactly one Elum, mounted
+controller identity and successful movement after load. Verify an on-foot
+checkpoint and a save with no Elum. Preserve the express-well merge,
+terminal-actor rule, stock save digest and existing Elum regression checks.
+No worker commits. The actual original Steam executable remains pending
+if the session is unavailable.
+
+
+## Final named Elum build and proof
+
+Warm stock Paramonia replay restored one Elum and mounted movement through
+JSON and standalone stock PC .sav. The on-foot and no-Elum cases passed.
+A fresh R.E.L.I.V.E. process loaded the mounted .sav, restored one Elum,
+and accepted mounted movement. All four previous in-memory recovery
+replays passed. Independent review passed named reconstruction and
+recovery seeding. Both production configurations built, and the final
+Debug engine suite passed 140 tests plus the two stock-data audits.
+The normal Release window responded on staged v21 stock data.
+
+Warm trace SHA-256 65E210065457F72C0C43E0CB03AF59602ADD4C29DABB963407FD0DBF58E7F82E.
+Fresh trace SHA-256 C6F38AE29338AB745DE1C5D6F57E1760716973CA7AFCC8C9DC1ADCED6B269770.
+Final Release SHA-256 F4C2B6057CF0E28728A21791BD63FB9A10B0E104838DA87EA4362CBC57048C58.
+Story 4 final diagnostic reached a movie modal after Abe died and camera
+changed, with no healthy restore observed. Heartbeat SHA-256
+9F2C71E0C8A162139CE42CBD5D3BF3D17DB86D80304769CE135442A90AA1BFE0.
