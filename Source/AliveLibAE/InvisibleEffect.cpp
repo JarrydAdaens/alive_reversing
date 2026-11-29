@@ -23,8 +23,6 @@ InvisibleEffect::InvisibleEffect(BaseAliveGameObject* pTarget, ResourceManagerWr
 
     mSemiTrans = false;
     mBlending = false;
-    mIsInvisible = false;
-
     if (pTarget->GetAnimation().GetSemiTrans())
     {
         mSemiTrans = true;
@@ -45,9 +43,45 @@ InvisibleEffect::~InvisibleEffect()
 
 void InvisibleEffect::InstantInvisibility()
 {
-    mIsInvisible = true;
-    SetUpdateDelay(1);
-    mState = InvisibleState::eSetInvisibile_1;
+    auto* target = static_cast<BaseAliveGameObject*>(sObjectIds.Find_Impl(mTargetId));
+    if (!target || target->GetDead())
+    {
+        return;
+    }
+
+    ApplyInvisibility(*target);
+    DarkenPalette(8 * TRANSITION_FRAMECOUNT);
+    target->GetAnimation().LoadPal(mInvisPal);
+    mState = InvisibleState::eSetBlendMode1_0;
+}
+
+void InvisibleEffect::ApplyInvisibility(BaseAliveGameObject& target)
+{
+    for (s32 index = 8; index < 256; ++index)
+    {
+        mInvisPal.mPal->mPal[index].a = 255;
+    }
+
+    target.SetInvisible(true);
+    auto& animation = target.GetAnimation();
+    animation.SetBlending(false);
+    animation.SetSemiTrans(true);
+    animation.SetBlendMode(relive::TBlendModes::eBlend_1);
+}
+
+void InvisibleEffect::DarkenPalette(u8 amount)
+{
+    for (s32 index = 8; index < 256; ++index)
+    {
+        auto& color = mInvisPal.mPal->mPal[index];
+        color.r = ClampedSub(color.r, amount);
+        color.g = ClampedSub(color.g, amount);
+        color.b = ClampedSub(color.b, amount);
+        if (color.a == 255 && color.r == 0 && color.g == 0 && color.b == 0)
+        {
+            color.a = 0;
+        }
+    }
 }
 
 void InvisibleEffect::BecomeVisible()
@@ -92,24 +126,9 @@ void InvisibleEffect::VUpdate()
         }
         case InvisibleState::eSetInvisibile_1:
         {
-            for (s32 idx2 = 8; idx2 < 256; idx2++)
-            {
-                // Set transparent bit
-                mInvisPal.mPal->mPal[idx2].a = 255;
-            }
-
-            pTarget->SetInvisible(true);
-
-            pTarget->GetAnimation().SetBlending(false);
-            pTarget->GetAnimation().SetSemiTrans(true);
-            pTarget->GetAnimation().SetBlendMode(relive::TBlendModes::eBlend_1);
-
+            ApplyInvisibility(*pTarget);
             SetUpdateDelay(1);
             mState = InvisibleState::eBecomeInvisible_2;
-            if (mIsInvisible)
-            {
-                mState = InvisibleState::eUnknown_3;
-            }
             return;
         }
         case InvisibleState::eBecomeInvisible_2:
@@ -123,34 +142,7 @@ void InvisibleEffect::VUpdate()
 
             if (mTransitionFrameCount < TRANSITION_FRAMECOUNT)
             {
-                for (s32 idx = 8; idx < 256; idx++)
-                {
-                    // Red
-                    if (mInvisPal.mPal->mPal[idx].r)
-                    {
-                        mInvisPal.mPal->mPal[idx].r = ClampedSub(mInvisPal.mPal->mPal[idx].r, (u8)8);
-                    }
-
-                    // Green
-                    if (mInvisPal.mPal->mPal[idx].g)
-                    {
-                        mInvisPal.mPal->mPal[idx].g = ClampedSub(mInvisPal.mPal->mPal[idx].g, (u8)8);
-                    }
-
-                    // Blue
-                    if (mInvisPal.mPal->mPal[idx].b)
-                    {
-                        mInvisPal.mPal->mPal[idx].b = ClampedSub(mInvisPal.mPal->mPal[idx].b, (u8)8);
-                    }
-
-                    // Semi trans
-                    if (mInvisPal.mPal->mPal[idx].a == 255 && mInvisPal.mPal->mPal[idx].r == 0 && mInvisPal.mPal->mPal[idx].g == 0 && mInvisPal.mPal->mPal[idx].b == 0)
-                    {
-                        mInvisPal.mPal->mPal[idx].a = 0;
-                    }
-                }
-
-                // TODO: Allow setting anim
+                DarkenPalette(8);
                 pTarget->GetAnimation().LoadPal(mInvisPal);
                 SetUpdateDelay(1);
 
@@ -162,23 +154,6 @@ void InvisibleEffect::VUpdate()
                 mState = InvisibleState::eSetBlendMode1_0;
             }
 
-            break;
-        }
-        case InvisibleState::eUnknown_3:
-        {
-            LOG_ERROR("Unreachable case InvisibleState::eUnknown_3 hit");
-            for (s32 i = 8; i < 256; i++)
-            {
-                // Clear transparent bit
-                mInvisPal.mPal->mPal[i].a = 0;
-            }
-            // TODO
-            pTarget->GetAnimation().LoadPal(mInvisPal);
-            //Pal_Set(pTarget->mAnim.mPalVramXY, pTarget->mAnim.mPalDepth, (u8*) field_30_pPal2, &field_34_pal_rect2);
-
-            mIsInvisible = false;
-            SetUpdateDelay(1);
-            mState = InvisibleState::eSetBlendMode1_0;
             break;
         }
         case InvisibleState::eBecomeVisible_4:

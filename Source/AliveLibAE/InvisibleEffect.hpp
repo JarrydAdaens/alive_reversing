@@ -13,7 +13,6 @@ public:
         eSetBlendMode1_0 = 0,
         eSetInvisibile_1 = 1,
         eBecomeInvisible_2 = 2,
-        eUnknown_3 = 3,
         eBecomeVisible_4 = 4,
         eClearInvisibility_5 = 5,
         eSetDead_6 = 6
@@ -31,6 +30,9 @@ public:
     void BecomeInvisible();
 
 private:
+    void ApplyInvisibility(BaseAliveGameObject& target);
+    void DarkenPalette(u8 amount);
+
     InvisibleState mState = InvisibleState::eSetBlendMode1_0;
 
     //u16* field_24_pPal1 = nullptr;
@@ -46,5 +48,4 @@ private:
     relive::TBlendModes mOldRenderMode = relive::TBlendModes::eBlend_0;
     bool mSemiTrans = false;
     bool mBlending = false;
-    bool mIsInvisible = false;
 };
