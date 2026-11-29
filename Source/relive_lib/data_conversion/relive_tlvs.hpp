@@ -7,6 +7,8 @@
 #include "../Primitives.hpp"
 #include "guid.hpp"
 #include "../ObjectTypes.hpp"
+#include <array>
+#include <optional>
 
 
 namespace relive {
@@ -1821,6 +1823,9 @@ struct Path_WellExpress final : public relive::Path_WellBase
     std::string mMovie1;
     std::string mMovie2;
     std::string mMovie3;
+    // Oddysee wells can select a different level's movie table when the switch is on.
+    // Older paths and wells that share their movie chain omit this override.
+    std::optional<std::array<std::string, 3>> mOnMovies;
     static constexpr char kClassName[] = "well_express";
     static constexpr ReliveTypes kReliveType = ReliveTypes::eWellExpress;
 };

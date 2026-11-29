@@ -2025,6 +2025,10 @@ void to_json(nlohmann::json& j, const Path_WellExpress& p)
         {"movie_2", p.mMovie2},
         {"movie_3", p.mMovie3},
     };
+    if (p.mOnMovies)
+    {
+        j["on_movies"] = *p.mOnMovies;
+    }
 }
 
 void from_json(const nlohmann::json& j, Path_WellExpress& p)
@@ -2055,6 +2059,14 @@ void from_json(const nlohmann::json& j, Path_WellExpress& p)
     j.at("movie_1").get_to(p.mMovie1);
     j.at("movie_2").get_to(p.mMovie2);
     j.at("movie_3").get_to(p.mMovie3);
+    if (const auto movies = j.find("on_movies"); movies != j.end())
+    {
+        movies->get_to(p.mOnMovies.emplace());
+    }
+    else
+    {
+        p.mOnMovies.reset();
+    }
 }
 
 // Path_Slog
