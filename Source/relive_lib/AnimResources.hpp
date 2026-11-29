@@ -1074,6 +1074,10 @@ enum class AnimId
 
     BG_PinkFlame1,
     BG_PinkFlame2,
+    SacredStoneCore,
+    SacredStoneIndustrial,
+    SacredStoneParamonia,
+    SacredStoneScrabania,
 };
 
 enum class PalId

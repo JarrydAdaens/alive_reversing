@@ -1,0 +1,134 @@
+#include "../AliveLibAO/ModPreferences.hpp"
+#include "DisplaySettings.hpp"
+#include "GameType.hpp"
+#include "IniFile.hpp"
+#include "ResourceManagerWrapper.hpp"
+#include "ScratchDir.hpp"
+#include "data_conversion/file_system.hpp"
+
+#include <gtest/gtest.h>
+
+namespace {
+
+void ExpectPreferences(const AO::ModPreferences& actual, const AO::ModPreferences& expected)
+{
+    EXPECT_EQ(actual.mSacredStoneCheckpoints, expected.mSacredStoneCheckpoints);
+    EXPECT_EQ(actual.mSpeechCommandHints, expected.mSpeechCommandHints);
+    EXPECT_EQ(actual.mMudokonRescueTracker, expected.mMudokonRescueTracker);
+}
+
+class OddyseeModPreferencesTest : public ::testing::Test
+{
+protected:
+    void SetUp() override
+    {
+        SetGameType(GameType::eAo);
+    }
+
+    void TearDown() override
+    {
+        SetGameType(mPreviousGame);
+    }
+
+    ScratchDir mDir;
+    ScopedCurrentDir mCurrentDir{mDir.Path()};
+    FileSystem mFs;
+
+private:
+    const GameType mPreviousGame = GetGameType();
+};
+
+TEST_F(OddyseeModPreferencesTest, LegacySettingsEnableAllThree)
+{
+    ASSERT_TRUE(IniFile::Parse("[Keyboard]\nrun = Left Shift\n").Save(mFs, "relive.ini"));
+
+    ResourceManagerWrapper resources{mFs, ""};
+    ExpectPreferences(resources.GetOddyseeModPreferences(), {true, true, true});
+    EXPECT_FALSE(resources.LoadSettingsIni().FindSection("OddyseeMods"));
+}
+
+TEST_F(OddyseeModPreferencesTest, ExplicitFalseSurvivesMissingAndInvalidKeys)
+{
+    ASSERT_TRUE(IniFile::Parse(
+        "[OddyseeMods]\n"
+        "sacred_stone_checkpoints = invalid\n"
+        "speech_command_hints = false\n").Save(mFs, "relive.ini"));
+
+    ResourceManagerWrapper resources{mFs, ""};
+    ExpectPreferences(resources.GetOddyseeModPreferences(), {true, false, true});
+}
+
+TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
+{
+    for (unsigned int mask = 0; mask < 8; ++mask)
+    {
+        SCOPED_TRACE(mask);
+        const AO::ModPreferences preferences{
+            (mask & 1u) != 0,
+            (mask & 2u) != 0,
+            (mask & 4u) != 0,
+        };
+
+        {
+            ResourceManagerWrapper resources{mFs, ""};
+            const auto& live = resources.GetOddyseeModPreferences();
+            ASSERT_TRUE(resources.SaveOddyseeModPreferences(preferences));
+            ExpectPreferences(live, preferences);
+        }
+
+        ResourceManagerWrapper restarted{mFs, ""};
+        ExpectPreferences(restarted.GetOddyseeModPreferences(), preferences);
+    }
+}
+
+TEST_F(OddyseeModPreferencesTest, ModInputAndDisplayWritesPreserveEachOthersKeys)
+{
+    ResourceManagerWrapper resources{mFs, ""};
+    const AO::ModPreferences initial{false, false, true};
+    ASSERT_TRUE(resources.SaveOddyseeModPreferences(initial));
+
+    IniFile ini = resources.LoadSettingsIni();
+    DisplaySettings display;
+    display.mFullscreen = true;
+    display.WriteTo(ini);
+    // Same update used by Input_SaveSettingsIni_Common.
+    ini.ReplaceSection({"Keyboard", {{"run", "R"}}});
+    ini.SetValue("OddyseeMods", "future_key", "keep");
+    ini.SetValue("Sound", "volume", "42");
+    ASSERT_TRUE(resources.SaveSettingsIni(ini));
+
+    ExpectPreferences(AO::ModPreferences::FromIni(resources.LoadSettingsIni()), initial);
+
+    auto edited = resources.GetOddyseeModPreferences();
+    edited.mMudokonRescueTracker = false;
+    ASSERT_TRUE(resources.SaveOddyseeModPreferences(edited));
+
+    const IniFile saved = resources.LoadSettingsIni();
+    ExpectPreferences(AO::ModPreferences::FromIni(saved), {false, false, false});
+    EXPECT_EQ(saved.GetValue("OddyseeMods", "future_key"), "keep");
+    EXPECT_EQ(saved.GetValue("Keyboard", "run"), "R");
+    EXPECT_EQ(saved.GetValue("Sound", "volume"), "42");
+    EXPECT_EQ(DisplaySettings::FromIni(saved), display);
+}
+
+TEST_F(OddyseeModPreferencesTest, FailedSaveLeavesLivePreferencesIntact)
+{
+    ResourceManagerWrapper resources{mFs, ""};
+    ASSERT_TRUE(std::filesystem::create_directory(mDir.SubPath("relive.ini")));
+    EXPECT_FALSE(resources.SaveOddyseeModPreferences({false, false, false}));
+    ExpectPreferences(resources.GetOddyseeModPreferences(), {true, true, true});
+}
+
+TEST_F(OddyseeModPreferencesTest, ExoddusLeavesOddyseePreferencesAlone)
+{
+    SetGameType(GameType::eAe);
+    const std::string original = "[OddyseeMods]\nspeech_command_hints = false\n";
+    ASSERT_TRUE(IniFile::Parse(original).Save(mFs, "relive.ini"));
+
+    ResourceManagerWrapper resources{mFs, ""};
+    ExpectPreferences(resources.GetOddyseeModPreferences(), {true, true, true});
+    EXPECT_FALSE(resources.SaveOddyseeModPreferences({false, false, false}));
+    EXPECT_EQ(resources.LoadSettingsIniText(), original);
+}
+
+} // namespace

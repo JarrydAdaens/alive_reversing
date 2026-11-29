@@ -1640,6 +1640,13 @@ void Factory::KillUnsavedMudsAO(Path_TLV* pTlv, const Guid& tlvId, LoadMode load
         if (!pTlvKillMuds->mTlvSpecificMeaning)
         {
             AO::gKilledMudokons = static_cast<s16>(pTlvKillMuds->mMudsToKillCount - AO::gRescuedMudokons);
+            // Stockyard Escape's Free-fire Zone closes the first factory visit.
+            // The 28-worker rule does not close Stockyard Escape's own roster.
+            if (map.mCurrentLevel == EReliveLevelIds::eStockYards && map.mCurrentPath == 6
+                && pTlvKillMuds->mMudsToKillCount == 28)
+            {
+                static_cast<AO::Map&>(map).GetRescueProgress().RecordFirstRuptureFarmsLoss();
+            }
             pTlvKillMuds->mTlvSpecificMeaning = 1;
             map.TLV_Delete(tlvId);
         }

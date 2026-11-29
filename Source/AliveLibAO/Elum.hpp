@@ -6,6 +6,7 @@
 #include "GameSpeak.hpp"
 
 class SerializedObjectData;
+namespace relive { class Path_ContinuePoint; }
 enum eLineTypes : s16;
 
 namespace AO {
@@ -216,6 +217,7 @@ public:
 
     void LoadAnimations();
     virtual void VOnTlvCollision(TlvIterator tlvIterator) override;
+    void RecordContinuePoint(const relive::Path_ContinuePoint& point);
     virtual bool VTakeDamage(BaseGameObject* pFrom) override;
     virtual void VOnTrapDoorOpen() override;
     virtual s16 VGetMotion(eMotionType motionType) override

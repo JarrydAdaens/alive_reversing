@@ -23,8 +23,17 @@ SET(AliveLibSrcAO
    ../AliveLibAO/CameraSwapper.cpp
    ../AliveLibAO/Input.hpp
    ../AliveLibAO/Input.cpp
+   ../AliveLibAO/ModPreferences.hpp
+   ../AliveLibAO/ModTimeline.hpp
+   ../AliveLibAO/ModPreferences.cpp
+   ../AliveLibAO/SacredStoneArt.hpp
+   ../AliveLibAO/SacredStoneArt.cpp
+   ../AliveLibAO/SacredStoneCheckpoints.hpp
+   ../AliveLibAO/SacredStoneCheckpoints.cpp
    ../AliveLibAO/PauseMenu.hpp
    ../AliveLibAO/PauseMenu.cpp
+   ../AliveLibAO/RescueTracker.hpp
+   ../AliveLibAO/RescueTracker.cpp
    ../AliveLibAO/Path.hpp
    ../AliveLibAO/Path.cpp
    ../AliveLibAO/DDCheat.hpp
@@ -60,6 +69,8 @@ SET(AliveLibSrcAO
    ../AliveLibAO/SlingMudokon.cpp
    ../AliveLibAO/Mudokon.hpp
    ../AliveLibAO/Mudokon.cpp
+   ../AliveLibAO/RescueProgress.hpp
+   ../AliveLibAO/RescueProgress.cpp
    ../AliveLibAO/Slig.hpp
    ../AliveLibAO/Slig.cpp
    ../AliveLibAO/Slog.hpp
@@ -738,6 +749,28 @@ SET(relive_lib_src
     Font.hpp
     Font.cpp
 )
+# Package the original indexed sprites in relive so the existing executable-only
+# asset delivery (plus its SDL runtime) still works from the game-data directory.
+set(sacred_stone_header "#pragma once\n\n")
+foreach(variant Core Industrial Paramonia Scrabania)
+    set(sprite "${CMAKE_SOURCE_DIR}/assets/sacred-stone/${variant}.png")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${sprite}")
+    file(READ "${sprite}" sprite_bytes HEX)
+    string(REGEX REPLACE "(..)" "0x\\1," sprite_bytes "${sprite_bytes}")
+    string(APPEND sacred_stone_header "inline constexpr unsigned char kSacredStone${variant}Png[] = {\n${sprite_bytes}\n};\n")
+endforeach()
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/SacredStoneSprites.hpp" CONTENT "${sacred_stone_header}")
+
+set(rescue_icon_header "#pragma once\n\n")
+foreach(outcome Saved Dead)
+    set(icon "${CMAKE_SOURCE_DIR}/assets/rescue-tracker/${outcome}.png")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${icon}")
+    file(READ "${icon}" icon_bytes HEX)
+    string(REGEX REPLACE "(..)" "0x\\1," icon_bytes "${icon_bytes}")
+    string(APPEND rescue_icon_header "inline constexpr unsigned char kRescueTracker${outcome}Png[] = {\n${icon_bytes}\n};\n")
+endforeach()
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/RescueTrackerSprites.hpp" CONTENT "${rescue_icon_header}")
+
 add_library(relive_lib ${relive_lib_src})
 
 SET(relive_ipc_src
@@ -826,6 +859,12 @@ add_executable(relive_lib_tests
     tests/FileSystemTests.cpp
     tests/IniFileTests.cpp
     tests/DisplaySettingsTests.cpp
+    tests/ModPreferencesTests.cpp
+    tests/ModTimelineTests.cpp
+    tests/RescueProgressTests.cpp
+    tests/RescueTrackerTests.cpp
+    tests/SacredStoneArtTests.cpp
+    tests/SacredStoneCheckpointTests.cpp
     tests/CommandLineParserTests.cpp
     tests/CommandLineOptionsTests.cpp
     tests/MovieFrameSyncTests.cpp

@@ -1,5 +1,6 @@
 #include "stdafx_ao.h"
 #include "QuikSave.hpp"
+#include "Map.hpp"
 #include "Abe.hpp"
 #include "Slig.hpp"
 #include "SligSpawner.hpp"
@@ -50,14 +51,37 @@ namespace AO {
 
 Quicksave QuikSave::gActiveQuicksaveData;
 
+bool QuikSave::CanUseQuikSave(const BaseMap& map)
+{
+    return !gAttract && gNumCamSwappers == 0
+        && map.mCamState == BaseMap::CamChangeStates::eInactive_0
+        && gAbe && sControlledCharacter && gAbe->CanUseQuikSave();
+}
+
 bool QuikSave::HasActiveSave()
+{
+    return HasManualSave() || HasCheckpoint();
+}
+
+bool QuikSave::HasManualSave()
 {
     return gActiveQuicksaveData.mWorldInfo.mLevel != EReliveLevelIds::eNone;
 }
 
-void QuikSave::ClearActiveSave()
+bool QuikSave::HasCheckpoint()
+{
+    return gActiveQuicksaveData.mRestartPathWorldInfo.mLevel != EReliveLevelIds::eNone;
+}
+
+void QuikSave::ClearSession()
+{
+    gActiveQuicksaveData = {};
+}
+
+void QuikSave::ClearManualSave()
 {
     gActiveQuicksaveData.mWorldInfo = {};
+    gActiveQuicksaveData.mModTimeline = {};
     gActiveQuicksaveData.mObjectsStateData.WriteRewind();
     gActiveQuicksaveData.mObjectBlyData.WriteRewind();
 }
@@ -90,30 +114,32 @@ void QuikSave::RestoreWorldInfo(const QuicksaveWorldInfoBase& pInfo)
 
 void QuikSave::DoQuicksave(BaseMap& map)
 {
-    map.GetResourceManager().RequestLoadingWait(LoadingIcon::eNow);
-
-    if (gAbe && gAbe->mHealth > FP_FromInteger(0))
+    if (!CanUseQuikSave(map))
     {
-        SaveWorldInfo(gActiveQuicksaveData.mWorldInfo, map);
-        gActiveQuicksaveData.mSwitchStates = gSwitchStates;
+        return;
+    }
 
-        gActiveQuicksaveData.mObjectsStateData.WriteRewind();
-        for (s32 idx = 0; idx < gBaseGameObjects->Size(); idx++)
+    map.GetResourceManager().RequestLoadingWait(LoadingIcon::eNow);
+    SaveWorldInfo(gActiveQuicksaveData.mWorldInfo, map);
+    gActiveQuicksaveData.mSwitchStates = gSwitchStates;
+
+    gActiveQuicksaveData.mObjectsStateData.WriteRewind();
+    for (s32 idx = 0; idx < gBaseGameObjects->Size(); idx++)
+    {
+        BaseGameObject* pObj = gBaseGameObjects->ItemAt(idx);
+        if (!pObj)
         {
-            BaseGameObject* pObj = gBaseGameObjects->ItemAt(idx);
-            if (!pObj)
-            {
-                break;
-            }
-
-            if (!pObj->GetDead())
-            {
-                pObj->VGetSaveState(gActiveQuicksaveData.mObjectsStateData);
-            }
+            break;
         }
 
-        map.SaveQuicksaveBlyData(gActiveQuicksaveData.mObjectBlyData);
+        if (!pObj->GetDead())
+        {
+            pObj->VGetSaveState(gActiveQuicksaveData.mObjectsStateData);
+        }
     }
+
+    map.SaveQuicksaveBlyData(gActiveQuicksaveData.mObjectBlyData);
+    gActiveQuicksaveData.mModTimeline = static_cast<const Map&>(map).CaptureModTimeline();
 }
 
 void QuikSave::LoadActive(BaseMap& map)
@@ -125,12 +151,20 @@ void QuikSave::LoadActive(BaseMap& map)
 
     map.GetResourceManager().RequestLoadingWait(LoadingIcon::eNow);
 
+    if (!HasManualSave())
+    {
+        EventsReset();
+        RestoreCheckpoint(map.GetResourceManager(), map);
+        return;
+    }
+
     DestroyObjects();
     EventsReset();
     gSkipGameObjectUpdates = true;
 
     RestoreWorldInfo(gActiveQuicksaveData.mWorldInfo);
     gSwitchStates = gActiveQuicksaveData.mSwitchStates;
+    static_cast<Map&>(map).RestoreModTimeline(gActiveQuicksaveData.mModTimeline);
 
     map.mPendingSaveRestore = &gActiveQuicksaveData;
     map.SetActiveCam(
@@ -371,19 +405,38 @@ void QuikSave::SaveCheckpoint(BaseMap& map)
     }
 
     map.SaveQuicksaveBlyData(gActiveQuicksaveData.mRestartPathObjectData.mObjectBlyData);
+    gActiveQuicksaveData.mRestartPathModTimeline = static_cast<const Map&>(map).CaptureModTimeline();
+    ClearManualSave();
+}
+
+void QuikSave::RestartPath(BaseMap& map)
+{
+    if (!HasCheckpoint())
+    {
+        return;
+    }
+    ClearManualSave();
+    LoadActive(map);
 }
 
 void QuikSave::RestoreCheckpoint(ResourceManagerWrapper& resMan, BaseMap& map)
 {
+    if (!HasCheckpoint())
+    {
+        return;
+    }
+
     // Destroy everything except objects that opt out (Abe included - see
     // Abe's constructor) so the deferred restore below recreates the rest
     // fresh from the checkpoint snapshot instead of leaving stale/dead
     // instances (e.g. an already-exploded bomb) sitting around forever.
     DestroyObjects();
+    gSkipGameObjectUpdates = true;
 
     gSwitchStates = gActiveQuicksaveData.mRestartPathSwitchStates;
     Abe::CreateFromSaveState(gActiveQuicksaveData.mRestartPathAbeState, resMan, map);
     RestoreWorldInfo(gActiveQuicksaveData.mRestartPathWorldInfo);
+    static_cast<Map&>(map).RestoreModTimeline(gActiveQuicksaveData.mRestartPathModTimeline);
 
     map.mPendingSaveRestore = &gActiveQuicksaveData.mRestartPathObjectData;
     map.SetActiveCam(

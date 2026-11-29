@@ -244,6 +244,113 @@ inline void from_json(const nlohmann::json& j, NamedSaveWorld::TlvState& p)
     j.at("meaning").get_to(p.mMeaning);
 }
 
+inline nlohmann::json WriteModTimeline(const ModTimeline& timeline)
+{
+    nlohmann::json outcomes = nlohmann::json::array();
+    for (const auto& [id, outcome] : timeline.mRescueProgress.mOutcomes)
+    {
+        outcomes.push_back({id.ToString(), static_cast<u8>(outcome)});
+    }
+    nlohmann::json incompleteAreas = nlohmann::json::array();
+    for (const auto area : timeline.mRescueProgress.mIncompleteAreas)
+    {
+        incompleteAreas.push_back(static_cast<u8>(area));
+    }
+    nlohmann::json used = nlohmann::json::array();
+    for (const auto& id : timeline.mSacredStones.mUsed)
+    {
+        used.push_back(id.ToString());
+    }
+    const auto& active = timeline.mSacredStones.mActive;
+    return {
+        {"version", 1},
+        {"rescue_outcomes", std::move(outcomes)},
+        {"incomplete_rescue_areas", std::move(incompleteAreas)},
+        {"active_checkpoint", active.IsValid() ? nlohmann::json(active.ToString()) : nlohmann::json(nullptr)},
+        {"used_checkpoints", std::move(used)},
+    };
+}
+
+inline std::optional<ModTimeline> ReadModTimeline(const nlohmann::json& input)
+{
+    const auto readId = [](const nlohmann::json& value) -> Guid {
+        if (!value.is_string())
+        {
+            return {};
+        }
+        const auto& encoded = value.get_ref<const std::string&>();
+        const Guid id = Guid::FromString(encoded);
+        return id.IsValid() && id.ToString() == encoded ? id : Guid{};
+    };
+    try
+    {
+        const auto& version = input.at("version");
+        if (!version.is_number_integer() || version != 1)
+        {
+            return std::nullopt;
+        }
+
+        const auto& outcomes = input.at("rescue_outcomes");
+        const auto& incomplete = input.at("incomplete_rescue_areas");
+        const auto& active = input.at("active_checkpoint");
+        const auto& used = input.at("used_checkpoints");
+        if (!outcomes.is_array() || !incomplete.is_array() || !used.is_array())
+        {
+            return std::nullopt;
+        }
+
+        ModTimeline timeline;
+        for (const auto& entry : outcomes)
+        {
+            if (!entry.is_array() || entry.size() != 2 || !entry[1].is_number_integer()
+                || (entry[1] != static_cast<u8>(RescueOutcome::eSaved) && entry[1] != static_cast<u8>(RescueOutcome::eDead)))
+            {
+                return std::nullopt;
+            }
+            const Guid id = readId(entry[0]);
+            if (!id.IsValid() || !timeline.mRescueProgress.mOutcomes.emplace(id, static_cast<RescueOutcome>(entry[1].get<u8>())).second)
+            {
+                return std::nullopt;
+            }
+        }
+        for (const auto& area : incomplete)
+        {
+            if (!area.is_number_integer() || area < static_cast<u8>(RescueArea::eRuptureFarms)
+                || area > static_cast<u8>(RescueArea::eBoardRoom)
+                || !timeline.mRescueProgress.mIncompleteAreas.insert(static_cast<RescueArea>(area.get<u8>())).second)
+            {
+                return std::nullopt;
+            }
+        }
+        if (!active.is_null())
+        {
+            timeline.mSacredStones.mActive = readId(active);
+            if (!timeline.mSacredStones.mActive.IsValid())
+            {
+                return std::nullopt;
+            }
+        }
+        else if (!used.empty())
+        {
+            return std::nullopt;
+        }
+        for (const auto& entry : used)
+        {
+            const Guid id = readId(entry);
+            if (!id.IsValid() || id == timeline.mSacredStones.mActive
+                || !timeline.mSacredStones.mUsed.insert(id).second)
+            {
+                return std::nullopt;
+            }
+        }
+        return timeline;
+    }
+    catch (const nlohmann::json::exception&)
+    {
+        return std::nullopt;
+    }
+}
+
 inline void to_json(nlohmann::json& j, const SaveData& p)
 {
     j = nlohmann::json{
@@ -317,6 +424,10 @@ inline void to_json(nlohmann::json& j, const SaveData& p)
             {"switch_states", p.mNamedSaveWorld->mSwitchStates.mData},
             {"tlvs", p.mNamedSaveWorld->mTlvs},
         };
+    }
+    if (p.mModTimeline)
+    {
+        j["mod_timeline"] = WriteModTimeline(*p.mModTimeline);
     }
 }
 
@@ -395,6 +506,8 @@ inline void from_json(const nlohmann::json& j, SaveData& p)
     {
         p.mNamedSaveWorld.reset();
     }
+    const auto timeline = j.find("mod_timeline");
+    p.mModTimeline = timeline == j.end() ? std::nullopt : ReadModTimeline(*timeline);
 }
 
 

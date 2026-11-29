@@ -178,3 +178,16 @@ Before preparing the feature for upstream review, confirm that maintainers want 
   Windows Debug and Release builds passed. CTest passed all 117 engine tests.
 - **Next execution step.** Verify the pause-menu flow on the ROG Ally with Menu, D-pad, and A. With Jump bound to A, confirm QuikSave while standing near a ledge, release A, and verify Abe stays on the ground after resuming and after QuikLoad. Midair restoration, broader object state, death, checkpoints, and named-save compatibility remain open in the verification matrix.
 - **Completion evidence to record.** Link the implementation diff, list commands and test outcomes, record any measured differences from Exoddus, and retain the package manifest, hashes, and launch and rollback results.
+
+## Current continuation
+
+The stock gameplay replay on 29 November 2026 passed manual F5/F6,
+mid-hop restoration on death, automatic checkpoint replacement, Restart Path,
+and four Elum recovery cases. Native JSON and the stock binary adapter passed
+named and Save As replay in R.E.L.I.V.E. The binary report verified 8,192 bytes,
+the 1,919-word checksum, and all 709 stock R1 BLY pairs.
+
+The original Steam executable is still needed for the retail compatibility
+leg. Test a newly created stock save in both clients and verify named mounted
+control and Elum reconstruction. Retain the separate in-memory Elum results.
+See the [run evidence](../../../_boss-runs/milestone-1-outstanding/briefing.md).

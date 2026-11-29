@@ -1,4 +1,5 @@
 #include "AnimConversionInfo.hpp"
+#include "../../AliveLibAO/SacredStoneArt.hpp"
 #include "../FatalError.hpp"
 
 constexpr AnimRecThemeInfo kNoTheme = { nullptr, AnimId::None };
@@ -2172,6 +2173,10 @@ AnimRecNames kAnimRecNames[1027] = {
 
 const char_type* AnimRecName(AnimId anim)
 {
+    if (const char* name = AO::SacredStoneAnimationName(anim))
+    {
+        return name;
+    }
     for (const auto& rec : kAnimRecNames)
     {
         if (rec.mAnimId == anim)
@@ -2184,6 +2189,10 @@ const char_type* AnimRecName(AnimId anim)
 
 const char_type* AnimRecGroupName(AnimId anim)
 {
+    if (AO::SacredStoneAnimationName(anim))
+    {
+        return "sacred_stone";
+    }
     switch (anim)
     {
         case AnimId::Door_Themed_Closed:

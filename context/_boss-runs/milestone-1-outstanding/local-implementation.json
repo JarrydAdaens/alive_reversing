@@ -1,0 +1,785 @@
+{
+  "checked": {
+    "artifact_identity": "2510170402f44dab2dff2e254dc48b35ca133efdcf25ef5651e475c022698ec8",
+    "base": "8d674ec653b9496dc65aa6d83a7325250efbc14b",
+    "diff_identity": "f97e656947a5444187f4d5fedfcedaf54f8a3415e84f435eb4ca3d7d4811d29f",
+    "files": {
+      "Source/AliveLibAO/Abe.cpp": {
+        "kind": "file",
+        "sha256": "faaad50974238f3aba6377d594fce724101b0863d2f80dd58fa46e81663fe153"
+      },
+      "Source/AliveLibAO/Abe.hpp": {
+        "kind": "file",
+        "sha256": "95d804563460c55787b37263cc20f3075301b5fd79fcc943a3ea374d8101546f"
+      },
+      "Source/AliveLibAO/Elum.cpp": {
+        "kind": "file",
+        "sha256": "8a3ee32d640aa07d14ab05170c8e0c5ef99ce8e1a4dd7eba955615df465c0d1d"
+      },
+      "Source/AliveLibAO/Elum.hpp": {
+        "kind": "file",
+        "sha256": "05ceffe31a3a925e57db28e892f63a194c3998ca40e7280a8ed0bfd76251d3bc"
+      },
+      "Source/AliveLibAO/MainMenu.cpp": {
+        "kind": "file",
+        "sha256": "5ca542e83bc3333699c2ec274a416aa94ad3f343df48c508971a3e5f01b13f5d"
+      },
+      "Source/AliveLibAO/MainMenu.hpp": {
+        "kind": "file",
+        "sha256": "e6e488e0824839f7da1857203f6bbec4cc4d636086feb3f7b266b5cb0169fe9e"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "kind": "file",
+        "sha256": "987d1c66573d836cc52d3220da0443ece2bba11ba2b76f8ce798ce4f215e9785"
+      },
+      "Source/AliveLibAO/Map.hpp": {
+        "kind": "file",
+        "sha256": "4a39393653222e445d58181e35c77e8dd0c51394b79a8383cf6b0d0a428bc345"
+      },
+      "Source/AliveLibAO/ModPreferences.cpp": {
+        "kind": "file",
+        "sha256": "79f7e4430b1d4851348a95a6ab389e85d18830f72219b4c26092b9ca41a39654"
+      },
+      "Source/AliveLibAO/ModPreferences.hpp": {
+        "kind": "file",
+        "sha256": "be27a8e7b3d9c3c4287a62e861c58236b0214fa55db0bda4dcac908f51534aa7"
+      },
+      "Source/AliveLibAO/ModTimeline.hpp": {
+        "kind": "file",
+        "sha256": "7e923e7915a231721744a19595184d31994fbe6de39de1bd78908f53134c9434"
+      },
+      "Source/AliveLibAO/Mudokon.cpp": {
+        "kind": "file",
+        "sha256": "6bb0f492e7e90e8bcb05820b92e6b74839ac71701ae028ab3ff26fe5e362f4bc"
+      },
+      "Source/AliveLibAO/Mudokon.hpp": {
+        "kind": "file",
+        "sha256": "1d0de1a5caf4fa3106fc2cb2eed32eca82d78b8f5d2151520d1fc80b8a821af8"
+      },
+      "Source/AliveLibAO/PauseMenu.cpp": {
+        "kind": "file",
+        "sha256": "c778da2ea020b958add01540f7c816d1a97b1a6e6983d555517f72fc9981d6bd"
+      },
+      "Source/AliveLibAO/PauseMenu.hpp": {
+        "kind": "file",
+        "sha256": "589f12b2e89a9c89a5aa5de23968d1ae65d97c2e4e429d07a71a93573ade5d3e"
+      },
+      "Source/AliveLibAO/QuikSave.cpp": {
+        "kind": "file",
+        "sha256": "b0c4ab60727f0311009c3d2a0679e05ba9a9704716954072c30f30181bcc6e69"
+      },
+      "Source/AliveLibAO/QuikSave.hpp": {
+        "kind": "file",
+        "sha256": "99b8b16253dbcca6ac27ea6fa9d13dad396a815fe94223f754f67b16fade3f67"
+      },
+      "Source/AliveLibAO/RescueProgress.cpp": {
+        "kind": "file",
+        "sha256": "2eed994349e733997e6b02db0e6c75185d547be3b3885e996bdf8d721c8bde79"
+      },
+      "Source/AliveLibAO/RescueProgress.hpp": {
+        "kind": "file",
+        "sha256": "9ceacc139f89f0bc27b5882ed63fa39e56e18fab52cc0e666cd8f9284107910a"
+      },
+      "Source/AliveLibAO/RescueTracker.cpp": {
+        "kind": "file",
+        "sha256": "92279fe710b51ceca3fb9f2f6474b425f85d784d256c6ee5fc12ce7bd3dee331"
+      },
+      "Source/AliveLibAO/RescueTracker.hpp": {
+        "kind": "file",
+        "sha256": "62907cedd951e0bf67ab3c72b898ef5be375083f1f1410cb074ebac8136e4434"
+      },
+      "Source/AliveLibAO/SacredStoneArt.cpp": {
+        "kind": "file",
+        "sha256": "cec027c6b1a28bab72fcd79340ed5331e7a76cf6119f1f7627a9bc7910e6dceb"
+      },
+      "Source/AliveLibAO/SacredStoneArt.hpp": {
+        "kind": "file",
+        "sha256": "1a9bff1ea5f27814d2f9e2cc478d853666a0001145d422b7f1c11a025c24bcde"
+      },
+      "Source/AliveLibAO/SacredStoneCheckpoints.cpp": {
+        "kind": "file",
+        "sha256": "45dddfa7f9f6e93b23bdce47dd9b69f0c4028f3dc659168c699928000fcbea77"
+      },
+      "Source/AliveLibAO/SacredStoneCheckpoints.hpp": {
+        "kind": "file",
+        "sha256": "31855b811118aaac664d9e35d1d7270cf661b78accce0fcd5745f91298736a0f"
+      },
+      "Source/AliveLibAO/SaveGame.cpp": {
+        "kind": "file",
+        "sha256": "6c2c105e1082334742741bffbeae3ddb4b02ae92a256cbeeb91dbb885868e2fc"
+      },
+      "Source/AliveLibAO/SaveGame.hpp": {
+        "kind": "file",
+        "sha256": "3155c907322413a8134619dfb01650fdc6058e7879c7e89d4ca6cb4da293adfc"
+      },
+      "Source/relive_lib/AnimResources.hpp": {
+        "kind": "file",
+        "sha256": "69c231c4dde2c31a90b09e70dc8b3391f97c979cbad2a264feeee08f252b1b02"
+      },
+      "Source/relive_lib/CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "d1a2f90fd8adceeedddc23c889c666224a3bb41e2d4c98405961c489d82da255"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "kind": "file",
+        "sha256": "276c12464422891a6c1ca8eb118aa5488bbde894267b3b268db83d5d491fdd7d"
+      },
+      "Source/relive_lib/Factory.cpp": {
+        "kind": "file",
+        "sha256": "e7951887e3ff5b1dd3adeba07190df9eb0cc2c20e279bb6c41c21d05b73f4a75"
+      },
+      "Source/relive_lib/ResourceManagerWrapper.cpp": {
+        "kind": "file",
+        "sha256": "4acf11df8ad50f9a943bb7e26b4a109920bdb5e5143fa89366d2aa05ca224879"
+      },
+      "Source/relive_lib/ResourceManagerWrapper.hpp": {
+        "kind": "file",
+        "sha256": "bcdcf581c810fbf68967854549213a542188121e43d7a1225765aad6b24108a1"
+      },
+      "Source/relive_lib/data_conversion/AOSaveConverter.cpp": {
+        "kind": "file",
+        "sha256": "c00c27ccc86692ac3f0bf3dff0e2405b0d8c098fea3639925bf98da5c90d3e84"
+      },
+      "Source/relive_lib/data_conversion/AOSaveConverter.hpp": {
+        "kind": "file",
+        "sha256": "63ce9e7ff340ef19690324d7aeb6e431e10f5c5d9b0cbd1b939c11d6724598fe"
+      },
+      "Source/relive_lib/data_conversion/AOSaveSerialization.hpp": {
+        "kind": "file",
+        "sha256": "02d003d6e27ee0d22325c7a7c367eaa500dc80b83cca7f2958b8bfdd000b89eb"
+      },
+      "Source/relive_lib/data_conversion/AnimConversionInfo.cpp": {
+        "kind": "file",
+        "sha256": "16bd70b678ce2207a3d16bc0465b59c224cbb9dbc2b603b5c2db66c2eb7091d6"
+      },
+      "Source/relive_lib/data_conversion/PNGFile.cpp": {
+        "kind": "file",
+        "sha256": "d704c6b34dbd87aa43ec4bf8ed25730447043178d130362f40d4177840cae429"
+      },
+      "Source/relive_lib/data_conversion/PNGFile.hpp": {
+        "kind": "file",
+        "sha256": "bb872507bf25d70370a39b54f263f4d9009cf11394ce6b8d763401ef9fa6a8ae"
+      },
+      "Source/relive_lib/tests/ModPreferencesTests.cpp": {
+        "kind": "file",
+        "sha256": "9fe449fc62b3265e59d0f2df3313ba1e29bde83208ed9c86fb7eb55d135fb256"
+      },
+      "Source/relive_lib/tests/ModTimelineTests.cpp": {
+        "kind": "file",
+        "sha256": "00e700a79fb69d5ce389ac86e71241426eb2304119e2c40656e6b8f013467d05"
+      },
+      "Source/relive_lib/tests/RescueProgressTests.cpp": {
+        "kind": "file",
+        "sha256": "186e3443b526c65711ca8e2c237003c18b0d6e1eb361c07b2f5db237e7ae934d"
+      },
+      "Source/relive_lib/tests/RescueTrackerTests.cpp": {
+        "kind": "file",
+        "sha256": "5c7c835c8fedb923a5bb7c9344b962f8454932a965c6951e0a70489fe42e1d82"
+      },
+      "Source/relive_lib/tests/SacredStoneArtTests.cpp": {
+        "kind": "file",
+        "sha256": "7eb9c7a8f70f28f54ade8eb30c3f7bf15d998d35d0ddec3a9c46f6d596b923ed"
+      },
+      "Source/relive_lib/tests/SacredStoneCheckpointTests.cpp": {
+        "kind": "file",
+        "sha256": "9388b209d5310ee5c70d576416e8c13c8ebd797c0d84f6273862065ff407d45c"
+      },
+      "assets/rescue-tracker/Dead.png": {
+        "kind": "file",
+        "sha256": "8fff7d11b5641ec4963341692ccffde8a7499a29b2951e9391faeb4091059720"
+      },
+      "assets/rescue-tracker/Saved.png": {
+        "kind": "file",
+        "sha256": "11ae3c19e110cc5923b1495db1ed848804e436f03691f94a7e3603393676ed72"
+      },
+      "assets/sacred-stone/Core.png": {
+        "kind": "file",
+        "sha256": "2fe8fda88fea2799dfe8dea3b6c7992a6c25c32fba334963249cd83fe0b90c51"
+      },
+      "assets/sacred-stone/Industrial.png": {
+        "kind": "file",
+        "sha256": "a859ff74d2df03ca19b8197e480f395b74d30d4c92645e53317e1d12ea79f62a"
+      },
+      "assets/sacred-stone/Paramonia.png": {
+        "kind": "file",
+        "sha256": "cafc430373123ce2a29dde1a8078251f5b144bf42535eb98d744c09e41d6e4c4"
+      },
+      "assets/sacred-stone/Scrabania.png": {
+        "kind": "file",
+        "sha256": "83c4204b996db2b91c57a15b0a6e443bae75c0380eeba3fcc575ac8dc7129b3d"
+      },
+      "context/dictations-tier-0/2026-11-29_oddysee-mod-design-stories/README.md": {
+        "kind": "file",
+        "sha256": "99620fffc117e1f388d1daca9f77f957219ae3b1a30505878dcf0552e668052d"
+      },
+      "context/dictations-tier-0/2026-11-29_oddysee-mod-design-stories/mudokon-dead-rough.png": {
+        "kind": "file",
+        "sha256": "be0e1672baf3e99024aedda8707e18d44e6dd7156c47407f04e5a422b348c578"
+      },
+      "context/dictations-tier-0/2026-11-29_oddysee-mod-design-stories/mudokon-saved-rough.webp": {
+        "kind": "file",
+        "sha256": "34ce49be30e9e48b2e4f97ec94faaf46862d26c82fb5d4326f88a50ae2a7c877"
+      },
+      "context/implementation-plans/milestone-1/rescue-tracker-pause-menu/plan.md": {
+        "kind": "file",
+        "sha256": "e5cf678ebb5b10737032a1f243461235a8aaf73d0c92356f1e682fd233fe2144"
+      }
+    },
+    "head": "8d674ec653b9496dc65aa6d83a7325250efbc14b"
+  },
+  "commit_authority": "User explicitly requested commit-log --commit for verified milestone implementation",
+  "commit_policy": "batch",
+  "decisions": [
+    "Milestone stories 7 through 14 reached acceptance. User-supplied rough tracker references were preserved.",
+    "Story 1 stays In progress for the original Steam executable round trip and named mounted reconstruction. In-memory mounted recovery and the stock binary adapter were verified separately.",
+    "Story 4 remains Partially verified. The original custom-level case lacks a reproducible map and save. The alternate native death fixture did not demonstrate a healthy restore.",
+    "Commit only the milestone scope. Existing local GameSpeak and playtest handover edits are outside the completion bundle."
+  ],
+  "delivery": {
+    "artifact_identity": "8ff9a1f41f5e2808e5b9192068a386d79726cff14f8bedd2672980c889e2f063",
+    "base": "8d674ec653b9496dc65aa6d83a7325250efbc14b",
+    "committed_files": {
+      "Source/AliveLibAO/Abe.cpp": {
+        "git_blob": "c46d4f52aab0f54297087e1b6de7db58c80b4fb6",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Abe.hpp": {
+        "git_blob": "58c5d1a355a881e83dace95c16246b3c347af793",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Elum.cpp": {
+        "git_blob": "760403faffd1ac3b29f3366a9b7c6877bb3c4ee0",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Elum.hpp": {
+        "git_blob": "5972e0de52b020db943058a2e156e3586b378af4",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/MainMenu.cpp": {
+        "git_blob": "df4b3674e57a4df2f7ef4b8e47c2a377ccffe989",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/MainMenu.hpp": {
+        "git_blob": "34db60c5cee28cbf07b64c8fa6ac7258f576dec7",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "git_blob": "1e0f8b9dc61f7b30016cb1397ed6583c4187d9b3",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Map.hpp": {
+        "git_blob": "eea26dc2d9b36b24597ea51be2be80bdbe55545c",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/ModPreferences.cpp": {
+        "git_blob": "6e36c88a58f92a6447130fba424d1aeb1bdaf92b",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/ModPreferences.hpp": {
+        "git_blob": "bb4ef0fd00f365efba35f2d6828d2d28b0f42166",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/ModTimeline.hpp": {
+        "git_blob": "1a09ba606fd897aa5143dd639a31a9bddf958d55",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Mudokon.cpp": {
+        "git_blob": "442f02ea50f34b022be262ddc445f0665cdf3750",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/Mudokon.hpp": {
+        "git_blob": "8bcff89ef4e0472793256a4998d841180f3ba04f",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/PauseMenu.cpp": {
+        "git_blob": "583e950ef9396b69b6a38e440bfcba77e9bd105e",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/PauseMenu.hpp": {
+        "git_blob": "81714dff2bd4ab88c2c232c9349c9d058e6747ad",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/QuikSave.cpp": {
+        "git_blob": "b64f6f4b873b67e3373bc210cd63959c7dc79cee",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/QuikSave.hpp": {
+        "git_blob": "b59883ceb9a910b75c5dcbcf6310a1b1ca84d528",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/RescueProgress.cpp": {
+        "git_blob": "6c84dacfa41d8fa3f1750f667a2d95defbde6894",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/RescueProgress.hpp": {
+        "git_blob": "1bfc9a16d8f0699fe88c52b10ba5de36e2b87d8f",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/RescueTracker.cpp": {
+        "git_blob": "38db32e4529fefd9c94e683d4cabb5ed011f0161",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/RescueTracker.hpp": {
+        "git_blob": "aac0c8c12dcb56da7f3c5623bbb6d8156a83d84f",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/SacredStoneArt.cpp": {
+        "git_blob": "4c8bddeacbe22a984d2e762573826577561d4b61",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/SacredStoneArt.hpp": {
+        "git_blob": "54aefca7b6878c605da4843ccc1115bff2b003a5",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/SacredStoneCheckpoints.cpp": {
+        "git_blob": "c07c2edd41c019034488639c741c880e13fc8e5e",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/SacredStoneCheckpoints.hpp": {
+        "git_blob": "b13bac1defe1833d19d4dbe92568adbbde21f95c",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/SaveGame.cpp": {
+        "git_blob": "c4b85a7037518b86fb460c0fe529c7c50535fef2",
+        "kind": "file"
+      },
+      "Source/AliveLibAO/SaveGame.hpp": {
+        "git_blob": "38797e5419c059da0094bc10c00463957c671363",
+        "kind": "file"
+      },
+      "Source/relive_lib/AnimResources.hpp": {
+        "git_blob": "1ab32e02a0b8053c6034364c8265d7a6b06f44e1",
+        "kind": "file"
+      },
+      "Source/relive_lib/CMakeLists.txt": {
+        "git_blob": "d46da385d004d361ca6e318aef5af0111826c27f",
+        "kind": "file"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "git_blob": "4b7014e6f2b55bac08e59ea2d18cff41df6560ce",
+        "kind": "file"
+      },
+      "Source/relive_lib/Factory.cpp": {
+        "git_blob": "149c7c3ce37ae8a640502b1f74eb19e39d61edec",
+        "kind": "file"
+      },
+      "Source/relive_lib/ResourceManagerWrapper.cpp": {
+        "git_blob": "9c19e16a6fb7c809cfdf2442fff3734e80eb155f",
+        "kind": "file"
+      },
+      "Source/relive_lib/ResourceManagerWrapper.hpp": {
+        "git_blob": "9f28d36a2ddfa59ae280b3b58c0502d6494286ba",
+        "kind": "file"
+      },
+      "Source/relive_lib/data_conversion/AOSaveConverter.cpp": {
+        "git_blob": "017866317537c403a894d8d872533118f485d557",
+        "kind": "file"
+      },
+      "Source/relive_lib/data_conversion/AOSaveConverter.hpp": {
+        "git_blob": "c0a4716bcd76679c43298270bf0f581ae588d765",
+        "kind": "file"
+      },
+      "Source/relive_lib/data_conversion/AOSaveSerialization.hpp": {
+        "git_blob": "25e22f97c70d555bab5bac8dcdf909288b605ba5",
+        "kind": "file"
+      },
+      "Source/relive_lib/data_conversion/AnimConversionInfo.cpp": {
+        "git_blob": "4551ac6ad675c35e0d0263a50f785495acf0ae61",
+        "kind": "file"
+      },
+      "Source/relive_lib/data_conversion/PNGFile.cpp": {
+        "git_blob": "f8d66391476c8369da92932ffa0d347d79710f58",
+        "kind": "file"
+      },
+      "Source/relive_lib/data_conversion/PNGFile.hpp": {
+        "git_blob": "93a1526da722bbb3cb75d09a2088706e482dd10c",
+        "kind": "file"
+      },
+      "Source/relive_lib/tests/ModPreferencesTests.cpp": {
+        "git_blob": "885cfd387f8e83f101501e5510b7c59a09605e67",
+        "kind": "file"
+      },
+      "Source/relive_lib/tests/ModTimelineTests.cpp": {
+        "git_blob": "f66a3fd4022b938b173fc4581e5bd70bf40ebef2",
+        "kind": "file"
+      },
+      "Source/relive_lib/tests/RescueProgressTests.cpp": {
+        "git_blob": "1a3509b57da00eee9b2b8ddf94ac55e52c0ddc48",
+        "kind": "file"
+      },
+      "Source/relive_lib/tests/RescueTrackerTests.cpp": {
+        "git_blob": "ae60aa01bc6bebed1d1528e55055504e337bb438",
+        "kind": "file"
+      },
+      "Source/relive_lib/tests/SacredStoneArtTests.cpp": {
+        "git_blob": "6c6f2ca3af64f82993f8f113d6aa4d8f96da238e",
+        "kind": "file"
+      },
+      "Source/relive_lib/tests/SacredStoneCheckpointTests.cpp": {
+        "git_blob": "37ee0fd6ccd506beb971066d6d4b6c3d6e1de98a",
+        "kind": "file"
+      },
+      "assets/rescue-tracker/Dead.png": {
+        "git_blob": "cd8f43ac17ddd2c348afd4545ebf011230f7db6f",
+        "kind": "file"
+      },
+      "assets/rescue-tracker/Saved.png": {
+        "git_blob": "2357c4786907d07974fd575c07603fcb7e1a7ba6",
+        "kind": "file"
+      },
+      "assets/sacred-stone/Core.png": {
+        "git_blob": "79a90a468b3be90a043de26e0366d42b2970e0de",
+        "kind": "file"
+      },
+      "assets/sacred-stone/Industrial.png": {
+        "git_blob": "da140426821e2d8e653c5a8e0f258c7c5bc36850",
+        "kind": "file"
+      },
+      "assets/sacred-stone/Paramonia.png": {
+        "git_blob": "5eee1af3cd627a4e954ef6c5e3d3159965f66b56",
+        "kind": "file"
+      },
+      "assets/sacred-stone/Scrabania.png": {
+        "git_blob": "bbaa1ea7ff257c5c257746d386ec128efd91aa85",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-1-outstanding/briefing.md": {
+        "git_blob": "5f50b22333a1a00796337210f99e2c0c220a27af",
+        "kind": "file"
+      },
+      "context/dictations-tier-0/2026-11-29_oddysee-mod-design-stories/README.md": {
+        "git_blob": "f31c10825b1a1b62e054a569b24e91905c65810d",
+        "kind": "file"
+      },
+      "context/dictations-tier-0/2026-11-29_oddysee-mod-design-stories/mudokon-dead-rough.png": {
+        "git_blob": "b2b320260cac702ffa71c71c38b60932e1539abb",
+        "kind": "file"
+      },
+      "context/dictations-tier-0/2026-11-29_oddysee-mod-design-stories/mudokon-saved-rough.webp": {
+        "git_blob": "58cd1c70e4ea1bb3cee2810a9185dc273d2e5cb4",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-1/oddysee-quiksave/plan.md": {
+        "git_blob": "c3b4a78d0640ffcd8a6f16a2b64495a0403efa6f",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-1/rescue-tracker-pause-menu/plan.md": {
+        "git_blob": "f49acfdebaa2a13ca2f5fa851b2a4fc18c3cbd9d",
+        "kind": "file"
+      },
+      "context/milestones/milestone-1.md": {
+        "git_blob": "52ec5b1df2fac800e6a182beaa00ae95fcf0c112",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "e1c59f2cfab4532a178bd8e6795204865db962411718f2c7f7470dd50a0515b5",
+    "files": {
+      "Source/AliveLibAO/Abe.cpp": {
+        "kind": "file",
+        "sha256": "faaad50974238f3aba6377d594fce724101b0863d2f80dd58fa46e81663fe153"
+      },
+      "Source/AliveLibAO/Abe.hpp": {
+        "kind": "file",
+        "sha256": "95d804563460c55787b37263cc20f3075301b5fd79fcc943a3ea374d8101546f"
+      },
+      "Source/AliveLibAO/Elum.cpp": {
+        "kind": "file",
+        "sha256": "8a3ee32d640aa07d14ab05170c8e0c5ef99ce8e1a4dd7eba955615df465c0d1d"
+      },
+      "Source/AliveLibAO/Elum.hpp": {
+        "kind": "file",
+        "sha256": "05ceffe31a3a925e57db28e892f63a194c3998ca40e7280a8ed0bfd76251d3bc"
+      },
+      "Source/AliveLibAO/MainMenu.cpp": {
+        "kind": "file",
+        "sha256": "5ca542e83bc3333699c2ec274a416aa94ad3f343df48c508971a3e5f01b13f5d"
+      },
+      "Source/AliveLibAO/MainMenu.hpp": {
+        "kind": "file",
+        "sha256": "e6e488e0824839f7da1857203f6bbec4cc4d636086feb3f7b266b5cb0169fe9e"
+      },
+      "Source/AliveLibAO/Map.cpp": {
+        "kind": "file",
+        "sha256": "987d1c66573d836cc52d3220da0443ece2bba11ba2b76f8ce798ce4f215e9785"
+      },
+      "Source/AliveLibAO/Map.hpp": {
+        "kind": "file",
+        "sha256": "4a39393653222e445d58181e35c77e8dd0c51394b79a8383cf6b0d0a428bc345"
+      },
+      "Source/AliveLibAO/ModPreferences.cpp": {
+        "kind": "file",
+        "sha256": "79f7e4430b1d4851348a95a6ab389e85d18830f72219b4c26092b9ca41a39654"
+      },
+      "Source/AliveLibAO/ModPreferences.hpp": {
+        "kind": "file",
+        "sha256": "be27a8e7b3d9c3c4287a62e861c58236b0214fa55db0bda4dcac908f51534aa7"
+      },
+      "Source/AliveLibAO/ModTimeline.hpp": {
+        "kind": "file",
+        "sha256": "7e923e7915a231721744a19595184d31994fbe6de39de1bd78908f53134c9434"
+      },
+      "Source/AliveLibAO/Mudokon.cpp": {
+        "kind": "file",
+        "sha256": "6bb0f492e7e90e8bcb05820b92e6b74839ac71701ae028ab3ff26fe5e362f4bc"
+      },
+      "Source/AliveLibAO/Mudokon.hpp": {
+        "kind": "file",
+        "sha256": "1d0de1a5caf4fa3106fc2cb2eed32eca82d78b8f5d2151520d1fc80b8a821af8"
+      },
+      "Source/AliveLibAO/PauseMenu.cpp": {
+        "kind": "file",
+        "sha256": "c778da2ea020b958add01540f7c816d1a97b1a6e6983d555517f72fc9981d6bd"
+      },
+      "Source/AliveLibAO/PauseMenu.hpp": {
+        "kind": "file",
+        "sha256": "589f12b2e89a9c89a5aa5de23968d1ae65d97c2e4e429d07a71a93573ade5d3e"
+      },
+      "Source/AliveLibAO/QuikSave.cpp": {
+        "kind": "file",
+        "sha256": "b0c4ab60727f0311009c3d2a0679e05ba9a9704716954072c30f30181bcc6e69"
+      },
+      "Source/AliveLibAO/QuikSave.hpp": {
+        "kind": "file",
+        "sha256": "99b8b16253dbcca6ac27ea6fa9d13dad396a815fe94223f754f67b16fade3f67"
+      },
+      "Source/AliveLibAO/RescueProgress.cpp": {
+        "kind": "file",
+        "sha256": "2eed994349e733997e6b02db0e6c75185d547be3b3885e996bdf8d721c8bde79"
+      },
+      "Source/AliveLibAO/RescueProgress.hpp": {
+        "kind": "file",
+        "sha256": "9ceacc139f89f0bc27b5882ed63fa39e56e18fab52cc0e666cd8f9284107910a"
+      },
+      "Source/AliveLibAO/RescueTracker.cpp": {
+        "kind": "file",
+        "sha256": "92279fe710b51ceca3fb9f2f6474b425f85d784d256c6ee5fc12ce7bd3dee331"
+      },
+      "Source/AliveLibAO/RescueTracker.hpp": {
+        "kind": "file",
+        "sha256": "62907cedd951e0bf67ab3c72b898ef5be375083f1f1410cb074ebac8136e4434"
+      },
+      "Source/AliveLibAO/SacredStoneArt.cpp": {
+        "kind": "file",
+        "sha256": "cec027c6b1a28bab72fcd79340ed5331e7a76cf6119f1f7627a9bc7910e6dceb"
+      },
+      "Source/AliveLibAO/SacredStoneArt.hpp": {
+        "kind": "file",
+        "sha256": "1a9bff1ea5f27814d2f9e2cc478d853666a0001145d422b7f1c11a025c24bcde"
+      },
+      "Source/AliveLibAO/SacredStoneCheckpoints.cpp": {
+        "kind": "file",
+        "sha256": "45dddfa7f9f6e93b23bdce47dd9b69f0c4028f3dc659168c699928000fcbea77"
+      },
+      "Source/AliveLibAO/SacredStoneCheckpoints.hpp": {
+        "kind": "file",
+        "sha256": "31855b811118aaac664d9e35d1d7270cf661b78accce0fcd5745f91298736a0f"
+      },
+      "Source/AliveLibAO/SaveGame.cpp": {
+        "kind": "file",
+        "sha256": "6c2c105e1082334742741bffbeae3ddb4b02ae92a256cbeeb91dbb885868e2fc"
+      },
+      "Source/AliveLibAO/SaveGame.hpp": {
+        "kind": "file",
+        "sha256": "3155c907322413a8134619dfb01650fdc6058e7879c7e89d4ca6cb4da293adfc"
+      },
+      "Source/relive_lib/AnimResources.hpp": {
+        "kind": "file",
+        "sha256": "69c231c4dde2c31a90b09e70dc8b3391f97c979cbad2a264feeee08f252b1b02"
+      },
+      "Source/relive_lib/CMakeLists.txt": {
+        "kind": "file",
+        "sha256": "d1a2f90fd8adceeedddc23c889c666224a3bb41e2d4c98405961c489d82da255"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "kind": "file",
+        "sha256": "276c12464422891a6c1ca8eb118aa5488bbde894267b3b268db83d5d491fdd7d"
+      },
+      "Source/relive_lib/Factory.cpp": {
+        "kind": "file",
+        "sha256": "e7951887e3ff5b1dd3adeba07190df9eb0cc2c20e279bb6c41c21d05b73f4a75"
+      },
+      "Source/relive_lib/ResourceManagerWrapper.cpp": {
+        "kind": "file",
+        "sha256": "4acf11df8ad50f9a943bb7e26b4a109920bdb5e5143fa89366d2aa05ca224879"
+      },
+      "Source/relive_lib/ResourceManagerWrapper.hpp": {
+        "kind": "file",
+        "sha256": "bcdcf581c810fbf68967854549213a542188121e43d7a1225765aad6b24108a1"
+      },
+      "Source/relive_lib/data_conversion/AOSaveConverter.cpp": {
+        "kind": "file",
+        "sha256": "c00c27ccc86692ac3f0bf3dff0e2405b0d8c098fea3639925bf98da5c90d3e84"
+      },
+      "Source/relive_lib/data_conversion/AOSaveConverter.hpp": {
+        "kind": "file",
+        "sha256": "63ce9e7ff340ef19690324d7aeb6e431e10f5c5d9b0cbd1b939c11d6724598fe"
+      },
+      "Source/relive_lib/data_conversion/AOSaveSerialization.hpp": {
+        "kind": "file",
+        "sha256": "02d003d6e27ee0d22325c7a7c367eaa500dc80b83cca7f2958b8bfdd000b89eb"
+      },
+      "Source/relive_lib/data_conversion/AnimConversionInfo.cpp": {
+        "kind": "file",
+        "sha256": "16bd70b678ce2207a3d16bc0465b59c224cbb9dbc2b603b5c2db66c2eb7091d6"
+      },
+      "Source/relive_lib/data_conversion/PNGFile.cpp": {
+        "kind": "file",
+        "sha256": "d704c6b34dbd87aa43ec4bf8ed25730447043178d130362f40d4177840cae429"
+      },
+      "Source/relive_lib/data_conversion/PNGFile.hpp": {
+        "kind": "file",
+        "sha256": "bb872507bf25d70370a39b54f263f4d9009cf11394ce6b8d763401ef9fa6a8ae"
+      },
+      "Source/relive_lib/tests/ModPreferencesTests.cpp": {
+        "kind": "file",
+        "sha256": "9fe449fc62b3265e59d0f2df3313ba1e29bde83208ed9c86fb7eb55d135fb256"
+      },
+      "Source/relive_lib/tests/ModTimelineTests.cpp": {
+        "kind": "file",
+        "sha256": "00e700a79fb69d5ce389ac86e71241426eb2304119e2c40656e6b8f013467d05"
+      },
+      "Source/relive_lib/tests/RescueProgressTests.cpp": {
+        "kind": "file",
+        "sha256": "186e3443b526c65711ca8e2c237003c18b0d6e1eb361c07b2f5db237e7ae934d"
+      },
+      "Source/relive_lib/tests/RescueTrackerTests.cpp": {
+        "kind": "file",
+        "sha256": "5c7c835c8fedb923a5bb7c9344b962f8454932a965c6951e0a70489fe42e1d82"
+      },
+      "Source/relive_lib/tests/SacredStoneArtTests.cpp": {
+        "kind": "file",
+        "sha256": "7eb9c7a8f70f28f54ade8eb30c3f7bf15d998d35d0ddec3a9c46f6d596b923ed"
+      },
+      "Source/relive_lib/tests/SacredStoneCheckpointTests.cpp": {
+        "kind": "file",
+        "sha256": "9388b209d5310ee5c70d576416e8c13c8ebd797c0d84f6273862065ff407d45c"
+      },
+      "assets/rescue-tracker/Dead.png": {
+        "kind": "file",
+        "sha256": "8fff7d11b5641ec4963341692ccffde8a7499a29b2951e9391faeb4091059720"
+      },
+      "assets/rescue-tracker/Saved.png": {
+        "kind": "file",
+        "sha256": "11ae3c19e110cc5923b1495db1ed848804e436f03691f94a7e3603393676ed72"
+      },
+      "assets/sacred-stone/Core.png": {
+        "kind": "file",
+        "sha256": "2fe8fda88fea2799dfe8dea3b6c7992a6c25c32fba334963249cd83fe0b90c51"
+      },
+      "assets/sacred-stone/Industrial.png": {
+        "kind": "file",
+        "sha256": "a859ff74d2df03ca19b8197e480f395b74d30d4c92645e53317e1d12ea79f62a"
+      },
+      "assets/sacred-stone/Paramonia.png": {
+        "kind": "file",
+        "sha256": "cafc430373123ce2a29dde1a8078251f5b144bf42535eb98d744c09e41d6e4c4"
+      },
+      "assets/sacred-stone/Scrabania.png": {
+        "kind": "file",
+        "sha256": "83c4204b996db2b91c57a15b0a6e443bae75c0380eeba3fcc575ac8dc7129b3d"
+      },
+      "context/_boss-runs/milestone-1-outstanding/briefing.md": {
+        "kind": "file",
+        "sha256": "ea75de1fc6e473921d34d42777c515e505fce9dcad9543cd84b7f47af4f5fb93"
+      },
+      "context/dictations-tier-0/2026-11-29_oddysee-mod-design-stories/README.md": {
+        "kind": "file",
+        "sha256": "99620fffc117e1f388d1daca9f77f957219ae3b1a30505878dcf0552e668052d"
+      },
+      "context/dictations-tier-0/2026-11-29_oddysee-mod-design-stories/mudokon-dead-rough.png": {
+        "kind": "file",
+        "sha256": "be0e1672baf3e99024aedda8707e18d44e6dd7156c47407f04e5a422b348c578"
+      },
+      "context/dictations-tier-0/2026-11-29_oddysee-mod-design-stories/mudokon-saved-rough.webp": {
+        "kind": "file",
+        "sha256": "34ce49be30e9e48b2e4f97ec94faaf46862d26c82fb5d4326f88a50ae2a7c877"
+      },
+      "context/implementation-plans/milestone-1/oddysee-quiksave/plan.md": {
+        "kind": "file",
+        "sha256": "4dba01565bd92b3921dc30b6d03b978f94ea546d9e550492a0817e0bc85890ea"
+      },
+      "context/implementation-plans/milestone-1/rescue-tracker-pause-menu/plan.md": {
+        "kind": "file",
+        "sha256": "e5cf678ebb5b10737032a1f243461235a8aaf73d0c92356f1e682fd233fe2144"
+      },
+      "context/milestones/milestone-1.md": {
+        "kind": "file",
+        "sha256": "8d753913692c8bd00e803d8a4a3ed2af684cd67906500f48c1c4cc032672e641"
+      }
+    },
+    "head": "8d674ec653b9496dc65aa6d83a7325250efbc14b"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "2510170402f44dab2dff2e254dc48b35ca133efdcf25ef5651e475c022698ec8",
+        "command": "cmake --build build --config Debug --target relive relive_lib_tests --parallel 4",
+        "outcome": "PASS",
+        "result": "Production build after fixture hooks were removed."
+      },
+      {
+        "artifact_identity": "2510170402f44dab2dff2e254dc48b35ca133efdcf25ef5651e475c022698ec8",
+        "command": "ctest --test-dir build -C Debug -R '^relive_lib_tests$' --output-on-failure",
+        "outcome": "PASS",
+        "result": "Engine suite passed on verified milestone build."
+      },
+      {
+        "artifact_identity": "2510170402f44dab2dff2e254dc48b35ca133efdcf25ef5651e475c022698ec8",
+        "command": "relive_lib_tests.exe --gtest_also_run_disabled_tests --gtest_filter=RescueProgressTest.DISABLED_ConvertedStockCampaignMatchesNinetyNineWorkerContract:SacredStoneCheckpointTest.DISABLED_StockContinuePointPlacements",
+        "outcome": "PASS",
+        "result": "Both stock-data audits passed."
+      },
+      {
+        "artifact_identity": "2510170402f44dab2dff2e254dc48b35ca133efdcf25ef5651e475c022698ec8",
+        "command": "Run stock SDL3 and AO gameplay fixtures from build/milestone-1-outstanding",
+        "outcome": "PASS",
+        "result": "Rescue counts, named terminal actors, checkpoint contact/orbs and mounts, timeline restores, eight keyboard checkbox states and Xbox navigation. Fixture source, logs and hashes are recorded in briefing.md."
+      },
+      {
+        "artifact_identity": "2510170402f44dab2dff2e254dc48b35ca133efdcf25ef5651e475c022698ec8",
+        "command": "Run stock named-save and native-pair Save As fixtures and independent binary comparison",
+        "outcome": "PASS",
+        "result": "R.E.L.I.V.E. named-load and fixed-format verification. Original Steam executable remains pending."
+      },
+      {
+        "artifact_identity": "2510170402f44dab2dff2e254dc48b35ca133efdcf25ef5651e475c022698ec8",
+        "command": "git diff --check --ignore-submodules=all",
+        "outcome": "PASS",
+        "result": "Applicable owned changes passed the whitespace check."
+      }
+    ],
+    "decisions": [
+      "Milestone stories 7 through 14 reached acceptance. User-supplied rough tracker references were preserved.",
+      "Story 1 stays In progress for the original Steam executable round trip and named mounted reconstruction. In-memory mounted recovery and the stock binary adapter were verified separately.",
+      "Story 4 remains Partially verified. The original custom-level case lacks a reproducible map and save. The alternate native death fixture did not demonstrate a healthy restore.",
+      "Commit only the milestone scope. Existing local GameSpeak and playtest handover edits are outside the completion bundle."
+    ],
+    "review": {
+      "artifact_identity": "2510170402f44dab2dff2e254dc48b35ca133efdcf25ef5651e475c022698ec8",
+      "outcome": "PASS",
+      "result": "Independent save review findings corrected and replayed, with scoped recheck evidence in briefing.md.",
+      "scope": "AO timeline, trusted named capture and retail adapter"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-1-outstanding/briefing.md": {
+      "kind": "file",
+      "sha256": "ea75de1fc6e473921d34d42777c515e505fce9dcad9543cd84b7f47af4f5fb93"
+    },
+    "context/implementation-plans/milestone-1/oddysee-quiksave/plan.md": {
+      "kind": "file",
+      "sha256": "92c5169cb04ceb1b2d10073ba5bfae1c6e0b3a21213512892c785d7050adfc5d"
+    },
+    "context/milestones/milestone-1.md": {
+      "kind": "file",
+      "sha256": "8bfdde58d9bb9b04c1ceb0593cd708cced40a50a4e118812f7d03ea2088a4b5d"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-1-outstanding/local-implementation.json",
+  "repo": "D:\\Games\\ai-game-projects\\alive_reversing-beta",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-1.md",
+  "transaction_id": "6996913af2c9426da137f7278aefe908"
+}

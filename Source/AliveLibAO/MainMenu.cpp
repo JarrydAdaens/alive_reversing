@@ -106,10 +106,45 @@ static const MenuButtonAnimInfo sMainScreenButtons[5] = {
     {335, 215, AnimId::MenuHighlight_Circle},
     {335, 240, AnimId::MenuHighlight_Circle}};
 
-static const MenuButtonAnimInfo sOptionsButtons[3] = {
+static const MenuButtonAnimInfo sOptionsButtons[4] = {
     {33, 66, AnimId::MenuHighlight_Circle},
     {33, 87, AnimId::MenuHighlight_Circle},
+    {33, 108, AnimId::MenuHighlight_Circle},
     {288, 238, AnimId::MenuHighlight_Circle}};
+
+struct ModOption final
+{
+    const char_type* mLabel;
+    bool ModPreferences::*mField;
+};
+
+constexpr std::array<ModOption, 3> kModOptions{{
+    {"Sacred Stone Checkpoints", &ModPreferences::mSacredStoneCheckpoints},
+    {"Speech Command Hints", &ModPreferences::mSpeechCommandHints},
+    {"Mudokon Rescue Tracker", &ModPreferences::mMudokonRescueTracker},
+}};
+
+static void DrawOptionsRect(OrderingTable& ot, Poly_G4& rect, s32 left, s32 top, s32 right, s32 bottom, Prim_RGB color)
+{
+    rect.SetRGB0(color.r, color.g, color.b);
+    rect.SetRGB1(color.r, color.g, color.b);
+    rect.SetRGB2(color.r, color.g, color.b);
+    rect.SetRGB3(color.r, color.g, color.b);
+    rect.SetXY0(static_cast<s16>(left), static_cast<s16>(top));
+    rect.SetXY1(static_cast<s16>(right), static_cast<s16>(top));
+    rect.SetXY2(static_cast<s16>(left), static_cast<s16>(bottom));
+    rect.SetXY3(static_cast<s16>(right), static_cast<s16>(bottom));
+    ot.Add(Layer::eLayer_Above_FG1_39, &rect);
+}
+
+static void DrawOptionsTickLine(OrderingTable& ot, Line_G2& line, s32 x0, s32 y0, s32 x1, s32 y1)
+{
+    line.SetRGB0(250, 216, 143);
+    line.SetRGB1(250, 216, 143);
+    line.SetXY0(static_cast<s16>(x0), static_cast<s16>(y0));
+    line.SetXY1(static_cast<s16>(x1), static_cast<s16>(y1));
+    ot.Add(Layer::eLayer_Above_FG1_39, &line);
+}
 
 static const MenuButtonAnimInfo sSoundOptionsButtons[3] = {
     {33, 66, AnimId::MenuHighlight_Circle},
@@ -1405,26 +1440,26 @@ void Menu::To_Load_Update()
         if (pMenuTrans->field_16_bDone)
         {
             sSaveIdx = 0;
-            GetResMan().mFs.EnumerateDirectory("*.json", [](const char_type* fileName, u32 /*lastWriteTime*/)
-                                  {
-                                      if (sSaveIdx < 128) // TODO: Array len
-                                      {
-                                          size_t saveNameLen = strlen(fileName) - 5; // remove .json
-
-                                          // Limit length to prevent buffer overflow
-                                          if (saveNameLen > 19)
-                                          {
-                                              saveNameLen = 19;
-                                          }
-
-                                          if (saveNameLen > 0)
-                                          {
-                                              memcpy(sSaveNames_9F1DD8[sSaveIdx].field_0_mName, fileName, saveNameLen);
-                                              sSaveNames_9F1DD8[sSaveIdx].field_0_mName[saveNameLen] = 0;
-                                              sSaveIdx++;
-                                          }
-                                      }
-                                  });
+            const auto addSave = [](const char_type* filename, u32 /*lastWriteTime*/)
+            {
+                const auto file = std::string(filename);
+                const auto stem = file.substr(0, file.rfind('.'));
+                if (stem.empty() || stem.size() >= sizeof(SaveName::field_0_mName)
+                    || sSaveIdx >= ALIVE_COUNTOF(sSaveNames_9F1DD8))
+                {
+                    return;
+                }
+                for (s32 i = 0; i < sSaveIdx; ++i)
+                {
+                    if (stem == sSaveNames_9F1DD8[i].field_0_mName)
+                    {
+                        return;
+                    }
+                }
+                std::memcpy(sSaveNames_9F1DD8[sSaveIdx++].field_0_mName, stem.c_str(), stem.size() + 1);
+            };
+            GetResMan().mFs.EnumerateDirectory("*.json", addSave);
+            GetResMan().mFs.EnumerateDirectory("*.sav", addSave);
             qsort(sSaveNames_9F1DD8, sSaveIdx, sizeof(SaveName), &Menu::StringsEqual);
 
             mIdleInputCounter = 0;
@@ -1600,7 +1635,14 @@ void Menu::Options_Render(OrderingTable& ot)
     PSX_RECT rect = {};
     mButtonAnim.Get_Frame_Rect(&rect);
 
-    s32 polyOff = 0;
+    const bool oldScreenSpace = gFontDrawScreenSpace;
+    gFontDrawScreenSpace = true;
+    s32 polyOff = mFont.DrawString(
+        ot, "Mod Options", 76, 68, relive::TBlendModes::eBlend_0, 0, 0,
+        Layer::eLayer_Above_FG1_39, 234, 202, 143, 0, FP_FromDouble(0.8), 640, 0);
+    gFontDrawScreenSpace = oldScreenSpace;
+    DrawOptionsRect(ot, mModOptionsEntryPlate, 73, 67, 207, 84, {64, 43, 31});
+
     for (const auto& element : sOptionsInputs)
     {
         RenderElement(element.xpos, element.ypos, element.inputCommand, ot, &mFont, &polyOff);
@@ -1745,7 +1787,7 @@ void Menu::Options_Update()
     {
         if (mSelectedButtonIndex.options_menu <= OptionsMenuOptions::eController_0)
         {
-            mSelectedButtonIndex.options_menu = OptionsMenuOptions::eSound_1;
+            mSelectedButtonIndex.options_menu = OptionsMenuOptions::eModOptions_2;
         }
         else
         {
@@ -1759,7 +1801,7 @@ void Menu::Options_Update()
     // Menu forwards
     if (Input().IsAnyPressed(InputObject::PadIndex::First, InputCommands::eDown | InputCommands::eCheatMode))
     {
-        if (mSelectedButtonIndex.options_menu >= OptionsMenuOptions::eSound_1)
+        if (mSelectedButtonIndex.options_menu >= OptionsMenuOptions::eModOptions_2)
         {
             mSelectedButtonIndex.options_menu = OptionsMenuOptions::eController_0;
         }
@@ -1782,8 +1824,8 @@ void Menu::Options_Update()
     if (Input().IsAnyPressed(InputObject::PadIndex::First, InputCommands::eBack | InputCommands::eHop) || mIdleInputCounter > 900)
     {
         // Back to main menu
-        mSelectedButtonIndex.options_menu = OptionsMenuOptions::eMainMenu_2;
-        mButtonAnim.Set_Animation_Data(GetAnimRes(sOptionsButtons[2].animId));
+        mSelectedButtonIndex.options_menu = OptionsMenuOptions::eMainMenu_3;
+        mButtonAnim.Set_Animation_Data(GetAnimRes(sOptionsButtons[mSelectedButtonIndex.raw].animId));
         Mudokon_SFX(MudSounds::eOkay_13, 0, 0, 0, mMap);
         GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::MenuAbeSpeak_Ok));
         mFnUpdate = &Menu::Options_WaitForAbeSpeak_Update;
@@ -1839,8 +1881,12 @@ void Menu::Option_GoTo_Selected_Update()
                     mMap.SetActiveCam(EReliveLevelIds::eMenu, 1, CameraIds::Menu::eSound_5, CameraSwapEffects::eInstantChange_0, {}, 0);
                     break;
 
+                // Reuse the Options camera and keep the standard Select/Exit prompts.
+                case OptionsMenuOptions::eModOptions_2:
+                    break;
+
                 // Back to main menu screen
-                case OptionsMenuOptions::eMainMenu_2:
+                case OptionsMenuOptions::eMainMenu_3:
                     mMap.SetActiveCam(EReliveLevelIds::eMenu, 1, CameraIds::Menu::eMainMenu_1, CameraSwapEffects::eInstantChange_0, {}, 0);
                     break;
 
@@ -1881,8 +1927,15 @@ void Menu::Options_To_Selected_After_Cam_Change_Update()
                 break;
             }
 
+            case OptionsMenuOptions::eModOptions_2:
+                mSelectedModOption = 0;
+                mModOptionsSaveFailed = false;
+                mFnUpdate = &Menu::Options_Mods_Update;
+                mFnRender = &Menu::Options_Mods_Render;
+                break;
+
             // Back to main menu
-            case OptionsMenuOptions::eMainMenu_2:
+            case OptionsMenuOptions::eMainMenu_3:
             {
                 mFnUpdate = &Menu::To_MainScreen_Update;
                 mFnRender = &Menu::MainScreen_Render;
@@ -1898,6 +1951,102 @@ void Menu::Options_To_Selected_After_Cam_Change_Update()
 
         auto pMenuTrans = static_cast<MainMenuTransition*>(sObjectIds.Find_Impl(mMenuTransId));
         pMenuTrans->StartTrans_436560(Layer::eLayer_FadeFlash_40, 0, 0, 16);
+    }
+}
+
+void Menu::Options_Mods_Update()
+{
+    const auto* transition = static_cast<MainMenuTransition*>(sObjectIds.Find_Impl(mMenuTransId));
+    if (transition && !transition->field_16_bDone)
+    {
+        return;
+    }
+
+    constexpr auto pad = InputObject::PadIndex::First;
+    if (Input().IsAnyPressed(pad, InputCommands::eBack | InputCommands::eHop))
+    {
+        mFnUpdate = &Menu::Options_Update;
+        mFnRender = &Menu::Options_Render;
+        mIdleInputCounter = 0;
+        SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
+        return;
+    }
+
+    constexpr s16 count = static_cast<s16>(kModOptions.size());
+    if (Input().IsAnyPressed(pad, InputCommands::eUp))
+    {
+        mSelectedModOption = static_cast<s16>((mSelectedModOption + count - 1) % count);
+        SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
+    }
+    else if (Input().IsAnyPressed(pad, InputCommands::eDown | InputCommands::eCheatMode))
+    {
+        mSelectedModOption = static_cast<s16>((mSelectedModOption + 1) % count);
+        SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
+    }
+
+    if (Input().IsAnyPressed(pad, InputCommands::eUnPause_OrConfirm | InputCommands::eDoAction))
+    {
+        auto settings = mResMan.GetOddyseeModPreferences();
+        const auto field = kModOptions[mSelectedModOption].mField;
+        settings.*field = !(settings.*field);
+        mModOptionsSaveFailed = !mResMan.SaveOddyseeModPreferences(settings);
+        SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
+    }
+}
+
+void Menu::Options_Mods_Render(OrderingTable& ot)
+{
+    constexpr s16 checkboxX = 135;
+    constexpr s16 rowTop = 69;
+    constexpr s16 rowSpacing = 32;
+    constexpr s16 boxWidth = 21;
+    constexpr s16 boxHeight = 12;
+    s32 polyOffset = 0;
+    const auto& settings = mResMan.GetOddyseeModPreferences();
+
+    const bool oldScreenSpace = gFontDrawScreenSpace;
+    gFontDrawScreenSpace = true;
+    auto drawText = [&](const char_type* text, s16 x, s16 y, Prim_RGB color, FP scale)
+    {
+        polyOffset = mFont.DrawString(
+            ot, text, x, y, relive::TBlendModes::eBlend_0, 0, 0, Layer::eLayer_Above_FG1_39,
+            color.r, color.g, color.b, polyOffset, scale, 640, 0);
+    };
+
+    drawText("Mod Options", 134, 28, {254, 215, 134}, FP_FromInteger(1));
+    for (std::size_t index = 0; index < kModOptions.size(); ++index)
+    {
+        const auto& option = kModOptions[index];
+        const auto y = static_cast<s16>(rowTop + index * rowSpacing);
+        const bool focused = index == static_cast<std::size_t>(mSelectedModOption);
+        drawText(option.mLabel, 172, y - 2,
+            focused ? Prim_RGB{255, 220, 142} : Prim_RGB{221, 204, 176}, FP_FromDouble(0.8));
+        auto& box = mModOptionBoxes[index];
+        if (settings.*option.mField)
+        {
+            auto& tick = mModOptionTicks[index];
+            DrawOptionsTickLine(ot, tick[0], checkboxX + 5, y + 5, checkboxX + 9, y + 9);
+            DrawOptionsTickLine(ot, tick[1], checkboxX + 9, y + 9, checkboxX + 17, y + 3);
+        }
+        DrawOptionsRect(ot, box[1], checkboxX + 2, y + 1, checkboxX + boxWidth - 2, y + boxHeight - 1, {25, 21, 18});
+        DrawOptionsRect(ot, box[0], checkboxX, y, checkboxX + boxWidth, y + boxHeight, {194, 161, 108});
+
+        if (focused)
+        {
+            DrawOptionsRect(ot, mModOptionFocusMark, 113, y + 1, 119, y + boxHeight - 1, {246, 189, 83});
+            DrawOptionsRect(ot, mModOptionFocus, 102, y - 6, 565, y + 19, {68, 48, 31});
+        }
+    }
+    if (mModOptionsSaveFailed)
+    {
+        drawText("Could not save settings", 134, 171, {252, 140, 104}, FP_FromDouble(0.7));
+    }
+    gFontDrawScreenSpace = oldScreenSpace;
+
+    DrawOptionsRect(ot, mModOptionsBackdrop, 18, 13, 622, 191, {36, 27, 24});
+    for (const auto& element : sOptionsInputs)
+    {
+        RenderElement(element.xpos, element.ypos, element.inputCommand, ot, &mFont, &polyOffset);
     }
 }
 

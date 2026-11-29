@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Font.hpp"
+#include "RescueTracker.hpp"
 #include "../relive_lib/GameObjects/BaseAnimatedWithPhysicsGameObject.hpp"
 
 namespace AO {
@@ -40,6 +41,9 @@ public:
     s16 field_12C = 0;
     s16 field_134 = 0;
     Poly_G4 field_158 = {};
+
+private:
+    RescueTracker mRescueTracker;
 };
 
 extern PauseMenu* gPauseMenu;

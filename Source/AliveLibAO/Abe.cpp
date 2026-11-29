@@ -739,8 +739,14 @@ void Abe::VUpdate()
         eAbeMotions motion_idx = mCurrentMotion;
         const FP oldX = mXPos;
         const FP oldY = mYPos;
+        const auto oldMotion = mCurrentMotion;
 
         InvokeMemberFunction(this, sAbeMotionMachineTable_4C5F08, motion_idx);
+
+        if (gSkipGameObjectUpdates)
+        {
+            return;
+        }
 
         if (BaseAliveGameObjectCollisionLine)
         {
@@ -750,6 +756,18 @@ void Abe::VUpdate()
 
         if (!mShrivel)
         {
+            const bool mounted = gElum && sControlledCharacter == gElum;
+            const bool eligibleContact = (sControlledCharacter == this || mounted)
+                && mHealth > FP_FromInteger(0) && !GetTeleporting()
+                && oldMotion != eAbeMotions::Motion_156_DoorEnter
+                && oldMotion != eAbeMotions::Motion_157_DoorExit;
+            const auto* stone = static_cast<Map&>(mMap).FindSacredStoneContact(
+                {oldX, oldY}, {mXPos, mYPos}, GetSpriteScale() == FP_FromInteger(1), mounted, eligibleContact);
+            if (stone)
+            {
+                ActivateContinuePoint(*stone, false);
+            }
+
             // Did position change?
             if (oldX != mXPos || oldY != mYPos || sControlledCharacter == gElum)
             {
@@ -2342,60 +2360,78 @@ void Abe::VScreenChanged()
     }
 }
 
+void Abe::ActivateContinuePoint(const relive::Path_ContinuePoint& point, bool classicIndicator)
+{
+    if ((point.mZoneNumber != mContinuePointZoneNumber || mContinuePointLevel != mMap.mCurrentLevel) && !GetElectrocuted() && mCurrentMotion != eAbeMotions::Motion_156_DoorEnter)
+    {
+        mContinuePointZoneNumber = point.mZoneNumber;
+        mContinuePointClearFromId = point.mClearFromId;
+        mContinuePointClearToId = point.mClearToId;
+
+        mContinuePointTopLeft.x = point.mTopLeftX;
+        mContinuePointTopLeft.y = point.mTopLeftY;
+        mContinuePointBottomRight.x = point.mBottomRightX;
+        mContinuePointBottomRight.y = point.mBottomRightY;
+        mContinuePointSpriteScale = GetSpriteScale();
+
+        mAbeRespawnFlipX = point.mAbeSpawnDir == relive::Path_ContinuePoint::spawnDirection::eLeft;
+
+        const s32 bHaveShry = mRingPulseTimer - sGnFrame;
+        field_150_saved_ring_timer = bHaveShry < 0 ? 0 : bHaveShry;
+        field_154_bSavedHaveShrykull = mHaveShrykull;
+
+        mContinuePointLevel = mMap.mCurrentLevel;
+        mContinuePointPath = mMap.mCurrentPath;
+        mContinuePointCamera = mMap.mCurrentCamera;
+
+        if (GameEnderController::gRestartRuptureFarmsSavedMuds == 0 && mMap.mCurrentLevel == EReliveLevelIds::eRuptureFarmsReturn && mMap.mCurrentPath == 19 && mMap.mCurrentCamera == 3)
+        {
+            GameEnderController::gRestartRuptureFarmsKilledMuds = gKilledMudokons;
+            GameEnderController::gRestartRuptureFarmsSavedMuds = gRescuedMudokons;
+        }
+
+        // Both save routes capture the newly activated stone, including classic activations.
+        static_cast<Map&>(mMap).GetSacredStoneCheckpointHistory().Activate(point.mId);
+        if (!classicIndicator && gElum && sControlledCharacter == gElum)
+        {
+            // A swept entry can sample past the original rectangle while riding.
+            gElum->RecordContinuePoint(point);
+        }
+        SaveGame::CaptureCheckpoint(mMap);
+        QuikSave::SaveCheckpoint(mMap);
+
+        if (!classicIndicator)
+        {
+            return;
+        }
+
+        const FP camXPos = FP_NoFractional(gScreenManager->CamXPos());
+
+        FP indicator_xpos = {};
+        if (mXPos - camXPos >= FP_FromInteger(384 / 2)) // mid screen x
+        {
+            indicator_xpos = mXPos - ScaleToGridSize(GetSpriteScale());
+        }
+        else
+        {
+            indicator_xpos = ScaleToGridSize(GetSpriteScale()) + mXPos;
+        }
+        const FP indicator_ypos = mYPos + (GetSpriteScale() * FP_FromInteger(-50));
+
+        relive_new ThrowableTotalIndicator(indicator_xpos, indicator_ypos, GetAnimation().GetRenderLayer(),
+                                                                    GetAnimation().GetSpriteScale(), 11, 1, mResMan, mMap);
+    }
+}
+
 void Abe::VOnTlvCollision(TlvIterator tlvIterator)
 {
     while (tlvIterator.GetTlv())
     {
         if (tlvIterator.GetTlv()->mTlvType == ReliveTypes::eContinuePoint)
         {
-            relive::Path_ContinuePoint* pContinuePointTlv = tlvIterator.GetTlv<relive::Path_ContinuePoint>();
-
-            if ((pContinuePointTlv->mZoneNumber != mContinuePointZoneNumber || mContinuePointLevel != mMap.mCurrentLevel) && !GetElectrocuted() && mCurrentMotion != eAbeMotions::Motion_156_DoorEnter)
+            if (gAttract || !mResMan.GetOddyseeModPreferences().mSacredStoneCheckpoints)
             {
-                mContinuePointZoneNumber = pContinuePointTlv->mZoneNumber;
-                mContinuePointClearFromId = pContinuePointTlv->mClearFromId;
-                mContinuePointClearToId = pContinuePointTlv->mClearToId;
-
-                mContinuePointTopLeft.x = pContinuePointTlv->mTopLeftX;
-                mContinuePointTopLeft.y = pContinuePointTlv->mTopLeftY;
-                mContinuePointBottomRight.x = pContinuePointTlv->mBottomRightX;
-                mContinuePointBottomRight.y = pContinuePointTlv->mBottomRightY;
-                mContinuePointSpriteScale = GetSpriteScale();
-
-                mAbeRespawnFlipX = pContinuePointTlv->mAbeSpawnDir == relive::Path_ContinuePoint::spawnDirection::eLeft;
-
-                const s32 bHaveShry = mRingPulseTimer - sGnFrame;
-                field_150_saved_ring_timer = bHaveShry < 0 ? 0 : bHaveShry;
-                field_154_bSavedHaveShrykull = mHaveShrykull;
-
-                mContinuePointLevel = mMap.mCurrentLevel;
-                mContinuePointPath = mMap.mCurrentPath;
-                mContinuePointCamera = mMap.mCurrentCamera;
-
-                if (GameEnderController::gRestartRuptureFarmsSavedMuds == 0 && mMap.mCurrentLevel == EReliveLevelIds::eRuptureFarmsReturn && mMap.mCurrentPath == 19 && mMap.mCurrentCamera == 3)
-                {
-                    GameEnderController::gRestartRuptureFarmsKilledMuds = gKilledMudokons;
-                    GameEnderController::gRestartRuptureFarmsSavedMuds = gRescuedMudokons;
-                }
-
-                SaveGame::CaptureCheckpoint(mMap);
-                QuikSave::SaveCheckpoint(mMap);
-
-                const FP camXPos = FP_NoFractional(gScreenManager->CamXPos());
-
-                FP indicator_xpos = {};
-                if (mXPos - camXPos >= FP_FromInteger(384 / 2)) // mid screen x
-                {
-                    indicator_xpos = mXPos - ScaleToGridSize(GetSpriteScale());
-                }
-                else
-                {
-                    indicator_xpos = ScaleToGridSize(GetSpriteScale()) + mXPos;
-                }
-                const FP indicator_ypos = mYPos + (GetSpriteScale() * FP_FromInteger(-50));
-
-                relive_new ThrowableTotalIndicator(indicator_xpos, indicator_ypos, GetAnimation().GetRenderLayer(),
-                                                                            GetAnimation().GetSpriteScale(), 11, 1, mResMan, mMap);
+                ActivateContinuePoint(*tlvIterator.GetTlv<relive::Path_ContinuePoint>(), true);
             }
         }
         else if (tlvIterator.GetTlv()->mTlvType == ReliveTypes::eDeathDrop)
@@ -2763,8 +2799,12 @@ void Abe::CreateFromSaveState(const AbeSaveState& pData, ResourceManagerWrapper&
     gAbe->mCurrentMotion = pData.mCurrentMotion;
     gAbe->GetAnimation().Set_Animation_Data(gAbe->GetAnimRes(sAbeMotionAnimIds[static_cast<u32>(gAbe->mCurrentMotion)]));
 
-    gAbe->GetAnimation().SetCurrentFrame(pData.mCurrentFrame);
+    // A checkpoint may capture a motion that changed before VUpdate applied
+    // its animation. Fall back to that motion's first frame in that case.
+    const auto frameCount = gAbe->GetAnimation().mAnimRes.mJsonPtr->mFrames.size();
+    gAbe->GetAnimation().SetCurrentFrame(pData.mCurrentFrame < frameCount ? pData.mCurrentFrame : 0);
     gAbe->GetAnimation().SetFrameChangeCounter(pData.mFrameChangeCounter);
+    gAbe->GetAnimation().SetAnimate(true);
     gAbe->GetAnimation().SetFlipX(pData.bAnimFlipX);
     gAbe->GetAnimation().SetRender(pData.mAnimRender);
     gAbe->SetDrawable(pData.mIsDrawable);
@@ -2836,6 +2876,13 @@ void Abe::CreateFromSaveState(const AbeSaveState& pData, ResourceManagerWrapper&
     gAbe->field_19E_portal_sub_state = pData.mBirdPortalSubState;
 
     gAbe->SetElectrocuted(pData.mIsElectrocuted);
+    gAbe->SetElectrocuting(false);
+    gAbe->field_1A0_portal = nullptr;
+    gAbe->mHandStone = nullptr;
+    gAbe->mMovieStone = nullptr;
+    gAbe->mBellsongStone = nullptr;
+    gAbe->mbGotShot = false;
+    gAbe->mbMotionChanged = false;
     gAbe->SetInvisible(pData.mIsInvisible);
     gAbe->SetTeleporting(pData.mTeleporting);
 
@@ -2860,6 +2907,39 @@ void Abe::CreateFromSaveState(const AbeSaveState& pData, ResourceManagerWrapper&
     gAbe->GetShadow()->mShadowAtBottom = pData.mShadowAtBottom;
 
     gAbe->SetRestoredFromQuickSave(true);
+}
+
+bool Abe::CanUseQuikSave() const
+{
+    if (mHealth <= FP_FromInteger(0) || GetDead() || mShrivel
+        || GetElectrocuted() || GetElectrocuting() || GetTeleporting() || field_1A0_portal
+        || (mCurrentMotion >= eAbeMotions::Motion_74_JumpIntoWell && mCurrentMotion <= eAbeMotions::Motion_85_ToWellShotOut))
+    {
+        return false;
+    }
+
+    switch (mCurrentMotion)
+    {
+        case eAbeMotions::Motion_59_DeathDropFall:
+        case eAbeMotions::Motion_60_Dead:
+        case eAbeMotions::Motion_61_Respawn:
+        case eAbeMotions::Motion_62_LoadedSaveSpawn:
+        case eAbeMotions::Motion_86_FallLandDie:
+        case eAbeMotions::Motion_88_HandstoneBegin:
+        case eAbeMotions::Motion_89_HandstoneEnd:
+        case eAbeMotions::Motion_136_ElumMountEnd:
+        case eAbeMotions::Motion_137_ElumUnmountBegin:
+        case eAbeMotions::Motion_138_ElumUnmountEnd:
+        case eAbeMotions::Motion_139_ElumMountBegin:
+        case eAbeMotions::Motion_156_DoorEnter:
+        case eAbeMotions::Motion_157_DoorExit:
+        case eAbeMotions::Motion_162_ToShrykull:
+        case eAbeMotions::Motion_163_ShrykullEnd:
+        case eAbeMotions::Motion_164_PoisonGasDeath:
+            return false;
+        default:
+            return true;
+    }
 }
 
 bool Abe::VTakeDamage(BaseGameObject* pFrom)
@@ -6409,6 +6489,12 @@ void Abe::Motion_60_Dead()
             EventBroadcast(Event::kEventDeathReset, this);
             if (static_cast<s32>(sGnFrame) > field_118_timer)
             {
+                if (!gAttract && QuikSave::HasManualSave())
+                {
+                    QuikSave::LoadActive(mMap);
+                    return;
+                }
+
                 mCurrentMotion = eAbeMotions::Motion_61_Respawn;
                 field_118_timer = MakeTimer(2);
                 field_114_gnFrame = 0;
@@ -6433,8 +6519,6 @@ void Abe::Motion_60_Dead()
 
 void Abe::Motion_61_Respawn()
 {
-    // This will crash the game if abe didnt touch a checkpoint yet
-
     if (gAttract)
     {
         // Depending on the randomn seed value abe can die in a demo, if so the checkpoint save will load
@@ -6477,7 +6561,7 @@ void Abe::Motion_61_Respawn()
                         BaseAliveGameObject_PlatformId = Guid{};
                     }
                 }
-                if (mContinuePointCamera > 300u)
+                if (!QuikSave::HasCheckpoint() || mContinuePointCamera > 300u)
                 {
                     mContinuePointCamera = mMap.mCurrentCamera;
                     mContinuePointPath = mMap.mCurrentPath;

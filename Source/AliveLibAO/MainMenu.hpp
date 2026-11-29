@@ -3,6 +3,7 @@
 #include "../relive_lib/GameObjects/BaseAnimatedWithPhysicsGameObject.hpp"
 #include "../relive_lib/Primitives.hpp"
 #include "Font.hpp"
+#include <array>
 
 enum class EReliveLevelIds : s16;
 
@@ -61,7 +62,8 @@ enum class OptionsMenuOptions : s16
 {
     eController_0 = 0,
     eSound_1 = 1,
-    eMainMenu_2 = 2
+    eModOptions_2 = 2,
+    eMainMenu_3 = 3
 };
 
 enum class RemapOptions : s16
@@ -168,6 +170,7 @@ public:
     void Loading_Update();
     void NewGameStart();
     void Options_Update();
+    void Options_Mods_Update();
     void Options_WaitForAbeSpeak_Update();
     void Option_GoTo_Selected_Update();
     void Options_To_Selected_After_Cam_Change_Update();
@@ -231,6 +234,7 @@ public:
     void Render_NoRefs(OrderingTable& ot);
     void Load_Render(OrderingTable& ot);
     void Options_Render(OrderingTable& ot);
+    void Options_Mods_Render(OrderingTable& ot);
 
     void FMV_Or_Level_Select_Back_Update();
 
@@ -282,6 +286,16 @@ public:
     FP field_228 = {};
     FP field_22C = {};
     s32 field_230_bGoBack = 0;
+
+private:
+    s16 mSelectedModOption = 0;
+    bool mModOptionsSaveFailed = false;
+    Poly_G4 mModOptionsEntryPlate;
+    Poly_G4 mModOptionsBackdrop;
+    Poly_G4 mModOptionFocus;
+    Poly_G4 mModOptionFocusMark;
+    std::array<std::array<Poly_G4, 2>, 3> mModOptionBoxes;
+    std::array<std::array<Line_G2, 2>, 3> mModOptionTicks;
 };
 
 extern s32 gMainMenuInstanceCount;

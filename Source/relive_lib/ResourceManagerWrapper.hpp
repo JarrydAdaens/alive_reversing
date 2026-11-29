@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AnimResources.hpp"
+#include "../AliveLibAO/ModPreferences.hpp"
 #include <mutex>
 #include <condition_variable>
 #include <set>
@@ -226,6 +227,15 @@ public:
     IniFile LoadSettingsIni();
     bool SaveSettingsIni(const IniFile& ini);
 
+    // Preferences belong to the engine session and survive world and save changes.
+    const AO::ModPreferences& GetOddyseeModPreferences() const
+    {
+        return mOddyseeModPreferences;
+    }
+
+    // Merge into the latest ini and update the live values once saved.
+    bool SaveOddyseeModPreferences(const AO::ModPreferences& preferences);
+
     // A demo's recorded input (PLAYBK*.JOY.json) or starting save (ATTR*.SAV.json), in the game
     // directory. Empty if it's missing.
     std::string LoadDemoFile(const std::string& fileName);
@@ -408,6 +418,7 @@ private:
     void AddSearchPaths(const std::string& modPath);
 
     static constexpr const char* kSettingsIniPath = "relive.ini";
+    AO::ModPreferences mOddyseeModPreferences;
 
     struct MissingResourceReport final
     {

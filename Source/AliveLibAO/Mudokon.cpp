@@ -361,7 +361,7 @@ Mudokon::~Mudokon()
     KillBirdPortal();
     KillLiftPoint_194();
 
-    if (!mBit2_Unknown || mHealth <= FP_FromInteger(0) || GetElectrocuted())
+    if (ShouldDestroyTlvOnRemoval())
     {
         mMap.TLV_Delete(mTlvId);
     }
@@ -559,6 +559,12 @@ bool Mudokon::VTakeDamage(BaseGameObject* pFrom)
             return true;
 
         case ReliveTypes::eElectricWall:
+            // An electrocution already in progress is fatal. Unloading this actor
+            // before the last flash still permanently removes its TLV.
+            if (GetElectrocuted() && mHealth > FP_FromInteger(0))
+            {
+                RecordDeath();
+            }
             Mudokon_SFX(MudSounds::eDeathDropScream_17, 0, 0, this, mMap);
             return true;
 
@@ -567,7 +573,7 @@ bool Mudokon::VTakeDamage(BaseGameObject* pFrom)
         case ReliveTypes::eAirExplosion:
             if (mHealth > FP_FromInteger(0))
             {
-                mHealth = FP_FromInteger(0);
+                SetFatalHealth();
 
                 relive_new Gibs(
                     GibType::eMud,
@@ -636,7 +642,7 @@ bool Mudokon::VTakeDamage(BaseGameObject* pFrom)
             if (mHealth > FP_FromInteger(0))
             {
                 SetDead(true);
-                mHealth = FP_FromInteger(0);
+                SetFatalHealth();
             }
             return true;
 
@@ -644,7 +650,7 @@ bool Mudokon::VTakeDamage(BaseGameObject* pFrom)
             if (mHealth > FP_FromInteger(0))
             {
                 mPersist = false;
-                mHealth = FP_FromInteger(0);
+                SetFatalHealth();
                 field_1B8_brain_state = 11;
                 field_1C0_timer = MakeTimer(90);
                 mCurrentMotion = eMudMotions::Motion_46_FallLandDie;
@@ -666,7 +672,7 @@ bool Mudokon::VTakeDamage(BaseGameObject* pFrom)
                     Mudokon_SFX(MudSounds::eKnockbackOuch_10, 0, 1000, this, mMap);
                     Environment_SFX(EnvironmentSfx::eDeathNoise_7, 0, 0x7FFF, this, mMap);
                     mPersist = false;
-                    mHealth = FP_FromInteger(0);
+                    SetFatalHealth();
                     field_1B8_brain_state = 11;
                     field_1C0_timer = MakeTimer(90);
                     mCurrentMotion = eMudMotions::Motion_46_FallLandDie;
@@ -692,6 +698,7 @@ bool Mudokon::VTakeDamage(BaseGameObject* pFrom)
 
                 if (mHealth <= FP_FromInteger(0))
                 {
+                    RecordDeath();
                     mPersist = false;
                     field_1B8_brain_state = 11;
                     field_1C0_timer = MakeTimer(90);
@@ -701,13 +708,24 @@ bool Mudokon::VTakeDamage(BaseGameObject* pFrom)
     }
 }
 
+void Mudokon::SetFatalHealth()
+{
+    mHealth = FP_FromInteger(0);
+    RecordDeath();
+}
+
+void Mudokon::RecordDeath()
+{
+    static_cast<Map&>(mMap).GetRescueProgress().RecordDeath(mTlvId);
+}
+
 bool Mudokon::DoSmashDamage()
 {
     if (mHealth > FP_FromInteger(0))
     {
         mPersist = false;
         field_1C0_timer = MakeTimer(90);
-        mHealth = FP_FromInteger(0);
+        SetFatalHealth();
         field_1B8_brain_state = 11;
         mCurrentMotion = eMudMotions::Motion_46_FallLandDie;
         mNextMotion = eMudMotions::None_m1;
@@ -1146,7 +1164,7 @@ void Mudokon::VOnTlvCollision(TlvIterator tlvIterator)
             if (mHealth > FP_FromInteger(0))
             {
                 field_1BA_brain_sub_state = 0;
-                mHealth = FP_FromInteger(0);
+                SetFatalHealth();
                 field_1B8_brain_state = 13;
                 EventBroadcast(Event::kEventMudokonDead, gAbe);
                 break;
@@ -2183,6 +2201,7 @@ void Mudokon::Motion_44_RunJumpMid()
         relive_new MusicTrigger(relive::Path_MusicTrigger::MusicTriggerMusicType::eChime, relive::Path_MusicTrigger::TriggeredBy::eTimer, 0, 300, mResMan, mMap);
 
         gRescuedMudokons++;
+        static_cast<Map&>(mMap).GetRescueProgress().RecordSaved(mTlvId);
 
         if (pBirdPortal)
         {
@@ -2365,7 +2384,7 @@ void Mudokon::Motion_51_Fall()
                 }
                 else
                 {
-                    mHealth = FP_FromInteger(0);
+                    SetFatalHealth();
                     ToKnockback();
                     mPersist = false;
                     field_1B8_brain_state = 11;
@@ -2554,7 +2573,7 @@ void Mudokon::Motion_62_PoisonGasDeath()
     if (GetAnimation().GetIsLastFrame())
     {
         mPersist = false;
-        mHealth = FP_FromInteger(0);
+        SetFatalHealth();
         field_1B8_brain_state = 11;
         field_1C0_timer = MakeTimer(90);
         mNextMotion = eMudMotions::None_m1;

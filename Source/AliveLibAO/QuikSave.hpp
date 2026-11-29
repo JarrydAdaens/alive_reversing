@@ -3,6 +3,7 @@
 #include "../relive_lib/QuikSaveTypes.hpp"
 #include "../relive_lib/SwitchStates.hpp"
 #include "Abe.hpp"
+#include "ModTimeline.hpp"
 
 class BaseMap;
 class ResourceManagerWrapper;
@@ -27,10 +28,11 @@ namespace AO {
 // their TLV) - same as any AE object type that doesn't implement it either.
 struct Quicksave final : PendingObjectRestoreData
 {
-    // The manual/F5 quicksave: world info + switches + (via PendingObjectRestoreData)
-    // TLV bly flags and per-object state.
+    // A manual quicksave takes precedence over the checkpoint until the next
+    // checkpoint or Restart Path. Its object stream includes Abe.
     QuicksaveWorldInfoBase mWorldInfo;
     SwitchStates mSwitchStates;
+    ModTimeline mModTimeline;
 
     // The "continue at last checkpoint" snapshot Abe takes when he passes a
     // continue point TLV. Abe's own state is restored synchronously via
@@ -43,13 +45,17 @@ struct Quicksave final : PendingObjectRestoreData
     AbeSaveState mRestartPathAbeState;
     SwitchStates mRestartPathSwitchStates;
     PendingObjectRestoreData mRestartPathObjectData;
+    ModTimeline mRestartPathModTimeline;
 };
 
 class QuikSave final
 {
 public:
+    static bool CanUseQuikSave(const BaseMap& map);
     static bool HasActiveSave();
-    static void ClearActiveSave();
+    static bool HasManualSave();
+    static bool HasCheckpoint();
+    static void ClearSession();
     static void DoQuicksave(BaseMap& map);
     static void LoadActive(BaseMap& map);
     static void SaveWorldInfo(QuicksaveWorldInfoBase& pInfo, BaseMap& map);
@@ -64,6 +70,10 @@ public:
     // Checkpoint snapshot/respawn - see mRestartPath* fields above.
     static void SaveCheckpoint(BaseMap& map);
     static void RestoreCheckpoint(ResourceManagerWrapper& resMan, BaseMap& map);
+    static void RestartPath(BaseMap& map);
+
+private:
+    static void ClearManualSave();
 
 public:
     static Quicksave gActiveQuicksaveData;

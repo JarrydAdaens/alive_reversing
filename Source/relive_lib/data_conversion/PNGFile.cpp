@@ -247,23 +247,16 @@ void PNGFile::Load(FileSystem& fs, const char_type* pFileName, std::vector<u8>& 
     Decode(pFileName, buffer, pixelData, width, height);
 }
 
-void PNGFile::Load(FileSystem& fs, const char_type* pFileName, AnimationPal& pal256, std::vector<u8>& pixelData, u32& width, u32& height)
+static void ReadIndexedPng(PngApi& api, AnimationPal& pal256, std::vector<u8>& pixelData, u32& width, u32& height)
 {
-    AutoFILE f = fs.OpenFile(pFileName, "rb");
-    if (!f.GetFile())
-    {
-        return;
-    }
-    
-    PngApi api(PngContext::CtxType::Decode);
-
-    api.DisableCRC();
-    api.LimitChunkSize();
-    api.SetFile(f.GetFile());
-
     const spng_ihdr ihdr = api.GetHeader();
     width = ihdr.width;
     height = ihdr.height;
+
+    if (ihdr.color_type != SPNG_COLOR_TYPE_INDEXED)
+    {
+        ALIVE_FATAL("PNG is not indexed");
+    }
 
     spng_plte plte = api.GetPal();
     spng_trns trns = api.GetTrans();
@@ -308,11 +301,6 @@ void PNGFile::Load(FileSystem& fs, const char_type* pFileName, AnimationPal& pal
         }
     }
 
-    if (ihdr.color_type != SPNG_COLOR_TYPE_INDEXED)
-    {
-        ALIVE_FATAL("PNG is not indexed");
-    }
-
     std::size_t image_size = api.ImageSize();
 
     pixelData.resize(image_size);
@@ -321,6 +309,34 @@ void PNGFile::Load(FileSystem& fs, const char_type* pFileName, AnimationPal& pal
     {
         ALIVE_FATAL("spng_decode_image failed");
     }
+}
+
+void PNGFile::Load(FileSystem& fs, const char_type* pFileName, AnimationPal& pal256, std::vector<u8>& pixelData, u32& width, u32& height)
+{
+    AutoFILE f = fs.OpenFile(pFileName, "rb");
+    if (!f.GetFile())
+    {
+        return;
+    }
+
+    PngApi api(PngContext::CtxType::Decode);
+
+    api.DisableCRC();
+    api.LimitChunkSize();
+    api.SetFile(f.GetFile());
+
+    ReadIndexedPng(api, pal256, pixelData, width, height);
+}
+
+void PNGFile::DecodeIndexed(const u8* pngData, std::size_t length, AnimationPal& palette, std::vector<u8>& pixels, u32& width, u32& height)
+{
+    PngApi api(PngContext::CtxType::Decode);
+    api.LimitChunkSize();
+    if (spng_set_png_buffer(api.mCtx.ctx, pngData, length))
+    {
+        ALIVE_FATAL("Failed to open embedded PNG");
+    }
+    ReadIndexedPng(api, palette, pixels, width, height);
 }
 
 void PNGFile::Save(FileSystem& fs, const char_type* pFileName, const AnimationPal& pal256, const std::vector<u8>& pixelData, u32 width, u32 height)

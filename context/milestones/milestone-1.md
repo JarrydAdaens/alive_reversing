@@ -30,14 +30,14 @@ Mod Options for both features and the existing hints.
 | 4 | [Verify Exoddus save and load edge cases](#story-4) | Investigation | Partially verified |
 | 5 | [Show GameSpeak button hints while a speech modifier is held](#story-5) | Feature | Done |
 | 6 | [Show Slig GameSpeak hints during possession](#story-6) | Feature | Done |
-| 7 | [Remember the three Oddysee mod preferences](#story-7) (MOD-01) | Feature | Not started |
-| 8 | [Track Mudokon rescue progress by area](#story-8) (RES-01) | Feature | Not started |
-| 9 | [Show Mudokon rescue icons in the pause menu](#story-9) (RES-02) | Feature | Not started |
-| 10 | [Prepare four Sacred Stone variants](#story-10) (CHK-01) | Feature | Not started |
-| 11 | [Place Sacred Stones and activate them on contact](#story-11) (CHK-02) | Feature | Not started |
-| 12 | [Show Sacred Stone state with chanting orbs](#story-12) (CHK-03) | Feature | Not started |
-| 13 | [Restore rescue and Sacred Stone state with gameplay saves](#story-13) (SAVE-01) | Feature | Not started |
-| 14 | [Add Mod Options and connect the three checkboxes](#story-14) (MOD-02) | Feature | Not started |
+1Done2
+1Done2
+1Done2
+1Done2
+1Done2
+1Done2
+1Done2
+1Done2
 
 ## Stories
 
@@ -412,7 +412,7 @@ owns story status. Upstream issues provide the source reports.
 | 6 | Depends on Story 5's overlay. Verify in a playable Oddysee scene with a possessable Slig. |
 | 7 | Start with the fork’s existing INI settings. |
 | 8 | Start with staged original Steam map data. |
-| 9 | After Stories 7 and 8. Final art needs the supplied face and skull files. |
+| 9 | After Stories 7 and 8. Rough face and skull references are available. Check the final icons at pause-menu scale. |
 | 10 | Start with the two preserved checkpoint references. |
 | 11 | After Stories 7 and 10. Verify against the stock ContinuePoint inventory. |
 | 12 | After Story 11 exposes the anchor and logical state. |
@@ -428,3 +428,34 @@ while the corresponding model or placement work is underway. Story 13 is a
 release prerequisite for the rescue tracker and Sacred Stones. Before release,
 run the combined save lifecycle, camera and pause checks with the full set of
 mod preferences. The older save parity goals and evidence remain in Story 1.
+
+## Milestone verification on 29 November 2026
+
+- Story 1. Stock gameplay replay verified mid-hop QuikLoad and death recovery,
+  later checkpoint replacement, Restart Path, deferred F5 and Elum recovery.
+  R.E.L.I.V.E. read and wrote stock PC saves, including Load → Save As, and
+  the independent byte check matched the original checksum and stock BLY
+  ordering. Original Steam executable interoperability and named mounted
+  reconstruction remain open.
+- Story 4. The edited Brewery replay repeated 24 QuikLoads and reproduced the
+  prior quick and named lever behavior. The corrected death fixture observed
+  Abe die but did not observe a healthy restore. The original screenshot-only
+  custom-level report supplies no map or save.
+- Stories 7, 9 and 14. Keyboard and virtual Xbox replays covered all eight
+  Mod Options combinations, relaunch, gameplay loads and hiding hints while
+  GameSpeak still worked. Pause captures verified fresh, mixed, scaled, empty
+  and legacy tracker states.
+- Story 8. Stock data reconciled to 99 eligible Mudokons. A live portal and
+  fatal-pit replay verified 2/1/25, secret-room revisits, the Stockyard loss
+  trigger and the separate Zulag 1 roster.
+- Stories 10–12. SDL3 captured all four Sacred Stone variants and all three
+  orb states. The stock audit placed 96 reachable checkpoints across 97 TLVs.
+  The other TLV is an off-camera Scrabania duplicate with a reachable
+  same-zone partner. Tests covered contact, classic mode and mounted recovery.
+- Story 13. Replays covered F6, pause QuikLoad, death, Restart Path, named
+  loading and incomplete legacy data. A real capture during rescue and death
+  teardown kept terminal actors absent and campaign counts correct on repeat
+  named loads.
+
+[Run evidence](../_boss-runs/milestone-1-outstanding/briefing.md) ·
+[Verified local implementation receipt](../_boss-runs/milestone-1-outstanding/local-implementation.json)

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Types.hpp"
+#include <cstddef>
 #include <vector>
 #include <string>
 
@@ -15,6 +16,7 @@ public:
     void Load(FileSystem& fs, const char_type* pFileName, std::vector<u8>& pixelData, u32& width, u32& height);
 
     void Load(FileSystem& fs, const char_type* pFileName, AnimationPal& pal256, std::vector<u8>& pixelData, u32& width, u32& height);
+    static void DecodeIndexed(const u8* pngData, std::size_t length, AnimationPal& palette, std::vector<u8>& pixels, u32& width, u32& height);
     void Save(FileSystem& fs, const char_type* pFileName, const AnimationPal& pal256, const std::vector<u8>& pixelData, u32 width, u32 height);
 
     u32 mOffset = 0;

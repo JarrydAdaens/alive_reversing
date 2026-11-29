@@ -265,7 +265,13 @@ public:
         }
     }
 
+    const Guid& TlvId() const { return mTlvId; }
+    bool HasFatalInjury() const { return mHealth <= FP_FromInteger(0) || GetElectrocuted(); }
+    bool ShouldDestroyTlvOnRemoval() const { return !mBit2_Unknown || HasFatalInjury(); }
+
     bool DoSmashDamage();
+    void SetFatalHealth();
+    void RecordDeath();
     void KillBirdPortal();
     u8** GetResBlockForMotion(s16 motion);
     void DoPathTrans();

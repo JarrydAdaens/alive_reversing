@@ -96,30 +96,34 @@ Elum::~Elum()
     VOnTrapDoorOpen();
 }
 
+void Elum::RecordContinuePoint(const relive::Path_ContinuePoint& point)
+{
+    if (mPreviousContinuePointZoneNumber != point.mZoneNumber &&
+        point.mZoneNumber > mAbeZoneNumber &&
+        point.mElumRestarts)
+    {
+        mPreviousContinuePointZoneNumber = point.mZoneNumber;
+        mContinuePointRect.x = point.mTopLeftX;
+        mContinuePointRect.y = point.mTopLeftY;
+        mContinuePointRect.w = point.mBottomRightX;
+        mContinuePointRect.h = point.mBottomRightY;
+
+        mContinuePointPath = mMap.mCurrentPath;
+        mContinueCamera = mMap.mCurrentCamera;
+        mContinuePointLevel = mMap.mCurrentLevel;
+        mContinuePointSpriteScale = GetSpriteScale();
+
+        mRespawnOnDead = 1;
+    }
+}
+
 void Elum::VOnTlvCollision(TlvIterator tlvIterator)
 {
     while (tlvIterator.GetTlv())
     {
         if (tlvIterator.GetTlv()->mTlvType == ReliveTypes::eContinuePoint)
         {
-            auto pContinueTlv = tlvIterator.GetTlv<relive::Path_ContinuePoint>();
-            if (mPreviousContinuePointZoneNumber != pContinueTlv->mZoneNumber &&
-                pContinueTlv->mZoneNumber > mAbeZoneNumber &&
-                pContinueTlv->mElumRestarts)
-            {
-                mPreviousContinuePointZoneNumber = pContinueTlv->mZoneNumber;
-                mContinuePointRect.x = pContinueTlv->mTopLeftX;
-                mContinuePointRect.y = pContinueTlv->mTopLeftY;
-                mContinuePointRect.w = pContinueTlv->mBottomRightX;
-                mContinuePointRect.h = pContinueTlv->mBottomRightY;
-
-                mContinuePointPath = mMap.mCurrentPath;
-                mContinueCamera = mMap.mCurrentCamera;
-                mContinuePointLevel = mMap.mCurrentLevel;
-                mContinuePointSpriteScale = GetSpriteScale();
-
-                mRespawnOnDead = 1;
-            }
+            RecordContinuePoint(*tlvIterator.GetTlv<relive::Path_ContinuePoint>());
         }
         else if (tlvIterator.GetTlv()->mTlvType == ReliveTypes::eDeathDrop && mHealth > FP_FromInteger(0))
         {

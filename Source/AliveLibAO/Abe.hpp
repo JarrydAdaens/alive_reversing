@@ -13,6 +13,7 @@ namespace relive
     struct Path_HandStone;
     struct Path_MovieStone;
     struct Path_BellsongStone;
+    class Path_ContinuePoint;
 }
 
 class Fade;
@@ -613,6 +614,7 @@ public:
     virtual void VRender(OrderingTable& ot) override;
     virtual void VScreenChanged() override;
     virtual void VOnTlvCollision(TlvIterator tlvIterator) override;
+    void ActivateContinuePoint(const relive::Path_ContinuePoint& point, bool classicIndicator);
     IBirdPortal* VIntoBirdPortal(s16 gridBlocks) override;
     virtual void VOnTrapDoorOpen() override;
     virtual bool VTakeDamage(BaseGameObject* pFrom) override;
@@ -640,6 +642,7 @@ public:
     void FreeElumRes();
     void ToDeathDropFall();
     bool IsStanding();
+    bool CanUseQuikSave() const;
     void FollowLift();
     void ExitShrykull(s16 bResetRingTimer);
     s16 RunTryEnterWell();

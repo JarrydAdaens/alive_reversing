@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../AliveLibAO/SaveGame.hpp"
+#include <array>
 
 namespace AO {
 
@@ -143,3 +144,10 @@ class AOSaveConverter final
 public:
     AO::SaveData Convert(const AO::AOData::SaveData& data);
 };
+
+namespace AO {
+using RetailSaveBytes = std::array<u8, sizeof(AOData::SaveData)>;
+
+std::optional<SaveData> DecodeRetailSave(const RetailSaveBytes& bytes);
+std::optional<RetailSaveBytes> EncodeRetailSave(const SaveData& save);
+} // namespace AO

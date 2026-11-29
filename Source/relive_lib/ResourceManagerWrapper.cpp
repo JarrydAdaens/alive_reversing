@@ -21,6 +21,7 @@
 #include <chrono>
 #include <thread>
 #include "IniFile.hpp"
+#include "../AliveLibAO/SacredStoneArt.hpp"
 
 std::atomic<u32> UniqueResId::mGlobalId{1};
 
@@ -29,6 +30,10 @@ ResourceManagerWrapper::ResourceManagerWrapper(FileSystem& fs, const std::string
     , mThreadPool(std::make_unique<ThreadPool>())
 {
     AddSearchPaths(modPath);
+    if (GetGameType() == GameType::eAo)
+    {
+        mOddyseeModPreferences = AO::ModPreferences::FromIni(LoadSettingsIni());
+    }
 }
 
 std::string ResourceManagerWrapper::LoadSettingsIniText()
@@ -44,6 +49,24 @@ IniFile ResourceManagerWrapper::LoadSettingsIni()
 bool ResourceManagerWrapper::SaveSettingsIni(const IniFile& ini)
 {
     return ini.Save(mFs, kSettingsIniPath);
+}
+
+bool ResourceManagerWrapper::SaveOddyseeModPreferences(const AO::ModPreferences& preferences)
+{
+    if (GetGameType() != GameType::eAo)
+    {
+        return false;
+    }
+
+    IniFile ini = LoadSettingsIni();
+    preferences.WriteTo(ini);
+    if (!SaveSettingsIni(ini))
+    {
+        return false;
+    }
+
+    mOddyseeModPreferences = preferences;
+    return true;
 }
 
 std::string ResourceManagerWrapper::LoadDemoFile(const std::string& fileName)
@@ -180,36 +203,33 @@ public:
             }
         }
 
-        // Not found under any search path - report it (rather than letting PNGFile::Load below
-        // hard-abort the process, possibly from one of several ThreadPool worker threads at
-        // once) and bail out without touching the (non-existent) png or parsing an empty json
-        // string. LookUp() will keep reporting this animation as not loaded, same as
-        // if this job had never run.
+        std::shared_ptr<AnimationAttributesAndFrames> pAnimationAttributesAndFrames;
+        std::shared_ptr<PngData> pPngData;
         if (jsonStr.empty())
         {
-            mResMan->ReportMissingResource(Describe(), searchedJsonPaths);
-            return;
+            // Keep the built-in Oddysee checkpoint art usable from a standalone exe.
+            // Mods and converted data can still supply an override via the usual paths.
+            if (!AO::LoadBundledSacredStoneAnimation(mAnimId, pAnimationAttributesAndFrames, pPngData))
+            {
+                mResMan->ReportMissingResource(Describe(), searchedJsonPaths);
+                return;
+            }
         }
-
-        const std::string pngPath = filePath + ".png";
-        if (!fs.FileExists(pngPath.c_str()))
+        else
         {
-            mResMan->ReportMissingResource(Describe(), {pngPath});
-            return;
+            const std::string pngPath = filePath + ".png";
+            if (!fs.FileExists(pngPath.c_str()))
+            {
+                mResMan->ReportMissingResource(Describe(), {pngPath});
+                return;
+            }
+
+            pPngData = std::make_shared<PngData>();
+            PNGFile pngFile;
+            pPngData->mPal = std::make_shared<AnimationPal>();
+            pngFile.Load(fs, pngPath.c_str(), *pPngData->mPal, pPngData->mPixels, pPngData->mWidth, pPngData->mHeight);
+            pAnimationAttributesAndFrames = std::make_shared<AnimationAttributesAndFrames>(jsonStr);
         }
-
-        auto pPngData = std::make_shared<PngData>();
-        PNGFile pngFile;
-        pPngData->mPal = std::make_shared<AnimationPal>();
-        pngFile.Load(fs, pngPath.c_str(), *pPngData->mPal, pPngData->mPixels, pPngData->mWidth, pPngData->mHeight);
-
-        auto pAnimationAttributesAndFrames = std::make_shared<AnimationAttributesAndFrames>(jsonStr);
-
-        AnimResource newRes;
-        newRes.mId = mAnimId;
-        newRes.mJsonPtr = pAnimationAttributesAndFrames;
-        newRes.mPngPtr = pPngData;
-        newRes.mCurPal = newRes.mPngPtr->mPal;
 
         std::unique_lock<std::mutex> lock(mResMan->mLoadingMutex);
 

@@ -356,6 +356,18 @@ ScreenChangeResult Map::GoTo_Camera()
     return ScreenChangeResult::eWaiting;
 }
 
+ModTimeline Map::CaptureModTimeline() const
+{
+    return {mRescueProgress.GetSnapshot(), mSacredStoneHistory};
+}
+
+void Map::RestoreModTimeline(const ModTimeline& timeline)
+{
+    mRescueProgress.RestoreSnapshot(timeline.mRescueProgress);
+    mSacredStoneHistory = timeline.mSacredStones;
+    mLastMountedCheckpointPosition.reset();
+}
+
 void Map::SetPendingNamedSave(const SaveData& save)
 {
     mPendingNamedSave = &save;
@@ -416,6 +428,11 @@ void Map::LoadPathsAndPendSounds()
 {
     // Pended by StartLoadCamera
     mLoadedPaths = mResourceManager.LoadPaths(mNextLevel);
+    if (mNextLevel == EReliveLevelIds::eMenu)
+    {
+        RestoreModTimeline({});
+    }
+    mRescueProgress.ObserveLevel(mNextLevel, mLoadedPaths);
     mResourceManager.FlushMissingResourceReports();
 
     SND_Pend_Sound_Files(*mLoadedPaths[0]->GetSoundInfo(), mResourceManager);
@@ -522,6 +539,7 @@ void Map::ContinueLoadCamera()
     if (mPendingNamedSave)
     {
         SaveGame::RestoreNamedWorld(*mPendingNamedSave, *this);
+        SaveGame::RestoreNamedTimeline(*mPendingNamedSave, *this);
     }
 
     // Copy camera array and blank out the source
@@ -565,6 +583,41 @@ void Map::ContinueLoadCamera()
     mResourceManager.RequestLoadingWait();
 }
 
+const relive::Path_ContinuePoint* Map::FindSacredStoneContact(FP_Point before, const FP_Point& after,
+                                                               bool fullScale, bool mounted, bool eligible)
+{
+    // Elum writes Abe's position from his own update, which can run before Abe.
+    // Track mounted motion from the preceding sample instead of losing that travel.
+    if (mounted)
+    {
+        before = mLastMountedCheckpointPosition.value_or(after);
+        mLastMountedCheckpointPosition = after;
+    }
+    else
+    {
+        mLastMountedCheckpointPosition.reset();
+    }
+    if (!eligible || gAttract || !mResourceManager.GetOddyseeModPreferences().mSacredStoneCheckpoints)
+    {
+        return nullptr;
+    }
+
+    for (const auto& placement : mSacredStonePlacements)
+    {
+        if (placement.mFullScale != fullScale || !EnteredSacredStoneFootprint(placement.mFootprint, before, after))
+        {
+            continue;
+        }
+
+        const auto object = GetPathResourceBlockPtr(mCurrentPath)->TlvById(placement.mId).GetTlv();
+        if (object && object->mTlvType == ReliveTypes::eContinuePoint)
+        {
+            return static_cast<const relive::Path_ContinuePoint*>(object);
+        }
+    }
+    return nullptr;
+}
+
 void Map::FinishLoadCamera()
 {
     const s16 old_current_path = mLoadCameraPrevPath;
@@ -605,6 +658,16 @@ void Map::FinishLoadCamera()
     }
 
     Create_FG1s();
+
+    mSacredStonePlacements = BuildSacredStonePlacements(mCurrentLevel, *GetPathResourceBlockPtr(mCurrentPath), mCurrentCamera);
+    mLastMountedCheckpointPosition.reset();
+    if (!gAttract)
+    {
+        for (const auto& placement : mSacredStonePlacements)
+        {
+            SpawnSacredStoneVisual(placement, mSacredStoneHistory, *this);
+        }
+    }
 
     if (mCameraSwapEffect == CameraSwapEffects::ePlay1FMV_5)
     {

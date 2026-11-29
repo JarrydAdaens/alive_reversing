@@ -595,7 +595,14 @@ void Engine::RunFrame(BaseMap& map)
 
         if (mGameSpeakHints)
         {
-            mGameSpeakHints->Render(gPsxDisplay.mDrawEnv.mOrderingTable, map, SDL_GetKeyboardFocus() == mWindow->Get());
+            if (mResMan->GetOddyseeModPreferences().mSpeechCommandHints)
+            {
+                mGameSpeakHints->Render(gPsxDisplay.mDrawEnv.mOrderingTable, map, SDL_GetKeyboardFocus() == mWindow->Get());
+            }
+            else
+            {
+                mGameSpeakHints->Reset();
+            }
         }
 
         GetGameAutoPlayer().SyncPoint(SyncPoints::RenderOT);

@@ -27,7 +27,7 @@ PauseMenu::PauseMenu(ResourceManagerWrapper& resMan, BaseMap& map)
     : BaseAnimatedWithPhysicsGameObject(0, resMan, map)
 {
     // The pause object survives quick loads and checkpoint restores within a game.
-    QuikSave::ClearActiveSave();
+    QuikSave::ClearSession();
     gQuicksave_SaveNextFrame = false;
     gQuicksave_LoadNextFrame = false;
 
@@ -110,31 +110,45 @@ enum class PauseOption : s16
     eQuikLoad,
     eSave,
     eControls,
+    eRestartPath,
     eQuit
 };
+
+static bool PauseOptionEnabled(PauseOption option)
+{
+    switch (option)
+    {
+        case PauseOption::eQuikLoad: return QuikSave::HasActiveSave();
+        case PauseOption::eRestartPath: return QuikSave::HasCheckpoint();
+        default: return true;
+    }
+}
 
 static s16 MovePauseSelection(s16 selection, s16 direction)
 {
     constexpr s16 optionCount = static_cast<s16>(PauseOption::eQuit) + 1;
-    const auto nextOption = static_cast<s16>((selection + direction + optionCount) % optionCount);
-    if (nextOption == static_cast<s16>(PauseOption::eQuikLoad) && !QuikSave::HasActiveSave())
+    do
     {
-        return static_cast<s16>(nextOption + direction);
-    }
-    return nextOption;
+        selection = static_cast<s16>((selection + direction + optionCount) % optionCount);
+    } while (!PauseOptionEnabled(static_cast<PauseOption>(selection)));
+    return selection;
 }
 
 void PauseMenu::VUpdate()
 {
-    if (gQuicksave_SaveNextFrame)
+    if (QuikSave::CanUseQuikSave(mMap))
     {
-        gQuicksave_SaveNextFrame = false;
-        QuikSave::DoQuicksave(mMap);
-    }
-    else if (gQuicksave_LoadNextFrame)
-    {
-        gQuicksave_LoadNextFrame = false;
-        QuikSave::LoadActive(mMap);
+        if (gQuicksave_SaveNextFrame)
+        {
+            gQuicksave_SaveNextFrame = false;
+            QuikSave::DoQuicksave(mMap);
+        }
+        else if (gQuicksave_LoadNextFrame)
+        {
+            gQuicksave_LoadNextFrame = false;
+            QuikSave::LoadActive(mMap);
+            return;
+        }
     }
 
     if (Input().IsAnyPressed(InputCommands::ePause))
@@ -300,6 +314,19 @@ ModalState PauseMenu::VModalUpdate()
                         field_126_page = PauseMenuPages::eControls_2;
                         field_128_controller_id = 0;
                         SfxPlayMono(relive::SoundEffects::IngameTransition, 90);
+                        break;
+                    }
+                    case PauseOption::eRestartPath:
+                    {
+                        if (QuikSave::HasCheckpoint())
+                        {
+                            gQuicksave_SaveNextFrame = false;
+                            gQuicksave_LoadNextFrame = false;
+                            QuikSave::RestartPath(mMap);
+                            field_11C = 0;
+                            SFX_Play_Pitch(relive::SoundEffects::PossessEffect, 40, 2400);
+                            SND_Restart(mMap);
+                        }
                         break;
                     }
                     case PauseOption::eQuit:
@@ -517,12 +544,13 @@ ModalState PauseMenu::VModalUpdate()
 }
 
 static constexpr PauseMenu::PauseEntry kPauseEntries[] = {
-    {184, 66, "CONTINUE", 128u, 16u, 255u, '\x01'},
-    {184, 88, "QUIKSAVE", 128u, 16u, 255u, '\x01'},
-    {184, 110, "QUIKLOAD", 128u, 16u, 255u, '\x01'},
-    {184, 132, "SAVE", 128u, 16u, 255u, '\x01'},
-    {184, 154, "CONTROLS", 128u, 16u, 255u, '\x01'},
-    {184, 176, "QUIT", 128u, 16u, 255u, '\x01'},
+    {184, 64, "CONTINUE", 128u, 16u, 255u, '\x01'},
+    {184, 84, "QUIKSAVE", 128u, 16u, 255u, '\x01'},
+    {184, 104, "QUIKLOAD", 128u, 16u, 255u, '\x01'},
+    {184, 124, "SAVE", 128u, 16u, 255u, '\x01'},
+    {184, 144, "CONTROLS", 128u, 16u, 255u, '\x01'},
+    {184, 164, "RESTART PATH", 128u, 16u, 255u, 1},
+    {184, 184, "QUIT", 128u, 16u, 255u, '\x01'},
     {184, 42, "- paused -", 228u, 116u, 99u, '\x01'},
     {0, 0, nullptr, 0u, 0u, 0u, '\0'}};
 
@@ -644,9 +672,7 @@ void PauseMenu::DrawEntries(OrderingTable& ot, const PauseEntry* entry, s16 sele
         {
             clampedFontWidth = entry[entryId].x;
         }
-        const bool disabled = entry == kPauseEntries
-            && entryId == static_cast<s16>(PauseOption::eQuikLoad)
-            && !QuikSave::HasActiveSave();
+        const bool disabled = entry == kPauseEntries && !PauseOptionEnabled(static_cast<PauseOption>(entryId));
         polyOffset = field_E4_font.DrawString(
             ot,
             formattedString,
@@ -737,6 +763,24 @@ void PauseMenu::VRender(OrderingTable& ot)
                 FP_FromInteger(1),
                 640,
                 0);
+            if (entries == kPauseEntries && mResMan.GetOddyseeModPreferences().mMudokonRescueTracker)
+            {
+                const auto progress = static_cast<const Map&>(mMap).GetRescueProgress().Query(
+                    mMap.mCurrentLevel, mMap.mCurrentPath);
+                if (progress.mComplete)
+                {
+                    mRescueTracker.Render(ot, progress);
+                }
+                else
+                {
+                    constexpr const char* message = "Rescue data unavailable for this save";
+                    const auto scale = FP_FromDouble(0.65);
+                    const auto width = field_E4_font.MeasureScaledTextWidth(message, scale);
+                    polyOffset = field_E4_font.DrawString(
+                        ot, message, 184 - width / 2, 225, relive::TBlendModes::eBlend_0,
+                        0, 0, Layer::eLayer_Menu_41, 224, 211, 184, polyOffset, scale, 640, 0);
+                }
+            }
             DrawEntries(ot, entries, field_124, polyOffset);
             break;
         }

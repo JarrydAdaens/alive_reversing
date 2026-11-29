@@ -1,6 +1,7 @@
 #pragma once
 
 #include "PathData.hpp"
+#include "ModTimeline.hpp"
 #include "../relive_lib/Psx.hpp"
 #include "../relive_lib/Collisions.hpp"
 #include "../relive_lib/SwitchStates.hpp"
@@ -14,6 +15,8 @@
 class BaseMap;
 
 namespace AO {
+
+class Map;
 
 struct NamedSaveWorld final
 {
@@ -94,6 +97,7 @@ struct SaveData final
     s16 mCurrentControllerIdx;
     u8 field_2B0_pSaveBuffer[7501];
     std::optional<NamedSaveWorld> mNamedSaveWorld;
+    std::optional<ModTimeline> mModTimeline;
 };
 
 class SaveGame final
@@ -103,6 +107,7 @@ public:
     static void SaveToMemory(SaveData* pSaveData, BaseMap& map);
     static void CaptureCheckpoint(BaseMap& map);
     static void RestoreNamedWorld(const SaveData& save, BaseMap& map);
+    static void RestoreNamedTimeline(const SaveData& save, Map& map);
     static s16 LoadFromFile(const char_type* name, BaseMap& map);
     static bool SaveToFile(const char_type* name);
 

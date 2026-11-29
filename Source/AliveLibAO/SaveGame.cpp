@@ -7,11 +7,15 @@
 #include "Input.hpp"
 #include "SaveGame.hpp"
 #include "MusicController.hpp"
+#include "Mudokon.hpp"
 #include "ResourceManagerWrapper.hpp"
 #include "../relive_lib/GameObjects/GasCountDown.hpp"
 #include "nlohmann/json.hpp"
+#include "../relive_lib/data_conversion/AOSaveConverter.hpp"
 #include "../relive_lib/data_conversion/AOSaveSerialization.hpp"
 #include "../relive_lib/data_conversion/data_conversion.hpp"
+#include <filesystem>
+#include <set>
 #include "Map.hpp"
 #include "GameEnderController.hpp"
 #include "../relive_lib/BinaryPath.hpp"
@@ -22,6 +26,8 @@ extern s16 gRescuedMudokons;
 extern s16 gKilledMudokons;
 
 static SaveData sSaveToLoadBuffer = {};
+static bool sCheckpointUsesStockPaths = false;
+static std::optional<RetailSaveBytes> sImportedRetailBytes;
 
 SaveData gSaveBuffer = {};
 
@@ -302,10 +308,28 @@ void SaveGame::SaveToMemory(SaveData* pSaveData, BaseMap& map)
 }
 
 
+namespace {
+
+bool HasStockPathSources(BaseMap& map)
+{
+    const auto& paths = map.GetLoadedPaths();
+    const auto levelDirectory = std::filesystem::path("relive_data") / "ao" / "levels"
+        / ToString(MapWrapper::ToAO(map.mCurrentLevel));
+    return !paths.empty() && std::all_of(paths.begin(), paths.end(), [&](const auto& path) {
+        const auto stockPath = levelDirectory / std::to_string(path->GetPathId()) / "path.json";
+        return std::filesystem::path(path->JsonFileName()).lexically_normal() == stockPath;
+    });
+}
+
+} // namespace
+
 void SaveGame::CaptureCheckpoint(BaseMap& map)
 {
     gSaveBuffer = {};
+    sImportedRetailBytes.reset();
+    sCheckpointUsesStockPaths = HasStockPathSources(map);
     SaveToMemory(&gSaveBuffer, map);
+    gSaveBuffer.mModTimeline = static_cast<const Map&>(map).CaptureModTimeline();
     auto& world = gSaveBuffer.mNamedSaveWorld.emplace();
     world.mSwitchStates = gSwitchStates;
     for (const auto& path : map.GetLoadedPaths())
@@ -322,6 +346,33 @@ void SaveGame::CaptureCheckpoint(BaseMap& map)
             }
         }
     }
+
+    // Named saves recreate living actors from TLVs. At capture time a permanent
+    // removal can already be committed while its original TLV still reads Created.
+    // Use the live actor's removal decision, irrespective of the optional ledger.
+    for (s32 index = 0; index < gBaseGameObjects->Size(); ++index)
+    {
+        const auto* object = gBaseGameObjects->ItemAt(index);
+        if (!object || (object->Type() != ReliveTypes::eMudokon && object->Type() != ReliveTypes::eRingOrLiftMud))
+        {
+            continue;
+        }
+
+        const auto& worker = static_cast<const Mudokon&>(*object);
+        if (worker.ShouldDestroyTlvOnRemoval())
+        {
+            if (const auto tlv = world.mTlvs.find(worker.TlvId()); tlv != world.mTlvs.end())
+            {
+                tlv->second.mDestroyed = true;
+            }
+        }
+        if (worker.HasFatalInjury())
+        {
+            // The original campaign counter advances at teardown. This save skips
+            // that teardown on load because it has already omitted the worker.
+            ++gSaveBuffer.mKilledMudokons;
+        }
+    }
 }
 
 void SaveGame::RestoreNamedWorld(const SaveData& save, BaseMap& map)
@@ -333,6 +384,9 @@ void SaveGame::RestoreNamedWorld(const SaveData& save, BaseMap& map)
 
     const auto& world = *save.mNamedSaveWorld;
     gSwitchStates = world.mSwitchStates;
+    bool matchesLoadedWorld = map.mCurrentLevel == save.mCurrentLevel && map.mCurrentPath == save.mCurrentPath
+        && map.mCurrentCamera == save.mCurrentCamera && HasStockPathSources(map);
+    std::set<Guid> restoredIds;
     for (const auto& path : map.GetLoadedPaths())
     {
         for (const auto& camera : path->GetCameras())
@@ -340,6 +394,10 @@ void SaveGame::RestoreNamedWorld(const SaveData& save, BaseMap& map)
             for (const auto& tlv : camera->mTlvs.mTlvs)
             {
                 const auto state = world.mTlvs.find(tlv->mId);
+                if (matchesLoadedWorld)
+                {
+                    matchesLoadedWorld = state != world.mTlvs.end() && restoredIds.insert(tlv->mId).second;
+                }
                 if (state != world.mTlvs.end())
                 {
                     tlv->mTlvFlags.Clear(relive::eBit1_Created);
@@ -349,49 +407,263 @@ void SaveGame::RestoreNamedWorld(const SaveData& save, BaseMap& map)
             }
         }
     }
+    // A native Save As can now export the original named snapshot. The
+    // encoder independently validates its ordered stock layout before writing.
+    sCheckpointUsesStockPaths = matchesLoadedWorld && restoredIds.size() == world.mTlvs.size();
 }
+
+namespace {
+
+Guid FindLegacyCheckpoint(const SaveData& save, Map& map)
+{
+    if (save.mAbe_ContinuePointLevel != map.mCurrentLevel || save.mAbe_ContinuePointPath != map.mCurrentPath
+        || save.mAbe_ContinuePoint_Camera != map.mCurrentCamera)
+    {
+        return {};
+    }
+
+    const auto cameraName = std::to_string(save.mAbe_ContinuePoint_Camera);
+    Guid checkpoint;
+    for (const auto& path : map.GetLoadedPaths())
+    {
+        if (path->GetPathId() != static_cast<u32>(save.mAbe_ContinuePointPath))
+        {
+            continue;
+        }
+        for (const auto& camera : path->GetCameras())
+        {
+            if (camera->mName != cameraName)
+            {
+                continue;
+            }
+            for (const auto& tlv : camera->mTlvs.mTlvs)
+            {
+                if (tlv->mTlvType != ReliveTypes::eContinuePoint)
+                {
+                    continue;
+                }
+                const auto& point = static_cast<const relive::Path_ContinuePoint&>(*tlv);
+                if (point.mZoneNumber == save.mAbe_ContinuePointZoneNumber
+                    && point.mTopLeftX == save.mAbe_ContinuePointTopLeft.x && point.mTopLeftY == save.mAbe_ContinuePointTopLeft.y
+                    && point.mBottomRightX == save.mAbe_ContinuePointBottomRight.x && point.mBottomRightY == save.mAbe_ContinuePointBottomRight.y
+                    && point.mClearFromId == save.mAbe_ContinuePointClearFromId && point.mClearToId == save.mAbe_ContinuePointClearToId)
+                {
+                    if (!point.mId.IsValid() || checkpoint.IsValid())
+                    {
+                        return {};
+                    }
+                    checkpoint = point.mId;
+                }
+            }
+        }
+    }
+    return checkpoint;
+}
+
+RescueProgressSnapshot LegacyRescueProgress(const SaveData& save, const Map& map)
+{
+    RescueProgressSnapshot progress;
+    auto& incomplete = progress.mIncompleteAreas;
+    using Area = RescueArea;
+    using Level = EReliveLevelIds;
+    const auto area = RescueProgress::AreaFor(map.mCurrentLevel, map.mCurrentPath);
+    if (area != Area::eUnknown && area != Area::eNoRescues)
+    {
+        incomplete.insert(area);
+    }
+
+    // Campaign counters don't identify individual workers. Mark earlier reachable
+    // chapters unknown as well, while keeping genuinely new chapters trackable.
+    if (map.mCurrentLevel != Level::eRuptureFarms)
+    {
+        incomplete.insert(Area::eRuptureFarms);
+    }
+    if (map.mCurrentLevel != Level::eRuptureFarms && map.mCurrentLevel != Level::eStockYards)
+    {
+        incomplete.insert(Area::eStockyardEscape);
+    }
+
+    const auto level = map.mCurrentLevel;
+    const bool bothTemplesVisited = level == Level::eStockYardsReturn || level == Level::eRuptureFarmsReturn
+        || level == Level::eBoardRoom;
+    if (bothTemplesVisited || save.mAbe_ParamoniaDone || level == Level::eForestChase)
+    {
+        incomplete.insert(Area::eParamonianTemple);
+    }
+    if (bothTemplesVisited || save.mAbe_ScrabaniaDone || level == Level::eDesertEscape)
+    {
+        incomplete.insert(Area::eScrabanianTemple);
+    }
+
+    if (area >= Area::eZulag1 && area <= Area::eBoardRoom)
+    {
+        for (const auto zulag : {Area::eZulag1, Area::eZulag2, Area::eZulag3, Area::eZulag4})
+        {
+            if (zulag <= area)
+            {
+                incomplete.insert(zulag);
+            }
+        }
+    }
+    return progress;
+}
+
+} // namespace
+
+void SaveGame::RestoreNamedTimeline(const SaveData& save, Map& map)
+{
+    if (save.mModTimeline)
+    {
+        map.RestoreModTimeline(*save.mModTimeline);
+        return;
+    }
+
+    ModTimeline timeline;
+    timeline.mRescueProgress = LegacyRescueProgress(save, map);
+    timeline.mSacredStones.mActive = FindLegacyCheckpoint(save, map);
+    map.RestoreModTimeline(timeline);
+    gSaveBuffer.mModTimeline = std::move(timeline);
+}
+
+namespace {
+
+bool IsNamedSaveStem(const std::string& stem)
+{
+    return !stem.empty() && stem.size() < 32 && stem != "." && stem != ".."
+        && stem.find_first_of("\\/:") == std::string::npos;
+}
+
+bool WriteNamedFile(const std::string& filename, const void* bytes, size_t size,
+                    const std::optional<std::filesystem::file_time_type>& timestamp = std::nullopt)
+{
+    const auto temp = filename + '.' + Guid::NewGuid().ToString() + ".tmp";
+    auto* stream = std::fopen(temp.c_str(), "wb");
+    if (!stream)
+    {
+        return false;
+    }
+    const bool written = std::fwrite(bytes, 1, size, stream) == size;
+    const bool closed = std::fclose(stream) == 0;
+    std::error_code error;
+    if (written && closed)
+    {
+        if (timestamp)
+        {
+            std::filesystem::last_write_time(temp, *timestamp, error);
+        }
+        if (!error)
+        {
+            std::filesystem::rename(temp, filename, error);
+            if (!error)
+            {
+                return true;
+            }
+        }
+    }
+    std::filesystem::remove(temp, error);
+    return false;
+}
+
+} // namespace
 
 s16 SaveGame::LoadFromFile(const char_type* name, BaseMap& map)
 {
-    char_type buffer[40] = {};
-
-    strcpy(buffer, name);
-    strcat(buffer, ".json");
+    const std::string stem(name);
+    if (!IsNamedSaveStem(stem))
+    {
+        return 0;
+    }
+    const auto jsonPath = stem + ".json";
+    const auto retailPath = stem + ".sav";
+    std::error_code jsonError;
+    std::error_code retailError;
+    const auto jsonTime = std::filesystem::last_write_time(jsonPath, jsonError);
+    const auto retailTime = std::filesystem::last_write_time(retailPath, retailError);
 
     FileSystem fs;
-    std::string jsonStr = fs.LoadToString(buffer);
-
-    if (jsonStr.empty())
+    std::optional<RetailSaveBytes> retailBytes;
+    std::optional<SaveData> save;
+    const auto tryRetail = [&] {
+        RetailSaveBytes bytes{};
+        auto file = fs.OpenFile(retailPath.c_str(), "rb");
+        if (file.GetFile() && file.FileSize() == static_cast<long>(bytes.size())
+            && file.Read(bytes.data(), static_cast<u32>(bytes.size())))
+        {
+            save = DecodeRetailSave(bytes);
+            if (save)
+            {
+                retailBytes = bytes;
+            }
+        }
+    };
+    const bool retailFirst = !retailError && (jsonError || retailTime > jsonTime);
+    if (retailFirst)
     {
-        ALIVE_FATAL("Save file is empty");
+        tryRetail();
+    }
+    if (!save && !jsonError)
+    {
+        try
+        {
+            const auto data = fs.LoadToString(jsonPath.c_str());
+            save = nlohmann::json::parse(data).get<SaveData>();
+        }
+        catch (const nlohmann::json::exception&)
+        {
+            LOG_WARNING("Could not read Oddysee native save '%s'", stem.c_str());
+        }
+    }
+    if (!save && !retailFirst && !retailError)
+    {
+        tryRetail();
+    }
+    if (!save)
+    {
+        return 0;
     }
 
-    nlohmann::json j = nlohmann::json::parse(jsonStr);
-    sSaveToLoadBuffer = j.get<SaveData>();
+    sCheckpointUsesStockPaths = false;
+    sImportedRetailBytes = std::move(retailBytes);
+    sSaveToLoadBuffer = std::move(*save);
     gSaveBuffer = sSaveToLoadBuffer;
 
     static_cast<Map&>(map).SetPendingNamedSave(sSaveToLoadBuffer);
     LoadFromMemory(&sSaveToLoadBuffer, 1, map);
     gSkipGameObjectUpdates = true;
-    gSaveBuffer.mCurrentCamera = gSaveBuffer.mAbe_ContinuePoint_Camera;
     Input().SetCurrentController(InputObject::PadIndex::First);
-    gSaveBuffer.mCurrentLevel = gSaveBuffer.mAbe_ContinuePointLevel;
-    gSaveBuffer.mCurrentPath = gSaveBuffer.mAbe_ContinuePointPath;
     return 1;
 }
 
 bool SaveGame::SaveToFile(const char_type* name)
 {
-    char_type buffer[40] = {};
+    const std::string stem(name);
+    if (!IsNamedSaveStem(stem))
+    {
+        return false;
+    }
 
-    strcpy(buffer, name);
-    strcat(buffer, ".json");
+    const nlohmann::json json = gSaveBuffer;
+    const auto jsonText = json.dump(4);
+    const auto jsonPath = stem + ".json";
+    if (!WriteNamedFile(jsonPath, jsonText.data(), jsonText.size()))
+    {
+        return false;
+    }
 
-    nlohmann::json j;
-    to_json(j, gSaveBuffer);
-
-    FileSystem fs;
-    return SaveJson(j, fs, buffer);
+    const auto retailBytes = sImportedRetailBytes ? sImportedRetailBytes
+        : sCheckpointUsesStockPaths ? EncodeRetailSave(gSaveBuffer) : std::nullopt;
+    if (retailBytes)
+    {
+        // Equal timestamps prefer the native file and its complete timeline.
+        // An external retail save written later is still recognized on load.
+        std::error_code error;
+        const auto timestamp = std::filesystem::last_write_time(jsonPath, error);
+        if (error || !WriteNamedFile(stem + ".sav", retailBytes->data(), retailBytes->size(), timestamp))
+        {
+            LOG_WARNING("Could not export retail Oddysee save '%s'", stem.c_str());
+        }
+    }
+    return true;
 }
 
 } // namespace AO

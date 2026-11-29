@@ -5,6 +5,8 @@
 #include "../relive_lib/BaseMap.hpp"
 #include "../relive_lib/Factory.hpp"
 #include "Path.hpp"
+#include "ModTimeline.hpp"
+#include <optional>
 
 enum class ReliveTypes : s16;
 class CamResource;
@@ -14,6 +16,7 @@ class BinaryPath;
 namespace relive
 {
     class Path_TLV;
+    class Path_ContinuePoint;
     enum class LoadMode : s16;
 }
 
@@ -76,6 +79,17 @@ public:
     void SetPendingNamedSave(const SaveData& save);
     void VClearPendingSaveRestore() override;
 
+    RescueProgress& GetRescueProgress() { return mRescueProgress; }
+    const RescueProgress& GetRescueProgress() const { return mRescueProgress; }
+
+    SacredStoneCheckpointHistory& GetSacredStoneCheckpointHistory() { return mSacredStoneHistory; }
+    const SacredStoneCheckpointHistory& GetSacredStoneCheckpointHistory() const { return mSacredStoneHistory; }
+    ModTimeline CaptureModTimeline() const;
+    void RestoreModTimeline(const ModTimeline& timeline);
+    const std::vector<SacredStonePlacement>& GetSacredStonePlacements() const { return mSacredStonePlacements; }
+    const relive::Path_ContinuePoint* FindSacredStoneContact(FP_Point before, const FP_Point& after,
+                                                           bool fullScale, bool mounted, bool eligible);
+
 private:
     // Tells the objects about the screen change, the part of ScreenChange after the purple lights
     void NotifyObjectsOfScreenChange();
@@ -92,6 +106,10 @@ private:
     // After the path transition's camera change, see Handle_PathTransition
     void FinishPathTransition();
 
+    RescueProgress mRescueProgress;
+    SacredStoneCheckpointHistory mSacredStoneHistory;
+    std::vector<SacredStonePlacement> mSacredStonePlacements;
+    std::optional<FP_Point> mLastMountedCheckpointPosition;
     const SaveData* mPendingNamedSave = nullptr;
 
     // StartLoadCamera's state kept for FinishLoadCamera
