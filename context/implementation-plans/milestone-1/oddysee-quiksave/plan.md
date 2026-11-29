@@ -162,5 +162,19 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 - **2026-11-26, pause-menu actions.** Added QuikSave and QuikLoad under Continue on `jarryd/oddysee-pause-quicksave`. Both use the existing Oddysee gameplay-update path for F5/F6. QuikLoad is dimmed and skipped while the slot is empty. F6 also leaves gameplay undisturbed before a save, and a new game clears the manual slot. The Windows x64 Debug build and `relive_lib_tests` passed. In RuptureFarms, menu QuikSave followed by F6 restored the same position. F5 then replaced that save, and menu QuikLoad restored the newer position from the adjacent Packaging room. Returning to the title and beginning a new game dimmed QuikLoad again. The runtime check used keyboard navigation and confirm because SDL detected no gamepad on the test machine.
 - **2026-11-26, Mudokon alert restore.** The affected live process had an alerted count of −2 after quick-loading. Oddysee now restores alerted Mudokons through `AddAlerted()`. In a disposable RuptureFarms test with a stock worker moved to the first room, Hello raised the count to 1, F5 captured it, and the alert expired to 0. F6 restored the count to 1, it expired to 0 again, and the worker responded to a fresh Hello. The Windows x64 Debug build and `relive_lib_tests` passed. The open upstream reports most relevant to Oddysee are the [Paramonian Temple named-load softlock](https://github.com/AliveTeam/alive_reversing/issues/1691) and [Elum missing after a cross-path checkpoint death](https://github.com/AliveTeam/alive_reversing/issues/832).
 - **2026-11-28, confirm input during QuikSave.** The player reported that assigning Jump to A also caused Abe to jump when A confirmed QuikSave. The Oddysee pause menu now waits for the selection input to be released and captures the snapshot before gameplay resumes. The Windows x64 Debug build and `relive_lib_tests` passed.
+- **2026-11-29, lift and visibility regressions.** The Windows Debug fixtures
+  reproduced Elum and a possessed Slig losing their lift attachment in
+  Scrabania, moving lifts losing velocity, and Abe staying hidden when Elum
+  moved during a mounted respawn in Paramonia. The patched fixtures passed
+  repeat F5/F6 on parked and moving lifts, on-foot Abe, mounted Elum,
+  possessed Slig movement and lift controls, both directions of a
+  lever-driven lift, and movement during mounted respawn.
+  Exoddus now restores the invisibility palette on the first rendered frame
+  after F6 and still returns Abe to normal when the effect expires.
+  [Upstream invisibility report #296](https://github.com/AliveTeam/alive_reversing/issues/296)
+  The attached Exoddus save in [#333](https://github.com/AliveTeam/alive_reversing/issues/333) loaded with both Mudokons riding the lift,
+  but the subsequent F6 stalled before their attachments could be checked.
+  A stock mounted Scrabania crossing passed. The [#1507 replay](https://github.com/AliveTeam/alive_reversing/issues/1507) returned 404.
+  Windows Debug and Release builds passed. CTest passed all 117 engine tests.
 - **Next execution step.** Verify the pause-menu flow on the ROG Ally with Menu, D-pad, and A. With Jump bound to A, confirm QuikSave while standing near a ledge, release A, and verify Abe stays on the ground after resuming and after QuikLoad. Midair restoration, broader object state, death, checkpoints, and named-save compatibility remain open in the verification matrix.
 - **Completion evidence to record.** Link the implementation diff, list commands and test outcomes, record any measured differences from Exoddus, and retain the package manifest, hashes, and launch and rollback results.
