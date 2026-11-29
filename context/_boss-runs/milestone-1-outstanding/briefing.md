@@ -456,3 +456,27 @@ JSON-only. The normal Debug game and test targets built and CTest passed.
 Stock replay SHA-256 3628D60C548D6946117DF911458B1E4357C87B882EF77C42F9803406DAABAF8B.
 Explicit mod replay SHA-256 9FBEDFE4858E4375C89905A1C68EE8DF75501459F5601BD9B84F37977A6D2F32.
 Final local Debug SHA-256 0356AC3B12DD1A33C7AEF8C951E88992323293A7A34066F73E1081EEDCED168C.
+
+
+## Integrated owner playtest fixes
+
+Merged origin/jarryd/main at 7019b7f13, including the launch-game skill
+at 00bd2a762 and the express-well movie fix. The AO Abe and test CMake
+changes merged automatically. The local GameSpeak edit and untracked
+handover remain recoverable as local changes.
+
+Integrated Debug game and engine tests built. All 140 enabled GoogleTest
+cases passed. The WellMovieConversion test passed separately, and the
+99-Mudokon and 97-ContinuePoint audits passed against regenerated data.
+Release relive.exe built, opened a responding Oddysee window, and
+regenerated path version 21. In converted Monsaic P6C5 the switch-on
+Scrabania route's initial film is SCRAB.DDV. The integrated stock Save As
+gameplay replay passed with original camera, actors, counters and switch,
+including retail-formatted save reload and byte-identical export. The
+normal Debug game was rebuilt after restoring the fixture source.
+
+Release relive.exe SHA-256 441F238A39E0615FBAD06BF0A421261A623C4246736C81F751889CD74D1BD128.
+Release SDL3.dll SHA-256 9FA7BCB4C3667BFE4CF5E5B740A1DA708151AF0D499C2D0AFEE50C9874BA181C.
+Normal Debug relive.exe SHA-256 9B37C5E522F8A77F060B960C6CE2D03F8F78B6A66E77249F32A801AED66163FC.
+Integrated Save As runtime trace SHA-256 3628D60C548D6946117DF911458B1E4357C87B882EF77C42F9803406DAABAF8B.
+Logs and disposable game data are under build/milestone-1-outstanding.

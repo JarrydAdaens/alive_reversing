@@ -3493,11 +3493,12 @@ public:
         r.mEmitLeaves = relive::From(tlv.mEmitLeaves);
         r.mLeafX = tlv.mLeafX;
         r.mLeafY = tlv.mLeafY;
-        // Abe.cpp resolves this against whichever of mOnDestLevel/mOffDestLevel a runtime
-        // switch state picks, which conversion can't know - resolve against mOffDestLevel
-        // (the default/"off" path), which in practice is always the same level as mOnDestLevel
-        // for a given express well.
         DecodeFmvChain_AO(r.mOffDestLevel, tlv.mMovieId, r.mMovie1, r.mMovie2, r.mMovie3);
+        if (tlv.mMovieId != 0 && r.mOnDestLevel != r.mOffDestLevel)
+        {
+            auto& movies = r.mOnMovies.emplace();
+            DecodeFmvChain_AO(r.mOnDestLevel, tlv.mMovieId, movies[0], movies[1], movies[2]);
+        }
         return r;
     }
 

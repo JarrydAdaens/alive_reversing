@@ -7347,7 +7347,8 @@ void Abe::Motion_81_InsideWellExpress()
     }
 
     relive::Path_WellExpress* pExpressWell = BaseAliveGameObjectPathTLV.GetTlv<relive::Path_WellExpress>();
-    if (SwitchStates_Get(pExpressWell->mSwitchId))
+    const bool switchOn = SwitchStates_Get(pExpressWell->mSwitchId) != 0;
+    if (switchOn)
     {
         field_190_level = pExpressWell->mOnDestLevel;
         field_192_path = pExpressWell->mOnDestPath;
@@ -7399,9 +7400,13 @@ void Abe::Motion_81_InsideWellExpress()
         || field_194_camera != mMap.mCurrentCamera)
     {
         field_114_gnFrame = 1;
-        if (!pExpressWell->mMovie1.empty())
+        const auto& onMovies = pExpressWell->mOnMovies;
+        auto movies = switchOn && onMovies
+            ? FmvIds{(*onMovies)[0], (*onMovies)[1], (*onMovies)[2]}
+            : FmvIds{pExpressWell->mMovie1, pExpressWell->mMovie2, pExpressWell->mMovie3};
+        if (!movies.mFmv1.empty())
         {
-            mMap.SetActiveCam(field_190_level, field_192_path, field_194_camera, CameraSwapEffects::ePlay1FMV_5, FmvIds{pExpressWell->mMovie1, pExpressWell->mMovie2, pExpressWell->mMovie3}, 0);
+            mMap.SetActiveCam(field_190_level, field_192_path, field_194_camera, CameraSwapEffects::ePlay1FMV_5, std::move(movies), 0);
         }
         else
         {

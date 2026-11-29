@@ -869,6 +869,7 @@ add_executable(relive_lib_tests
     tests/CommandLineOptionsTests.cpp
     tests/MovieFrameSyncTests.cpp
     tests/ConversionProgressTests.cpp
+    tests/WellMovieConversionTests.cpp
     tests/EtaEstimatorTests.cpp
     tests/PaletteCacheTests.cpp
     tests/TextureCacheTests.cpp
