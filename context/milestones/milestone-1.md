@@ -1,6 +1,6 @@
 ---
 name: milestone-1
-description: Deliver quick save, quick load, and in-game GameSpeak hints in Oddysee.
+description: Deliver Oddysee save and load improvements, GameSpeak hints, a rescue tracker, and Sacred Stone checkpoints.
 metadata:
   version: "3.0"
   agentic_rails_source_version: "3.0"
@@ -14,7 +14,11 @@ metadata:
 Let the player retry a section from a point they chose during play. This milestone
 also tracks reported Oddysee save and respawn failures and verifies Exoddus save
 and load behavior where it serves as the reference for Oddysee. It also adds
-an in-game hint for both Oddysee GameSpeak modifiers.
+an in-game hint for both Oddysee GameSpeak modifiers. The new mod stories add a
+pause-menu Mudokon rescue tracker, physical Sacred Stone checkpoints and
+Mod Options for both features and the existing hints.
+
+[Mod design](../design.md#oddysee-mods) · [Source intake](../dictations-tier-0/2026-11-29_oddysee-mod-design-stories.md)
 
 ## Story Index
 
@@ -26,6 +30,14 @@ an in-game hint for both Oddysee GameSpeak modifiers.
 | 4 | [Verify Exoddus save and load edge cases](#story-4) | Investigation | Partially verified |
 | 5 | [Show GameSpeak button hints while a speech modifier is held](#story-5) | Feature | Done |
 | 6 | [Show Slig GameSpeak hints during possession](#story-6) | Feature | Done |
+| 7 | [Remember the three Oddysee mod preferences](#story-7) (MOD-01) | Feature | Not started |
+| 8 | [Track Mudokon rescue progress by area](#story-8) (RES-01) | Feature | Not started |
+| 9 | [Show Mudokon rescue icons in the pause menu](#story-9) (RES-02) | Feature | Not started |
+| 10 | [Prepare four Sacred Stone variants](#story-10) (CHK-01) | Feature | Not started |
+| 11 | [Place Sacred Stones and activate them on contact](#story-11) (CHK-02) | Feature | Not started |
+| 12 | [Show Sacred Stone state with chanting orbs](#story-12) (CHK-03) | Feature | Not started |
+| 13 | [Restore rescue and Sacred Stone state with gameplay saves](#story-13) (SAVE-01) | Feature | Not started |
+| 14 | [Add Mod Options and connect the three checkboxes](#story-14) (MOD-02) | Feature | Not started |
 
 ## Stories
 
@@ -265,6 +277,126 @@ held the stock Slig in place until Abe's normal Chant took control. The game
 then ran the Slig's usual speech and depossession logic.
 [Execution receipt](../_boss-runs/milestone-1-gamespeak/story-6.json)
 
+<a id="story-7"></a>
+
+### Story 7 — Remember the three Oddysee mod preferences (MOD-01)
+
+As a player, I want my mod choices remembered so I can keep my preferred
+presentation between sessions.
+
+#### Acceptance
+
+Enable all three mods by default and remember each choice across relaunch and
+gameplay loads.
+
+[Implementation plan](../implementation-plans/milestone-1/mod-preferences/plan.md)
+
+<a id="story-8"></a>
+
+### Story 8 — Track Mudokon rescue progress by area (RES-01)
+
+As a player, I want the tracker to represent everyone belonging to this area,
+including hidden Mudokons and outcomes from earlier rooms.
+
+#### Acceptance
+
+Track saved, dead and remaining Mudokons across rooms and secrets in each
+logical rescue area. Reconcile the roster to the original campaign’s 99 rescues,
+including separate first and return RuptureFarms populations.
+
+[Implementation plan](../implementation-plans/milestone-1/rescue-progress-by-area/plan.md)
+
+<a id="story-9"></a>
+
+### Story 9 — Show Mudokon rescue icons in the pause menu (RES-02)
+
+As a player, I want to pause and see how many Mudokons I have saved, lost and
+still have to rescue in this area.
+
+#### Acceptance
+
+See one icon per rescue in the current area. A fresh RuptureFarms shows 28
+silhouettes, and the mixed example shows two saved, one dead and 25 remaining.
+All 28 fit alongside existing commands. A known zero-rescue area omits the
+tracker.
+
+[Implementation plan](../implementation-plans/milestone-1/rescue-tracker-pause-menu/plan.md)
+
+<a id="story-10"></a>
+
+### Story 10 — Prepare four Sacred Stone variants (CHK-01)
+
+As a player, I want checkpoints to look like recognisable objects Mudokons have
+built from the materials available around them.
+
+#### Acceptance
+
+Use Core in Monsaic Lines, Industrial in built environments, and distinct
+Paramonia and Scrabania variants. All four use the same suspended-stone
+silhouette and omit face/skull emblems and gold emission.
+
+[Implementation plan](../implementation-plans/milestone-1/sacred-stone-art/plan.md)
+
+<a id="story-11"></a>
+
+### Story 11 — Place Sacred Stones and activate them on contact (CHK-02)
+
+As a player, I want to see a checkpoint before reaching it and activate it by
+touching the object.
+
+#### Acceptance
+
+See an eligible stone before contact and activate its existing checkpoint by
+touching it. The latest successfully activated stone is active, older stones are
+used, and classic mode keeps the original trigger and green indicator.
+
+[Implementation plan](../implementation-plans/milestone-1/sacred-stone-checkpoints/plan.md)
+
+<a id="story-12"></a>
+
+### Story 12 — Show Sacred Stone state with chanting orbs (CHK-03)
+
+As a player, I want to recognise an unused checkpoint, the current checkpoint
+and an older checkpoint from their spiritual energy.
+
+#### Acceptance
+
+Recognise a dormant stone by its unlit centre, the active stone by about three
+dim blue chanting orbs, and a used stone by one very faint orb. The effects
+follow the loaded state through camera and option changes.
+
+[Implementation plan](../implementation-plans/milestone-1/sacred-stone-chanting-orbs/plan.md)
+
+<a id="story-13"></a>
+
+### Story 13 — Restore rescue and Sacred Stone state with gameplay saves (SAVE-01)
+
+As a player, I want the new displays to describe the world I loaded, including
+when I undo a rescue, death or checkpoint visit.
+
+#### Acceptance
+
+Restore matching counts and stone history with QuikLoad, death recovery and
+supported named saves. Keep preferences across all routes and show the legacy
+rescue message when exact outcomes are unavailable.
+
+[Implementation plan](../implementation-plans/milestone-1/mod-timeline-save-restore/plan.md)
+
+<a id="story-14"></a>
+
+### Story 14 — Add Mod Options and connect the three checkboxes (MOD-02)
+
+As a player, I want to enable or disable each presentation mod from the normal
+Options menu.
+
+#### Acceptance
+
+Enable or disable Sacred Stone Checkpoints, Speech Command Hints and Mudokon
+Rescue Tracker independently from Options. Verify all eight combinations,
+keyboard/controller navigation and persistence.
+
+[Implementation plan](../implementation-plans/milestone-1/mod-options-menu/plan.md)
+
 ## Dependencies
 
 Use the verified Windows beta-based build with staged Steam data. Milestone 1
@@ -278,7 +410,21 @@ owns story status. Upstream issues provide the source reports.
 | 4 | Run the current engine with staged Exoddus data. Check these cases when Story 1 or another fix changes shared save/load code. The custom-level case needs a compatible map. |
 | 5 | Use the playable Windows Oddysee build, an Xbox-style controller, and the owner's reference art. Can proceed independently of Stories 1–4. |
 | 6 | Depends on Story 5's overlay. Verify in a playable Oddysee scene with a possessable Slig. |
+| 7 | Start with the fork’s existing INI settings. |
+| 8 | Start with staged original Steam map data. |
+| 9 | After Stories 7 and 8. Final art needs the supplied face and skull files. |
+| 10 | Start with the two preserved checkpoint references. |
+| 11 | After Stories 7 and 10. Verify against the stock ContinuePoint inventory. |
+| 12 | After Story 11 exposes the anchor and logical state. |
+| 13 | After Stories 8 and 11 expose their timeline state. Use Story 1’s existing save routes. |
+| 14 | After Stories 7, 9, 11 and 12. Reuse the hints from Stories 5 and 6. |
 
 The Oddysee cases can be reproduced independently on the current build. The
 scope of each fix depends on the reproduction and which behavior the reference
 build shows.
+
+Stories 7, 8 and 10 can start independently. Use fixtures for presentation work
+while the corresponding model or placement work is underway. Story 13 is a
+release prerequisite for the rescue tracker and Sacred Stones. Before release,
+run the combined save lifecycle, camera and pause checks with the full set of
+mod preferences. The older save parity goals and evidence remain in Story 1.

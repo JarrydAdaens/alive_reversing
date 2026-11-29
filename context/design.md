@@ -22,8 +22,43 @@ This fork of R.E.L.I.V.E. is for playing Oddworld: Abe's Oddysee with quick save
 
 Build, test, and run commands are in [AGENTS.md](../AGENTS.md#commands-and-constraints).
 
+## Oddysee mods
+
+Milestone 1 adds three independent **Mod Options** checkboxes for Sacred Stone
+Checkpoints, Speech Command Hints and Mudokon Rescue Tracker. The handoff defaults
+enable all three, persist choices in application configuration and apply them
+on leaving the submenu or resuming play. The existing Abe and Slig speech
+overlay remains the feature behind the Speech Command Hints option.
+
+Rescue tracking uses logical chapters that include their secret rooms. The
+first RuptureFarms visit and Zulag 1 return have separate populations.
+Stockyard Escape includes Free-fire Zone. The tracker records confirmed rescue
+or loss for eligible Mudokons while hidden as well as while visible. The pause
+menu shows saved, dead and remaining icons in that order, omits the block for a
+known zero-rescue chapter and reports unavailable data when a legacy save
+cannot establish exact counts.
+
+Sacred Stones use four regional variants. Core also serves Monsaic Lines.
+Industrial, Paramonia and Scrabania use their local materials. Stockyard
+placements explicitly choose Industrial or Core. Abe activates an eligible
+checkpoint by contacting the passable stone footprint. Dormant stones are
+unlit. The single active automatic checkpoint has about three moving blue
+chanting orbs and used stones have one very faint orb. Light stays on the
+central stone and the art omits face/skull emblems and gold emission. Classic
+mode uses the original trigger and green checkpoint feedback and continues
+recording activation history.
+
+Rescue outcomes and completeness, active automatic checkpoint identity and
+activation history belong to the gameplay timeline. Camera objects and orb
+animation derive from that state. Manual QuikSave and automatic checkpoint
+recovery keep their existing roles. Restoring the world restores matching
+metadata while keeping the player’s current preferences. Legacy saves remain
+loadable through the existing supported routes.
+
+[Story sequencing and plans](milestones/milestone-1.md#story-7) · [Source intake](dictations-tier-0/2026-11-29_oddysee-mod-design-stories.md)
+
 ## Milestones Index
 
 | Milestone | Outcome |
 | --- | --- |
-| [1. Oddysee quick save and quick load](milestones/milestone-1.md) | Save during play and resume from that point on demand. |
+| [1. Oddysee quick save and quick load](milestones/milestone-1.md) | Save and resume during play, see GameSpeak and rescue progress, and choose Sacred Stone or classic checkpoints. |
