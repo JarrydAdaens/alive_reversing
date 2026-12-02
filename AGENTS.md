@@ -44,6 +44,13 @@ the matching SDL3.dll there or make them available from that working directory.
 The launcher checks for s1.lvl and r1.lvl when selecting Oddysee. The first run
 converts the game data into a local `relive_data` directory.
 
+For runtime verification and save fixtures, run
+`./Scripts/StagePlaytest.ps1 -Game AO` (or `-Game AE`). Launch the build or
+fixture executable with the returned directory as its working directory. The
+script stages stock assets in a fresh, Git-ignored directory under
+`build/playtests`. Put retained test saves there too. Use the Steam game-data
+directory as the working directory when launching for the player's own play.
+
 ## Context routing
 
 Start with this file and the files directly involved in the request. Architecture changes lead to relevant sections of `context/design.md`; routine edits do not require a design read. For substantial work, read the relevant milestone and its linked implementation plan. An adopted harness module leads to that module's instructions when its documented trigger applies. Read release and product-version policy only when the change affects those decisions. Load reference documents and shared skills when their contents are needed to resolve the current work.
