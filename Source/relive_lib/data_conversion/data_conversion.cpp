@@ -218,16 +218,19 @@ static FileSystem::Path SoundsThemeDir(const FileSystem::Path& dataDir, const st
     return p;
 }
 
-template <typename LevelIdType>
-static void ConvertDemo(const std::string& fileName, const FileSystem::Path& dataDir, LvlReader& lvlReader, LevelIdType lvlIdxAsLvl, std::vector<u8>& fileBuffer, bool isAo)
+static void ConvertDemo(const std::string& fileName, const FileSystem::Path& dataDir, LvlReader& lvlReader, std::vector<u8>& fileBuffer, bool isAo)
 {
     ReadLvlFileInto(lvlReader, fileName.c_str(), fileBuffer);
 
-    FileSystem::Path filePath = LevelDir(dataDir, lvlIdxAsLvl);
 
     FileSystem fs;
-    fs.CreateDirectory(filePath);
-    filePath.Append(fileName);
+    FileSystem::Path demoDir;
+    if (isAo)
+    {
+        demoDir = dataDir;
+        demoDir.Append("demos");
+        fs.CreateDirectory(demoDir);
+    }
 
     nlohmann::json commandsArray = nlohmann::json::array();
 
@@ -251,7 +254,7 @@ static void ConvertDemo(const std::string& fileName, const FileSystem::Path& dat
 
         char_type name[32];
         sprintf(name, "ATTR%04d.SAV.json", demoId);
-        SaveJson(saveJson, fs, name);
+        SaveJson(saveJson, fs, FileSystem::Path(demoDir).Append(name));
         idx = 2051; // skip save game data in demo file + random seed?
     }
     else
@@ -292,7 +295,7 @@ static void ConvertDemo(const std::string& fileName, const FileSystem::Path& dat
         {"commands", commandsArray}
     };
 
-    SaveJson(playbackJson, fs, (fileName + ".json").c_str());
+    SaveJson(playbackJson, fs, demoDir.Append(fileName + ".json"));
 }
 
 template <typename LevelIdType>
@@ -1051,7 +1054,7 @@ static void ConvertFilesInLvl(ThreadPool& tp, const FileSystem::Path& dataDir, F
             }
             else if (bConvertDemos)
             {
-                ConvertDemo(fileName, dataDir, lvlReader, lvlIdxAsLvl, fileBuffer, isAo);
+                ConvertDemo(fileName, dataDir, lvlReader, fileBuffer, isAo);
 
                 progress.AddCompleted(ConversionCategory::Misc, 1);
                 progress.ReportItemFinished(fileName);

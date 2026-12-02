@@ -71,6 +71,15 @@ bool ResourceManagerWrapper::SaveOddyseeModPreferences(const AO::ModPreferences&
 
 std::string ResourceManagerWrapper::LoadDemoFile(const std::string& fileName)
 {
+    if (GetGameType() == GameType::eAo)
+    {
+        FileSystem::Path path("relive_data");
+        auto data = mFs.LoadToString(path.Append("ao").Append("demos").Append(fileName));
+        if (!data.empty())
+        {
+            return data;
+        }
+    }
     return mFs.LoadToString(fileName.c_str());
 }
 

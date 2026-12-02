@@ -236,8 +236,8 @@ public:
     // Merge into the latest ini and update the live values once saved.
     bool SaveOddyseeModPreferences(const AO::ModPreferences& preferences);
 
-    // A demo's recorded input (PLAYBK*.JOY.json) or starting save (ATTR*.SAV.json), in the game
-    // directory. Empty if it's missing.
+    // Demo input or starting save. Oddysee looks in its converted data first,
+    // with a fallback to the game directory for existing installations.
     std::string LoadDemoFile(const std::string& fileName);
     ~ResourceManagerWrapper();
 

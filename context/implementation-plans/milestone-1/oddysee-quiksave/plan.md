@@ -177,6 +177,14 @@ Before preparing the feature for upstream review, confirm that maintainers want 
   but the subsequent F6 stalled before their attachments could be checked.
   A stock mounted Scrabania crossing passed. The [#1507 replay](https://github.com/AliveTeam/alive_reversing/issues/1507) returned 404.
   Windows Debug and Release builds passed. CTest passed all 117 engine tests.
+- **2026-11-30, save-directory cleanup.** Oddysee now writes built-in demos
+  to `relive_data/ao/demos`. The named-load menu skips legacy demo files
+  in the working directory. Moved 60 demo files out of the Steam game
+  directory and verified SHA-256 hashes for the moved files and all 23
+  named save files. The Debug build and engine tests passed. A staged
+  conversion regenerated 60 demos without adding JSON files to the test
+  working directory. Use the [playtest staging command](../../../../AGENTS.md#commands-and-constraints)
+  for subsequent save fixtures.
 - **Next execution step.** Verify the pause-menu flow on the ROG Ally with Menu, D-pad, and A. With Jump bound to A, confirm QuikSave while standing near a ledge, release A, and verify Abe stays on the ground after resuming and after QuikLoad. Midair restoration, broader object state, death, checkpoints, and named-save compatibility remain open in the verification matrix.
 - **Completion evidence to record.** Link the implementation diff, list commands and test outcomes, record any measured differences from Exoddus, and retain the package manifest, hashes, and launch and rollback results.
 

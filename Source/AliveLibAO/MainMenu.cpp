@@ -34,6 +34,7 @@
 #include "../relive_lib/GameObjects/QuitGame.hpp"
 #include <algorithm>
 #include <ctime>
+#include <string_view>
 
 namespace AO {
 
@@ -1447,6 +1448,22 @@ void Menu::To_Load_Update()
             const auto addSave = [](const char_type* filename, u32 lastWriteTime)
             {
                 const auto file = std::string(filename);
+                const auto isDemoFile = [file = std::string_view(file)](std::string_view prefix, size_t digitCount, std::string_view suffix)
+                {
+                    if (file.size() != prefix.size() + digitCount + suffix.size()
+                        || file.substr(0, prefix.size()) != prefix
+                        || file.substr(prefix.size() + digitCount) != suffix)
+                    {
+                        return false;
+                    }
+                    const auto digits = file.substr(prefix.size(), digitCount);
+                    return std::all_of(digits.begin(), digits.end(), [](char digit) { return digit >= '0' && digit <= '9'; });
+                };
+                // Older converted data left demo files beside the named saves.
+                if (isDemoFile("ATTR", 4, ".SAV.json") || isDemoFile("PLAYBK", 2, ".JOY.json"))
+                {
+                    return;
+                }
                 const auto stem = file.substr(0, file.rfind('.'));
                 if (stem.empty() || stem.size() >= sizeof(SaveName::field_0_mName))
                 {
