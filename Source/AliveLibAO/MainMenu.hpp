@@ -202,7 +202,6 @@ public:
     void Load_Update();
     void CycleGameSpeakIdleAnims();
 
-    static s32 StringsEqual(const void* pStr1, const void* pStr2);
 
     // Compared via address
     void ToggleMotions_Update();

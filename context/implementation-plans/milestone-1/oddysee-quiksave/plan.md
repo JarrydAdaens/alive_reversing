@@ -131,6 +131,7 @@ Use scripted input and state inspection where reproducible. Record the game buil
 | Same camera and distant restore | Reload within the same room, after crossing a camera boundary, after entering another path, and after a level transition. Verify correct resources, progress, music context, and absence of stale or duplicated entities. |
 | Transition restrictions | Exercise wells, portals, cutscenes, death/electrocution, and other reference-gated states. The active slot and pending requests follow the observed behavior, and no invalid partial snapshot is committed. |
 | Named saves and vanilla compatibility | A copied pre-mod save loads in the mod. A named save written by the mod loads in `AbeWin.exe`. F5/F6 and forced snapshot failure leave the test fixture files intact. Named Save entry, cancel, and named load affect the live slot as specified by the verified reference behavior. |
+| Named-save timestamps | The Load screen shows the local last-modified date and time beside each save. A native and retail pair with the same name appears once and shows the newer file's timestamp. |
 | Restore failure and repetition | Inject a missing fixture resource or invalid test record and verify that preflight leaves a playable current state and a valid previous slot. Exercise the recovery path for a failure after teardown. Repeat loads and check object counts, resource lifetimes, and progression. |
 | Campaign and shared engine regression | Run representative fixtures across all major areas and complete a base-game playthrough covering major transitions and ending progression. Smoke-test the Exoddus build for unchanged quicksave, quickload, and death behavior if any shared code changed. |
 
@@ -178,6 +179,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
   Windows Debug and Release builds passed. CTest passed all 117 engine tests.
 - **Next execution step.** Verify the pause-menu flow on the ROG Ally with Menu, D-pad, and A. With Jump bound to A, confirm QuikSave while standing near a ledge, release A, and verify Abe stays on the ground after resuming and after QuikLoad. Midair restoration, broader object state, death, checkpoints, and named-save compatibility remain open in the verification matrix.
 - **Completion evidence to record.** Link the implementation diff, list commands and test outcomes, record any measured differences from Exoddus, and retain the package manifest, hashes, and launch and rollback results.
+
+- **2026-12-02, named-save dates and checkpoint separation.** Windows Debug game and test targets built, and `relive_lib_tests` passed. The staged Load screen showed distinct local timestamps and combined a JSON/retail pair into one row with the newer timestamp. The first layout overlapped and was revised to separate columns. The revised build showed Restart Path available and QuikLoad dimmed after the first Sacred Stone activated in a new game. The revised Load layout and the full F5 → new checkpoint → death → F6 sequence remain to be exercised in-game.
 
 ## Current continuation
 

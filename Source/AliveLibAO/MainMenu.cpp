@@ -32,6 +32,8 @@
 #include "../relive_lib/Engine.hpp"
 #include "GameEnderController.hpp"
 #include "../relive_lib/GameObjects/QuitGame.hpp"
+#include <algorithm>
+#include <ctime>
 
 namespace AO {
 
@@ -250,6 +252,8 @@ static const MenuButtonInputInfo sLoadInputs[2] = {
 struct SaveName final
 {
     char_type field_0_mName[32];
+    u32 mLastWriteTime;
+    char_type mModifiedLabel[24];
 };
 
 SaveName sSaveNames_9F1DD8[128] = {}; // Got more than 128 saves? Hard luck mate
@@ -413,7 +417,7 @@ Menu::Menu(relive::Path_TLV* /*pTlv*/, const Guid& tlvId, ResourceManagerWrapper
 
     mFontContext.LoadFontType(FontType::PauseMenu, mResMan);
     mPal = resMan.LoadPal(PalId::MainMenuFont_MainMenu);
-    mFont.Load(240, mPal, &mFontContext);
+    mFont.Load(512, mPal, &mFontContext);
     
     // 30 = fmv select
     if (mMap.mCurrentCamera == 30)
@@ -1440,12 +1444,11 @@ void Menu::To_Load_Update()
         if (pMenuTrans->field_16_bDone)
         {
             sSaveIdx = 0;
-            const auto addSave = [](const char_type* filename, u32 /*lastWriteTime*/)
+            const auto addSave = [](const char_type* filename, u32 lastWriteTime)
             {
                 const auto file = std::string(filename);
                 const auto stem = file.substr(0, file.rfind('.'));
-                if (stem.empty() || stem.size() >= sizeof(SaveName::field_0_mName)
-                    || sSaveIdx >= ALIVE_COUNTOF(sSaveNames_9F1DD8))
+                if (stem.empty() || stem.size() >= sizeof(SaveName::field_0_mName))
                 {
                     return;
                 }
@@ -1453,14 +1456,33 @@ void Menu::To_Load_Update()
                 {
                     if (stem == sSaveNames_9F1DD8[i].field_0_mName)
                     {
+                        auto& save = sSaveNames_9F1DD8[i];
+                        save.mLastWriteTime = std::max(save.mLastWriteTime, lastWriteTime);
                         return;
                     }
                 }
-                std::memcpy(sSaveNames_9F1DD8[sSaveIdx++].field_0_mName, stem.c_str(), stem.size() + 1);
+                if (sSaveIdx < ALIVE_COUNTOF(sSaveNames_9F1DD8))
+                {
+                    auto& save = sSaveNames_9F1DD8[sSaveIdx++];
+                    std::memcpy(save.field_0_mName, stem.c_str(), stem.size() + 1);
+                    save.mLastWriteTime = lastWriteTime;
+                }
             };
             GetResMan().mFs.EnumerateDirectory("*.json", addSave);
             GetResMan().mFs.EnumerateDirectory("*.sav", addSave);
-            qsort(sSaveNames_9F1DD8, sSaveIdx, sizeof(SaveName), &Menu::StringsEqual);
+            std::sort(sSaveNames_9F1DD8, sSaveNames_9F1DD8 + sSaveIdx, [](const SaveName& left, const SaveName& right) {
+                return _strcmpi(left.field_0_mName, right.field_0_mName) < 0;
+            });
+            for (s32 i = 0; i < sSaveIdx; ++i)
+            {
+                auto& save = sSaveNames_9F1DD8[i];
+                const auto modified = static_cast<std::time_t>(save.mLastWriteTime);
+                const auto* localTime = std::localtime(&modified);
+                if (!localTime || !std::strftime(save.mModifiedLabel, sizeof(save.mModifiedLabel), "%Y-%m-%d %H:%M:%S", localTime))
+                {
+                    std::strcpy(save.mModifiedLabel, "Date unavailable");
+                }
+            }
 
             mIdleInputCounter = 0;
             mFnUpdate = &Menu::Load_Update;
@@ -1533,21 +1555,15 @@ void Menu::Load_Render(OrderingTable& ot)
         const auto curIdx = start + mSelectedButtonIndex.raw;
         if (curIdx >= 0 && curIdx < sSaveIdx)
         {
-            field_1F4_text = sSaveNames_9F1DD8[curIdx].field_0_mName;
+            const auto& save = sSaveNames_9F1DD8[curIdx];
+            field_1F4_text = save.field_0_mName;
 
-            const auto name_width = mFont.MeasureScaledTextWidth(field_1F4_text, FP_FromInteger(1));
-            s16 text_x = 0;
-            if (name_width >= 336)
-            {
-                text_x = 16;
-            }
-            else
-            {
-                text_x = static_cast<s16>((368 - name_width) / 2);
-            }
-
+            constexpr s16 nameX = 54;
+            constexpr s16 dateRight = 314;
+            const auto nameWidth = mFont.MeasureScaledTextWidth(field_1F4_text, FP_FromInteger(1));
+            const auto nameScale = FP_FromDouble(std::min(0.75, 145.0 / std::max(1, nameWidth)));
             const s32 yAdjust = (FP_GetExponent(field_228 + FP_FromDouble(0.5))) + 26 * start + 120;
-            const s16 text_y = static_cast<s16>((yAdjust + FP_GetExponent(FP_FromInteger(-7) * FP_FromInteger(1))) - 1);
+            const s16 text_y = static_cast<s16>(yAdjust - 8);
 
             u8 r = 210;
             u8 g = 150;
@@ -1561,10 +1577,10 @@ void Menu::Load_Render(OrderingTable& ot)
                 b = 140;
             }
 
-            const s32 nextPolyOff = mFont.DrawString(
+            polyOffset = mFont.DrawString(
                 ot,
                 field_1F4_text,
-                text_x,
+                nameX,
                 text_y,
                 relive::TBlendModes::eBlend_0,
                 1,
@@ -1574,14 +1590,33 @@ void Menu::Load_Render(OrderingTable& ot)
                 g,
                 b,
                 polyOffset,
-                FP_FromInteger(1),
+                nameScale,
+                640,
+                0);
+
+            const auto dateScale = FP_FromDouble(0.55);
+            const auto dateWidth = mFont.MeasureScaledTextWidth(save.mModifiedLabel, dateScale);
+            polyOffset = mFont.DrawString(
+                ot,
+                save.mModifiedLabel,
+                dateRight - dateWidth,
+                text_y + 2,
+                relive::TBlendModes::eBlend_0,
+                1,
+                0,
+                Layer::eLayer_AbeMenu_32,
+                r,
+                g,
+                b,
+                polyOffset,
+                dateScale,
                 640,
                 0);
 
             polyOffset = mFont.DrawString(
                 ot,
                 field_1F4_text,
-                text_x + 2,
+                nameX + 2,
                 text_y + 2,
                 relive::TBlendModes::eBlend_0,
                 1,
@@ -1590,8 +1625,8 @@ void Menu::Load_Render(OrderingTable& ot)
                 0,
                 0,
                 0,
-                nextPolyOff,
-                FP_FromInteger(1),
+                polyOffset,
+                nameScale,
                 640,
                 0);
         }
@@ -3316,11 +3351,6 @@ void Menu::Load_Update()
             mLoadSave = false;
         }
     }
-}
-
-s32 Menu::StringsEqual(const void* pStr1, const void* pStr2)
-{
-    return _strcmpi(static_cast<const char_type*>(pStr1), static_cast<const char_type*>(pStr2));
 }
 
 void Menu::ToggleMotions_Render(OrderingTable& ot)
