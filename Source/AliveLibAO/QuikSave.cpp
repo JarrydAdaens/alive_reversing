@@ -58,9 +58,9 @@ bool QuikSave::CanUseQuikSave(const BaseMap& map)
         && gAbe && sControlledCharacter && gAbe->CanUseQuikSave();
 }
 
-bool QuikSave::HasActiveSave()
+bool QuikSave::ShouldLoadManualSaveOnDeath()
 {
-    return HasManualSave() || HasCheckpoint();
+    return gActiveQuicksaveData.mManualSaveIsDeathTarget;
 }
 
 bool QuikSave::HasManualSave()
@@ -81,6 +81,7 @@ void QuikSave::ClearSession()
 void QuikSave::ClearManualSave()
 {
     gActiveQuicksaveData.mWorldInfo = {};
+    gActiveQuicksaveData.mManualSaveIsDeathTarget = false;
     gActiveQuicksaveData.mModTimeline = {};
     gActiveQuicksaveData.mObjectsStateData.WriteRewind();
     gActiveQuicksaveData.mObjectBlyData.WriteRewind();
@@ -140,23 +141,17 @@ void QuikSave::DoQuicksave(BaseMap& map)
 
     map.SaveQuicksaveBlyData(gActiveQuicksaveData.mObjectBlyData);
     gActiveQuicksaveData.mModTimeline = static_cast<const Map&>(map).CaptureModTimeline();
+    gActiveQuicksaveData.mManualSaveIsDeathTarget = true;
 }
 
-void QuikSave::LoadActive(BaseMap& map)
+void QuikSave::LoadManualSave(BaseMap& map)
 {
-    if (!HasActiveSave())
+    if (!HasManualSave())
     {
         return;
     }
 
     map.GetResourceManager().RequestLoadingWait(LoadingIcon::eNow);
-
-    if (!HasManualSave())
-    {
-        EventsReset();
-        RestoreCheckpoint(map.GetResourceManager(), map);
-        return;
-    }
 
     DestroyObjects();
     EventsReset();
@@ -406,7 +401,9 @@ void QuikSave::SaveCheckpoint(BaseMap& map)
 
     map.SaveQuicksaveBlyData(gActiveQuicksaveData.mRestartPathObjectData.mObjectBlyData);
     gActiveQuicksaveData.mRestartPathModTimeline = static_cast<const Map&>(map).CaptureModTimeline();
-    ClearManualSave();
+    // The latest checkpoint becomes the death target while F6 can still
+    // return to the position explicitly saved by the player.
+    gActiveQuicksaveData.mManualSaveIsDeathTarget = false;
 }
 
 void QuikSave::RestartPath(BaseMap& map)
@@ -416,7 +413,9 @@ void QuikSave::RestartPath(BaseMap& map)
         return;
     }
     ClearManualSave();
-    LoadActive(map);
+    map.GetResourceManager().RequestLoadingWait(LoadingIcon::eNow);
+    EventsReset();
+    RestoreCheckpoint(map.GetResourceManager(), map);
 }
 
 void QuikSave::RestoreCheckpoint(ResourceManagerWrapper& resMan, BaseMap& map)

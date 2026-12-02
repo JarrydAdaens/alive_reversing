@@ -118,7 +118,7 @@ static bool PauseOptionEnabled(PauseOption option)
 {
     switch (option)
     {
-        case PauseOption::eQuikLoad: return QuikSave::HasActiveSave();
+        case PauseOption::eQuikLoad: return QuikSave::HasManualSave();
         case PauseOption::eRestartPath: return QuikSave::HasCheckpoint();
         default: return true;
     }
@@ -146,7 +146,7 @@ void PauseMenu::VUpdate()
         else if (gQuicksave_LoadNextFrame)
         {
             gQuicksave_LoadNextFrame = false;
-            QuikSave::LoadActive(mMap);
+            QuikSave::LoadManualSave(mMap);
             return;
         }
     }
@@ -253,7 +253,7 @@ ModalState PauseMenu::VModalUpdate()
                         field_126_page = PauseMenuPages::eQuikSaveRelease;
                         break;
                     case PauseOption::eQuikLoad:
-                        if (!QuikSave::HasActiveSave())
+                        if (!QuikSave::HasManualSave())
                         {
                             break;
                         }

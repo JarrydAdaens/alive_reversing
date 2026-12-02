@@ -28,11 +28,11 @@ namespace AO {
 // their TLV) - same as any AE object type that doesn't implement it either.
 struct Quicksave final : PendingObjectRestoreData
 {
-    // A manual quicksave takes precedence over the checkpoint until the next
-    // checkpoint or Restart Path. Its object stream includes Abe.
+    // The manual QuikSave has its own slot. Its object stream includes Abe.
     QuicksaveWorldInfoBase mWorldInfo;
     SwitchStates mSwitchStates;
     ModTimeline mModTimeline;
+    bool mManualSaveIsDeathTarget = false;
 
     // The "continue at last checkpoint" snapshot Abe takes when he passes a
     // continue point TLV. Abe's own state is restored synchronously via
@@ -52,12 +52,12 @@ class QuikSave final
 {
 public:
     static bool CanUseQuikSave(const BaseMap& map);
-    static bool HasActiveSave();
     static bool HasManualSave();
+    static bool ShouldLoadManualSaveOnDeath();
     static bool HasCheckpoint();
     static void ClearSession();
     static void DoQuicksave(BaseMap& map);
-    static void LoadActive(BaseMap& map);
+    static void LoadManualSave(BaseMap& map);
     static void SaveWorldInfo(QuicksaveWorldInfoBase& pInfo, BaseMap& map);
     static void RestoreWorldInfo(const QuicksaveWorldInfoBase& pInfo);
 

@@ -6489,9 +6489,9 @@ void Abe::Motion_60_Dead()
             EventBroadcast(Event::kEventDeathReset, this);
             if (static_cast<s32>(sGnFrame) > field_118_timer)
             {
-                if (!gAttract && QuikSave::HasManualSave())
+                if (!gAttract && QuikSave::ShouldLoadManualSaveOnDeath())
                 {
-                    QuikSave::LoadActive(mMap);
+                    QuikSave::LoadManualSave(mMap);
                     return;
                 }
 
