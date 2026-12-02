@@ -596,7 +596,8 @@ bool Grenade::OnCollision_InstantExplode(BaseGameObject* pHit)
 void Grenade::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map)
 {
     const auto pState = pBuffer.ReadTmpPtr<GrenadeSaveState>();
-    auto pGrenade = relive_new Grenade(pState->mXPos, pState->mYPos, pState->mThrowableCount, 0, nullptr, resMan, map);
+    const bool untracked = GetGameType() == GameType::eAo && pState->mBlowUpOnCollision;
+    auto pGrenade = relive_new Grenade(pState->mXPos, pState->mYPos, pState->mThrowableCount, untracked, nullptr, resMan, map);
 
     pGrenade->mBaseGameObjectTlvInfo = pState->mTlvInfo;
 

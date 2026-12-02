@@ -659,6 +659,7 @@ void Map::FinishLoadCamera()
         // The authored camera objects and collision lines are ready. Restore
         // Elum before taking the recovery checkpoint for this named load.
         SaveGame::RestoreNamedElum(*mPendingNamedSave, *this);
+        QuikSave::RestoreThrowableInventory(*this);
         mPendingNamedSave = nullptr;
         QuikSave::SaveCheckpoint(*this);
     }

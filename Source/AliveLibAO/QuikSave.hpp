@@ -66,6 +66,7 @@ public:
     // comment above) then TLV bly flags. Named to match AE's own
     // QuikSave::RestoreBlyData, which does the same two-part job.
     static void RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManagerWrapper& resMan, BaseMap& map);
+    static void RestoreThrowableInventory(BaseMap& map, s16 looseCount = 0);
 
     // Checkpoint snapshot/respawn - see mRestartPath* fields above.
     static void SaveCheckpoint(BaseMap& map);

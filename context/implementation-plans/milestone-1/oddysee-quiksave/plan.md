@@ -182,6 +182,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-02, named-save dates and checkpoint separation.** Windows Debug game and test targets built, and `relive_lib_tests` passed. The staged Load screen showed distinct local timestamps and combined a JSON/retail pair into one row with the newer timestamp. The first layout overlapped and was revised to separate columns. The revised build showed Restart Path available and QuikLoad dimmed after the first Sacred Stone activated in a new game. The revised Load layout and the full F5 → new checkpoint → death → F6 sequence remain to be exercised in-game.
 
+- **2026-12-03, Stockyard rock sack refill.** Named loads now rebuild Oddysee's throwable inventory before capturing the recovery checkpoint. QuikLoad and checkpoint recovery count Abe's held items and restored loose throwables, so missing loose rocks cannot block a sack. A staged diagnostic loaded a byte-identical copy of the reported Stockyard Escape path 3 save, verified three held rocks blocked a fourth, and confirmed Restart Path restored three and the empty-inventory sack dropped its authored one rock. Restarting from a checkpoint with only that loose rock left zero tracked rocks. The normal Windows Debug build and engine tests passed.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,

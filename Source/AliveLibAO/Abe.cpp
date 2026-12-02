@@ -6594,15 +6594,6 @@ void Abe::Motion_61_Respawn()
                 // checkpoint was saved with him visible, so he'd show for a frame where he stood
                 GetAnimation().SetRender(false);
 
-                if (field_19C_throwable_count)
-                {
-                    LoadRockTypes(mCurrentLevel, mCurrentPath);
-                    if (!gThrowableArray)
-                    {
-                        gThrowableArray = relive_new ThrowableArray(mResMan, mMap);
-                    }
-                    gThrowableArray->Add(field_19C_throwable_count);
-                }
                 field_114_gnFrame = 1;
                 mCurrentMotion = eAbeMotions::Motion_61_Respawn;
             }

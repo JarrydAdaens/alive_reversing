@@ -183,6 +183,7 @@ void QuikSave::LoadManualSave(BaseMap& map)
 // its TLV.
 void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManagerWrapper& resMan, BaseMap& map)
 {
+    s16 looseThrowableCount = 0;
     pSaveData.mObjectsStateData.ReadRewind();
     while (pSaveData.mObjectsStateData.CanRead())
     {
@@ -326,8 +327,15 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
                 break;
 
             case ReliveTypes::eGrenade:
+            {
+                const auto* grenade = pSaveData.mObjectsStateData.PeekTmpPtr<GrenadeSaveState>();
+                if (!grenade->mBlowUpOnCollision)
+                {
+                    looseThrowableCount += std::max<s16>(1, grenade->mThrowableCount);
+                }
                 Grenade::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
                 break;
+            }
 
             case ReliveTypes::eTrapDoor:
                 TrapDoor::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
@@ -342,7 +350,9 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
                 break;
 
             case ReliveTypes::eThrowableArray:
-                ThrowableArray::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                // The saved total may include loose rocks or meat which this
+                // Oddysee snapshot cannot restore.
+                pSaveData.mObjectsStateData.SkipRead(pSaveStateBase->mSize);
                 break;
 
             default:
@@ -353,6 +363,7 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
         }
     }
 
+    RestoreThrowableInventory(map, looseThrowableCount);
     map.RestoreQuicksaveBlyData(pSaveData.mObjectBlyData);
 
     // All saved platforms and riders now exist. Reattach before either can update.
@@ -373,6 +384,24 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
             default:
                 break;
         }
+    }
+}
+
+void QuikSave::RestoreThrowableInventory(BaseMap& map, s16 looseCount)
+{
+    const s16 count = std::max<s16>(0, gAbe->field_19C_throwable_count) + looseCount;
+    if (gThrowableArray)
+    {
+        gThrowableArray->mCount = 0;
+    }
+    if (count > 0)
+    {
+        LoadRockTypes(map.mCurrentLevel, map.mCurrentPath);
+        if (!gThrowableArray)
+        {
+            relive_new ThrowableArray(map.GetResourceManager(), map);
+        }
+        gThrowableArray->Add(count);
     }
 }
 
