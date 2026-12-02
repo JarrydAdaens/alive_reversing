@@ -14,6 +14,9 @@
 #include "../AliveLibAE/Input.hpp"
 #include "Map.hpp"
 #include "GameAutoPlayer.hpp"
+#include "DDCheat.hpp"
+#include "PathDataExtensions.hpp"
+#include <algorithm>
 
 // Set by Sys.cpp on F5/F6, shared with AE's quicksave (Source/AliveLibAE/PauseMenu.hpp).
 extern bool gQuicksave_SaveNextFrame;
@@ -765,15 +768,20 @@ void PauseMenu::VRender(OrderingTable& ot)
                 0);
             if (entries == kPauseEntries && mResMan.GetOddyseeModPreferences().mMudokonRescueTracker)
             {
-                const auto progress = static_cast<const Map&>(mMap).GetRescueProgress().Query(
-                    mMap.mCurrentLevel, mMap.mCurrentPath);
-                if (progress.mComplete)
+                const auto& tracker = static_cast<const Map&>(mMap).GetRescueProgress();
+                const auto progress = tracker.Query(mMap.mCurrentLevel, mMap.mCurrentPath);
+                const bool hasAreaIcons = progress.mSaved || progress.mDead || progress.mRemaining;
+                if (progress.mComplete && (hasAreaIcons || tracker.GetSnapshot().mIncompleteAreas.empty()))
                 {
                     mRescueTracker.Render(ot, progress);
                 }
                 else
                 {
-                    constexpr const char* message = "Rescue data unavailable for this save";
+                    const s32 total = Path_GetTotalMuds(mMap.mCurrentLevel, mMap.mCurrentPath);
+                    const s32 remaining = std::max<s32>(0, total - gRescuedMudokons - gKilledMudokons);
+                    char message[96];
+                    std::snprintf(message, sizeof(message), "Campaign: %d saved, %d dead, %d remaining",
+                                  gRescuedMudokons, gKilledMudokons, remaining);
                     const auto scale = FP_FromDouble(0.65);
                     const auto width = field_E4_font.MeasureScaledTextWidth(message, scale);
                     polyOffset = field_E4_font.DrawString(

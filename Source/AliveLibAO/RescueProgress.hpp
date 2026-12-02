@@ -11,6 +11,8 @@ class BinaryPath;
 
 namespace AO {
 
+struct NamedSaveWorld;
+
 enum class RescueArea : u8
 {
     eUnknown,
@@ -62,6 +64,8 @@ public:
     const RescueProgressSnapshot& GetSnapshot() const { return mSnapshot; }
     void RestoreSnapshot(const RescueProgressSnapshot& snapshot) { mSnapshot = snapshot; }
     void MarkAreaIncomplete(EReliveLevelIds level, u32 path);
+    void RecoverLegacyArea(RescueProgressSnapshot& snapshot, EReliveLevelIds level, u32 path,
+                           const NamedSaveWorld& world, s32 campaignSaved, s32 campaignDead) const;
     void Reset() { mSnapshot = {}; }
 
 private:

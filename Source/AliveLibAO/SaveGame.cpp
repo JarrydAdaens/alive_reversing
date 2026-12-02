@@ -487,11 +487,12 @@ RescueProgressSnapshot LegacyRescueProgress(const SaveData& save, const Map& map
     const auto level = map.mCurrentLevel;
     const bool bothTemplesVisited = level == Level::eStockYardsReturn || level == Level::eRuptureFarmsReturn
         || level == Level::eBoardRoom;
-    if (bothTemplesVisited || save.mAbe_ParamoniaDone || level == Level::eForestChase)
+    // The flags are set at the Monsaic well, before reaching either temple.
+    if (bothTemplesVisited || (save.mAbe_ParamoniaDone && level != Level::eForest) || level == Level::eForestChase)
     {
         incomplete.insert(Area::eParamonianTemple);
     }
-    if (bothTemplesVisited || save.mAbe_ScrabaniaDone || level == Level::eDesertEscape)
+    if (bothTemplesVisited || (save.mAbe_ScrabaniaDone && level != Level::eDesert) || level == Level::eDesertEscape)
     {
         incomplete.insert(Area::eScrabanianTemple);
     }
@@ -513,15 +514,32 @@ RescueProgressSnapshot LegacyRescueProgress(const SaveData& save, const Map& map
 
 void SaveGame::RestoreNamedTimeline(const SaveData& save, Map& map)
 {
+    ModTimeline timeline;
     if (save.mModTimeline)
     {
-        map.RestoreModTimeline(*save.mModTimeline);
-        return;
+        timeline = *save.mModTimeline;
+    }
+    else
+    {
+        timeline.mRescueProgress = LegacyRescueProgress(save, map);
+        timeline.mSacredStones.mActive = FindLegacyCheckpoint(save, map);
     }
 
-    ModTimeline timeline;
-    timeline.mRescueProgress = LegacyRescueProgress(save, map);
-    timeline.mSacredStones.mActive = FindLegacyCheckpoint(save, map);
+    if (sCheckpointUsesStockPaths && save.mNamedSaveWorld)
+    {
+        auto& progress = timeline.mRescueProgress;
+        // Also repair saves already migrated by a build that treated approach levels as visited temples.
+        if (map.mCurrentLevel == EReliveLevelIds::eForest)
+        {
+            progress.mIncompleteAreas.erase(RescueArea::eParamonianTemple);
+        }
+        else if (map.mCurrentLevel == EReliveLevelIds::eDesert)
+        {
+            progress.mIncompleteAreas.erase(RescueArea::eScrabanianTemple);
+        }
+        map.GetRescueProgress().RecoverLegacyArea(progress, map.mCurrentLevel, map.mCurrentPath, *save.mNamedSaveWorld,
+                                                static_cast<s16>(save.mRescuedMudokons), static_cast<s16>(save.mKilledMudokons));
+    }
     map.RestoreModTimeline(timeline);
     gSaveBuffer.mModTimeline = std::move(timeline);
 }

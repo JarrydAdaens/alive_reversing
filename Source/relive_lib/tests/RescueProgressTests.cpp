@@ -1,4 +1,5 @@
 #include "../AliveLibAO/RescueProgress.hpp"
+#include "../AliveLibAO/SaveGame.hpp"
 #include "BinaryPath.hpp"
 #include "data_conversion/relive_tlvs.hpp"
 
@@ -139,6 +140,64 @@ TEST(RescueProgressTest, SnapshotCarriesIncompleteChaptersSeparatelyFromRoster)
     ExpectCounts(tracker, Level::eRuptureFarms, 15, 0, 0, 28);
     tracker.RestoreSnapshot(legacy);
     EXPECT_FALSE(tracker.Query(Level::eRuptureFarms, 15).mComplete);
+}
+
+TEST(RescueProgressTest, RecoversLegacyRescuesAndContinuesTrackingAfterRestore)
+{
+    RescueProgress tracker;
+    Paths paths;
+    paths.push_back(MakePath(15, 100, 26));
+    paths.push_back(MakePath(20, 126, 2));
+    tracker.ObserveLevel(Level::eRuptureFarms, paths);
+    tracker.MarkAreaIncomplete(Level::eRuptureFarms, 15);
+
+    AO::NamedSaveWorld world;
+    for (u32 i = 100; i < 128; ++i)
+    {
+        world.mTlvs.emplace(Guid::NewGuidFromTlvInfo(i), AO::NamedSaveWorld::TlvState{i < 108 || i == 127});
+    }
+    auto snapshot = tracker.GetSnapshot();
+    tracker.RecoverLegacyArea(snapshot, Level::eRuptureFarms, 15, world, 9, 0);
+    tracker.RestoreSnapshot(snapshot);
+    ExpectCounts(tracker, Level::eRuptureFarms, 20, 9, 0, 19);
+
+    tracker.RecordSaved(Guid::NewGuidFromTlvInfo(100));
+    tracker.RecordDeath(Guid::NewGuidFromTlvInfo(126));
+    ExpectCounts(tracker, Level::eRuptureFarms, 20, 9, 1, 18);
+    tracker.RestoreSnapshot(snapshot);
+    ExpectCounts(tracker, Level::eRuptureFarms, 15, 9, 0, 19);
+}
+
+TEST(RescueProgressTest, LegacyRecoveryRequiresCompleteWorldAndUnambiguousOutcomes)
+{
+    RescueProgress tracker;
+    Paths paths;
+    paths.push_back(MakePath(1, 100, 6));
+    tracker.ObserveLevel(Level::eDesertTemple, paths);
+    tracker.MarkAreaIncomplete(Level::eDesertTemple, 1);
+
+    AO::NamedSaveWorld world;
+    for (u32 i = 100; i < 106; ++i)
+    {
+        world.mTlvs.emplace(Guid::NewGuidFromTlvInfo(i), AO::NamedSaveWorld::TlvState{});
+    }
+    auto snapshot = tracker.GetSnapshot();
+    auto& first = world.mTlvs.at(Guid::NewGuidFromTlvInfo(100));
+    first.mDestroyed = true;
+    tracker.RecoverLegacyArea(snapshot, Level::eDesertTemple, 1, world, 36, 3);
+    EXPECT_TRUE(snapshot.mOutcomes.empty());
+    EXPECT_FALSE(snapshot.mIncompleteAreas.empty());
+
+    first.mDestroyed = false;
+    tracker.RecoverLegacyArea(snapshot, Level::eDesertTemple, 1, world, 36, 3);
+    tracker.RestoreSnapshot(snapshot);
+    ExpectCounts(tracker, Level::eDesertTemple, 1, 0, 0, 6);
+
+    tracker.MarkAreaIncomplete(Level::eDesertTemple, 1);
+    snapshot = tracker.GetSnapshot();
+    world.mTlvs.erase(Guid::NewGuidFromTlvInfo(105));
+    tracker.RecoverLegacyArea(snapshot, Level::eDesertTemple, 1, world, 36, 3);
+    EXPECT_FALSE(snapshot.mIncompleteAreas.empty());
 }
 
 TEST(RescueProgressTest, DISABLED_ConvertedStockCampaignMatchesNinetyNineWorkerContract)

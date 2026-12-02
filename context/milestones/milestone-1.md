@@ -377,8 +377,8 @@ when I undo a rescue, death or checkpoint visit.
 #### Acceptance
 
 Restore matching counts and stone history with QuikLoad, death recovery and
-supported named saves. Keep preferences across all routes and show the legacy
-rescue message when exact outcomes are unavailable.
+supported named saves. Keep preferences across all routes and show campaign
+rescue totals when exact area outcomes are unavailable.
 
 [Implementation plan](../implementation-plans/milestone-1/mod-timeline-save-restore/plan.md)
 

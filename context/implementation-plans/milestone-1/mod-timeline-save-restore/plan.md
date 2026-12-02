@@ -17,13 +17,21 @@ Capture and restore rescue outcomes and completeness, active automatic checkpoin
 1. Use [RES-01](../rescue-progress-by-area/plan.md) and [CHK-02](../sacred-stone-checkpoints/plan.md) to define one AO-only snapshot value. Audit the scope of each route, including manual capture and load, checkpoint capture and death, named capture and load, any restart path, and genuinely new game. Bind metadata to the same record and timing as the world.
 2. Carry metadata separately for the manual slot and recovery snapshot. At checkpoint contact, capture the prospective new identity with the rest of the snapshot. Apply the selected record with the restored world and rebuild shrine/effect objects through camera loading. A named load’s recovery seed must copy the restored timeline rather than treat the seed as a shrine visit.
 3. Add versioned optional fields through existing named JSON serialization after checking older readers. A sidecar is only needed if the existing extension path proves unsuitable. In that case bind it to the exact save contents and version, including overwrite and copy handling.
-4. If metadata is missing, invalid or unsupported, keep the world loadable. Reconstruct only exact outcomes and identities supported by save and map evidence. A reliably known checkpoint can appear active. Unknown older visits appear dormant. Where rescue counts are incomplete, retain completeness state across later saves and show **Rescue data unavailable for this save** until the active area is fully knowable. Clear mod timeline state on a genuinely new playthrough.
+4. If metadata is missing, invalid or unsupported, keep the world loadable. Reconstruct exact outcomes and identities supported by save and map evidence. A reliably known checkpoint can appear active. Unknown older visits appear dormant. Retain incomplete rescue history across later saves and follow the [rescue tracker design](../../../design.md#oddysee-mods) for display. Clear mod timeline state on a genuinely new playthrough.
 
 ## Acceptance and verification
 
 - QuikSave, rescue and/or lose a Mudokon inside one checkpoint span, then QuikLoad by hotkey and pause menu. Both restore the captured results. Use an explicitly retained fixture for cross-checkpoint rollback, including a later-changed active identity and visited history.
 - With both manual and recovery snapshots populated at distinct points, confirm death restores metadata from the snapshot the existing executable chooses. Check checkpoint capture, recovery, any existing Restart Path action and a new game. Repeat with toggles off, then re-enable.
 - Verify named JSON with metadata, older fork JSON and imported retail binary fixtures. Exercise missing and unsupported metadata, a known checkpoint without known history, incomplete rescue data and a transition to a fully tracked chapter. Repeated restores produce no duplicate objects/effects. Keep staged fixtures and personal saves outside Git.
+
+The legacy tracker fix passed the Debug engine suite and the stock 99-worker
+roster check. Regression tests cover rehydrating nine older RuptureFarms
+rescues, recording and rolling back a later loss, and distinguishing a complete
+untouched temple from a partial or ambiguous saved world. A read-only check of
+older gameplay saves confirmed matching stock TLV identities and retained
+campaign totals. The desktop capture timed out before the pause menu could be
+inspected.
 - Run the active branch’s [Windows build and engine tests](../../../../AGENTS.md#commands-and-constraints). Use focused round-trip and fallback checks and in-game lifecycle fixtures. If shared behavior changes, rerun the corresponding Exoddus cases.
 
 ## Continuity

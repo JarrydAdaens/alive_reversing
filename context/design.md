@@ -34,9 +34,11 @@ Rescue tracking uses logical chapters that include their secret rooms. The
 first RuptureFarms visit and Zulag 1 return have separate populations.
 Stockyard Escape includes Free-fire Zone. The tracker records confirmed rescue
 or loss for eligible Mudokons while hidden as well as while visible. The pause
-menu shows saved, dead and remaining icons in that order, omits the block for a
-known zero-rescue chapter and reports unavailable data when a legacy save
-cannot establish exact counts.
+menu shows saved, dead and remaining icons in that order. Legacy saves recover
+area icons when the saved world and campaign counters establish the outcomes.
+When exact area counts are unavailable, the menu shows the saved, dead and
+remaining campaign totals. A known zero-rescue area shows campaign totals if
+legacy rescue history is incomplete and otherwise omits the tracker.
 
 Sacred Stones use four regional variants. Core also serves Monsaic Lines.
 Industrial, Paramonia and Scrabania use their local materials. Stockyard

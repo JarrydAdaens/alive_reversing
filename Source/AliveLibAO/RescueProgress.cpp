@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "RescueProgress.hpp"
+#include "SaveGame.hpp"
 
 #include "BinaryPath.hpp"
 #include "data_conversion/relive_tlvs.hpp"
@@ -212,6 +213,62 @@ void RescueProgress::MarkAreaIncomplete(EReliveLevelIds level, u32 path)
     {
         mSnapshot.mIncompleteAreas.insert(area);
     }
+}
+
+void RescueProgress::RecoverLegacyArea(RescueProgressSnapshot& snapshot, EReliveLevelIds level, u32 path,
+                                     const NamedSaveWorld& world, s32 campaignSaved, s32 campaignDead) const
+{
+    const auto area = AreaFor(level, path);
+    const auto levelIt = mRosters.find(level);
+    if (!snapshot.mIncompleteAreas.count(area) || levelIt == mRosters.end())
+    {
+        return;
+    }
+    const auto areaIt = levelIt->second.find(area);
+    if (areaIt == levelIt->second.end() || !areaIt->second.IsComplete(area) || !areaIt->second.mPaths.count(path))
+    {
+        return;
+    }
+
+    // The world records which workers are gone. Rescues and deaths set the same flag.
+    std::vector<Guid> unclassified;
+    for (const auto& id : areaIt->second.mMembers)
+    {
+        const auto state = world.mTlvs.find(id);
+        const auto outcome = snapshot.mOutcomes.find(id);
+        if (state == world.mTlvs.end() || (!state->second.mDestroyed && outcome != snapshot.mOutcomes.end()))
+        {
+            return;
+        }
+        if (state->second.mDestroyed)
+        {
+            if (outcome == snapshot.mOutcomes.end())
+            {
+                unclassified.push_back(id);
+            }
+            else if (outcome->second == RescueOutcome::eSaved)
+            {
+                --campaignSaved;
+            }
+            else
+            {
+                --campaignDead;
+            }
+        }
+    }
+
+    if (campaignSaved < 0 || campaignDead < 0
+        || unclassified.size() > static_cast<size_t>(campaignSaved + campaignDead)
+        || (!unclassified.empty() && campaignSaved > 0 && campaignDead > 0))
+    {
+        return;
+    }
+    const auto outcome = campaignDead == 0 ? RescueOutcome::eSaved : RescueOutcome::eDead;
+    for (const auto& id : unclassified)
+    {
+        snapshot.mOutcomes.emplace(id, outcome);
+    }
+    snapshot.mIncompleteAreas.erase(area);
 }
 
 } // namespace AO
