@@ -59,8 +59,15 @@ loadable through the existing supported routes.
 
 [Story sequencing and plans](milestones/milestone-1.md#story-7) · [Source intake](dictations-tier-0/2026-11-29_oddysee-mod-design-stories.md)
 
+## Gameplay testing harness
+
+The planned harness runs an explicitly started campaign against staged Windows Oddysee data. An external supervisor retains progress when a game instance crashes. Fixtures can arrange game state directly. The first synthetic player uses ordinary controls and audiovisual feedback. A second pass uses the same player inputs with read-only engine observations. Verified native recordings support local regression runs without model calls.
+
+Each campaign exercises exactly two effective gameplay configurations, all mods off and all mods on. Evidence ties each verified repair to its level, triggering sequence and tested build. [Milestone 2](milestones/milestone-2.md) owns the delivery criteria.
+
 ## Milestones Index
 
 | Milestone | Outcome |
 | --- | --- |
 | [1. Oddysee quick save and quick load](milestones/milestone-1.md) | Save and resume during play, see GameSpeak and rescue progress, and choose Sacred Stone or classic checkpoints. |
+| [2. Oddysee gameplay testing harness](milestones/milestone-2.md) | Run a finite campaign in both mod profiles and verify repairs with repeatable gameplay evidence. |
