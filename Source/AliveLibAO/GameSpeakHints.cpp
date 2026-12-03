@@ -17,7 +17,9 @@ namespace {
 
 constexpr s16 kScaleDivisor = 2;
 constexpr s16 kScreenWidth = 640;
-constexpr s16 kSideMargin = 90;
+constexpr s16 kScreenHeight = 240;
+constexpr s16 kSpeechHalfWidth = 90;
+constexpr s16 kChantHalfWidth = 44;
 constexpr s16 kHeadGap = 6;
 constexpr s16 kSpeechExtentAbove = 27;
 constexpr s16 kSpeechExtentBelow = 31;
@@ -96,15 +98,15 @@ void GameSpeakHints::Render(OrderingTable& ot, const BaseMap& map, bool hasFocus
     const bool singleModifier = modifier == ::InputCommands::eLeftGameSpeak || modifier == ::InputCommands::eRightGameSpeak;
     const bool chanting = (held & ::InputCommands::eChant) != 0;
     auto* character = sControlledCharacter;
-    const bool controllingAbe = character == gAbe || (gElum && character == gElum);
+    const bool controllingAbe = character && (character == gAbe || character == gElum);
     const bool controllingSlig = character && character->Type() == ReliveTypes::eSlig
-        && character->GetPossessed() && !character->GetDead()
-        && character->mHealth > FP_FromInteger(0);
+        && character->GetPossessed();
     if (!hasFocus || !controller.IsJoyStickEnabled() || !controller.IsGamepadConnected()
         || (!singleModifier && !chanting) || gAttract || Input().IsDemoPlaying()
         || map.mCurrentLevel == EReliveLevelIds::eMenu || map.mCurrentLevel == EReliveLevelIds::eNone
         || map.GetActiveModal() || map.DirectCameraChangePending() || gNumCamSwappers != 0
-        || !gAbe || gAbe->GetDead() || gAbe->mHealth <= FP_FromInteger(0) || (!controllingAbe && !controllingSlig))
+        || (!controllingAbe && !controllingSlig)
+        || character->GetDead() || character->mHealth <= FP_FromInteger(0))
     {
         Reset();
         return;
@@ -122,18 +124,47 @@ void GameSpeakHints::Render(OrderingTable& ot, const BaseMap& map, bool hasFocus
     }
     character->GetAnimation().Get_Frame_Rect(&sprite);
 
-    const s16 above = chanting ? kChantExtentAbove : kSpeechExtentAbove;
-    const s16 below = chanting ? kChantExtentBelow : kSpeechExtentBelow;
-    const s16 centerY = static_cast<s16>(sprite.y - kHeadGap - below);
     if (sprite.x >= sprite.w || sprite.y >= sprite.h || sprite.w < 0
-        || sprite.x >= kScreenWidth || centerY < above || sprite.y >= 240)
+        || sprite.x >= kScreenWidth || sprite.h < 0 || sprite.y >= kScreenHeight)
     {
         Reset();
         return;
     }
 
+    const s16 above = chanting ? kChantExtentAbove : kSpeechExtentAbove;
+    const s16 below = chanting ? kChantExtentBelow : kSpeechExtentBelow;
+    const s16 hintHalfWidth = chanting ? kChantHalfWidth : kSpeechHalfWidth;
     const s16 spriteCenter = static_cast<s16>((sprite.x + sprite.w) / 2);
-    mOrigin = {std::clamp<s16>(spriteCenter, kSideMargin, kScreenWidth - kSideMargin), centerY};
+    const s16 centerLimit = static_cast<s16>(kScreenWidth - hintHalfWidth);
+    const s16 lowestCenter = static_cast<s16>(kScreenHeight - below);
+    mOrigin = {
+        std::clamp(spriteCenter, hintHalfWidth, centerLimit),
+        static_cast<s16>(sprite.y - kHeadGap - below),
+    };
+
+    if (mOrigin.y < above)
+    {
+        // Near the top edge, put the hint next to the player's sprite. Its
+        // full width must fit between the sprite and the edge of the screen.
+        const s16 left = static_cast<s16>(sprite.x - kHeadGap - hintHalfWidth);
+        const s16 right = static_cast<s16>(sprite.w + kHeadGap + hintHalfWidth);
+        const bool fitsLeft = left >= hintHalfWidth;
+        const bool fitsRight = right <= centerLimit;
+        if (fitsLeft || fitsRight)
+        {
+            mOrigin.x = fitsRight && (!fitsLeft || sprite.x < kScreenWidth - sprite.w) ? right : left;
+            mOrigin.y = std::clamp(sprite.y, above, lowestCenter);
+        }
+        else
+        {
+            mOrigin.y = static_cast<s16>(sprite.h + kHeadGap + above);
+            if (mOrigin.y > lowestCenter)
+            {
+                Reset();
+                return;
+            }
+        }
+    }
 
     const u64 now = SDL_GetTicks();
     if (mActiveModifier == 0)
