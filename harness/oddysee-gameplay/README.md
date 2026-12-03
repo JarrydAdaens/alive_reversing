@@ -97,3 +97,24 @@ behavior. External fan mods selected through `-mod` are a separate content path.
 | Native recording assets | [RunPlaybacks.py](../../Scripts/RunPlaybacks.py) expects a locally supplied full.ao and uses older launch options. The active worktree and retained build outputs contained no native .ao/.rec recording during H0. The game's converted attract demos supply inputs plus save starts and have different scope and provenance. |
 | Retained fixtures | The [QuikSave execution record](../../context/implementation-plans/milestone-1/oddysee-quiksave/plan.md#evidence-and-execution-record) describes prior tailored lift, visibility and Stockyard rock-sack checks. The local build retains the disposable Story 1 retail terminal fixture used for H0. A dedicated bomb reproduction and other fixture starts need their own evidence. |
 | Upstream automation | The pinned [bot run guide](https://github.com/MrSapps/alive_reversing/blob/4da137865efc30af780fb42e1de8d38a2543a8b6/Source/Tools/bot_runs/README.md) and [bot design](https://github.com/MrSapps/alive_reversing/blob/4da137865efc30af780fb42e1de8d38a2543a8b6/Source/relive_lib/Bot/BOT_DESIGN.md) show scripted launch, explicit spawn/seed, input/replay files and reports. The AO RuptureFarms example stalls near the start. Its state-reading and rewind decisions are appropriate reuse leads for instrumented runs. The required first black-box playthrough still needs audiovisual control. |
+
+## Paramonia timed-mine regression
+
+Build a disposable observer with the active Windows Debug build configured.
+The CMake wrapper temporarily adds the fixture and relaxes keyboard focus for
+its synthetic SDL presses. It verifies or restores the original source bytes
+before exiting. Use it while the named source files are idle. Rebuild the regular
+executable after creating the disposable binary.
+
+```powershell
+python -B harness/oddysee-gameplay/timed_mine.py build "$env:TEMP/relive-paramonia-candidate"
+python -B harness/oddysee-gameplay/timed_mine.py observe "$env:TEMP/relive-paramonia-candidate/relive.exe" '<stock AO data>' '<trusted converted AO stage>' 'build/milestone-1-outstanding/ao/story1-elum-foot.json'
+```
+
+The fixture template is a local, disposable named-save asset. The observer
+builds a separate Paramonia starting position from it. Each run has its own
+stage, log, input trace, raw framebuffer and JSON report under the module's
+ignored run directory. Supply `--expected failed` when running a known failing
+baseline to require the recorded exact type mismatch. A missing asset or result
+makes the case inconclusive. See [AO-PARAMONIA-001](evidence/paramonia/AO-PARAMONIA-001.md)
+for the observed baseline and candidate.
