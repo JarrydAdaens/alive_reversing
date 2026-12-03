@@ -142,4 +142,4 @@ Keep this table current; it is the harness's index.
 
 | Module | Kind | Engine | Purpose |
 | --- | --- | --- | --- |
-| _(none yet)_ | | | |
+| [Oddysee gameplay](oddysee-gameplay/README.md) | Verifier | Python and R.E.L.I.V.E. | Verify isolated AO profiles and named restoration. |

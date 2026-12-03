@@ -68,6 +68,22 @@ TEST(CommandLineOptions, ModAndDebugOptions)
     EXPECT_TRUE(Parse({"-it_is_me_your_father"}).mDdCheat);
 }
 
+TEST(CommandLineOptions, OddyseeHarnessLocksExactlyTwoProfiles)
+{
+    EXPECT_EQ(Parse({}).mOddyseeTestModsEnabled, std::nullopt);
+    EXPECT_EQ(Parse({"AO", "-ao_test_profile=vanilla"}).mOddyseeTestModsEnabled, false);
+    EXPECT_EQ(Parse({"AO", "-ao_test_profile=all-mods"}).mOddyseeTestModsEnabled, true);
+    EXPECT_TRUE(Parse({"AO", "-ao_test_profile=half"}).mInvalidOddyseeTestOptions);
+    EXPECT_TRUE(Parse({"AO", "-ao_test_profile"}).mInvalidOddyseeTestOptions);
+    EXPECT_TRUE(Parse({"AE", "-ao_test_profile=vanilla"}).mInvalidOddyseeTestOptions);
+    EXPECT_TRUE(Parse({"AO", "-mod=external", "-ao_test_profile=vanilla"}).mInvalidOddyseeTestOptions);
+    EXPECT_TRUE(Parse({"AO", "-ao_test_restore"}).mInvalidOddyseeTestOptions);
+    EXPECT_TRUE(Parse({"AO", "-ao_test_profile=vanilla", "-ao_test_restore", "-play=test.ao"}).mInvalidOddyseeTestOptions);
+    const auto fixture = Parse({"AO", "-ao_test_profile=vanilla", "-ao_test_restore"});
+    EXPECT_TRUE(fixture.mOddyseeTestRestore);
+    EXPECT_FALSE(fixture.mInvalidOddyseeTestOptions);
+}
+
 TEST(CommandLineOptions, RendererChecks)
 {
     EXPECT_TRUE(Parse({"-renderer_checks"}).mRendererChecks);

@@ -3,7 +3,9 @@ param(
     [ValidateSet('AO', 'AE')]
     [string]$Game = 'AO',
 
-    [string]$GameDataDirectory
+    [string]$GameDataDirectory,
+
+    [string]$StageRoot
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,8 +22,10 @@ if (-not ($assets | Where-Object Extension -EQ '.lvl')) {
 }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$playtestRoot = Join-Path $repoRoot 'build\playtests'
-$stage = Join-Path $playtestRoot "$($Game.ToLowerInvariant())-$([guid]::NewGuid())"
+if (-not $StageRoot) {
+    $StageRoot = Join-Path $repoRoot 'build\playtests'
+}
+$stage = Join-Path $StageRoot "$($Game.ToLowerInvariant())-$([guid]::NewGuid())"
 New-Item -Path $stage -ItemType Directory | Out-Null
 foreach ($asset in $assets) {
     Copy-Item -LiteralPath $asset.FullName -Destination $stage

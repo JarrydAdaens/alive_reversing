@@ -53,7 +53,8 @@ Quicksave QuikSave::gActiveQuicksaveData;
 
 bool QuikSave::CanUseQuikSave(const BaseMap& map)
 {
-    return !gAttract && gNumCamSwappers == 0
+    return map.GetResourceManager().AllowsOddyseeManualQuikSave()
+        && !gAttract && gNumCamSwappers == 0
         && map.mCamState == BaseMap::CamChangeStates::eInactive_0
         && gAbe && sControlledCharacter && gAbe->CanUseQuikSave();
 }
@@ -146,7 +147,7 @@ void QuikSave::DoQuicksave(BaseMap& map)
 
 void QuikSave::LoadManualSave(BaseMap& map)
 {
-    if (!HasManualSave())
+    if (!map.GetResourceManager().AllowsOddyseeManualQuikSave() || !HasManualSave())
     {
         return;
     }

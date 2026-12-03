@@ -136,6 +136,11 @@ public:
         return mResourceManager;
     }
 
+    const ResourceManagerWrapper& GetResourceManager() const
+    {
+        return mResourceManager;
+    }
+
     std::vector<std::unique_ptr<BinaryPath>>& GetLoadedPaths()
     {
         return mLoadedPaths;

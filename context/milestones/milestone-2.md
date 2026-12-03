@@ -14,7 +14,7 @@ After a play session or code change, the owner can start a finite Windows campai
 
 | Story | Delivery responsibility | Depends on | Status |
 | --- | --- | --- | --- |
-| [H0 — Launch both profiles](#h0) | Staging and game adapter | Start here | Not started |
+| [H0 — Launch both profiles](#h0) | Staging and game adapter | Start here | [Done](../_boss-runs/milestone-2-gameplay-harness/h0.json) |
 | [H1 — Verify one genuine defect](#h1) | Fixture, repair and evidence | H0 | Not started |
 | [H2 — Record and replay a segment](#h2) | Input and native recorder | H0 | Not started |
 | [H3 — Build the route corpus](#h3) | Route authoring | H2 for scored playback | Not started |

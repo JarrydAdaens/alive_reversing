@@ -11,6 +11,8 @@ struct ModPreferences final
     bool mMudokonRescueTracker = true;
     bool mControllerRumble = true;
 
+    static constexpr const char* kIniSection = "OddyseeMods";
+    static ModPreferences ForTestProfile(bool enabled);
     static ModPreferences FromIni(const IniFile& ini);
     void WriteTo(IniFile& ini) const;
 };

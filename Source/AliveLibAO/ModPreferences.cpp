@@ -5,29 +5,47 @@
 namespace AO {
 
 namespace {
-constexpr const char* kSection = "OddyseeMods";
-constexpr const char* kSacredStoneCheckpoints = "sacred_stone_checkpoints";
-constexpr const char* kSpeechCommandHints = "speech_command_hints";
-constexpr const char* kMudokonRescueTracker = "mudokon_rescue_tracker";
-constexpr const char* kControllerRumble = "controller_rumble";
+struct Preference
+{
+    const char* key;
+    bool ModPreferences::* field;
+};
+
+constexpr Preference kPreferences[] = {
+    {"sacred_stone_checkpoints", &ModPreferences::mSacredStoneCheckpoints},
+    {"speech_command_hints", &ModPreferences::mSpeechCommandHints},
+    {"mudokon_rescue_tracker", &ModPreferences::mMudokonRescueTracker},
+    {"controller_rumble", &ModPreferences::mControllerRumble},
+};
 } // namespace
+
+ModPreferences ModPreferences::ForTestProfile(bool enabled)
+{
+    ModPreferences preferences;
+    for (const auto& preference : kPreferences)
+    {
+        preferences.*preference.field = enabled;
+    }
+    return preferences;
+}
 
 ModPreferences ModPreferences::FromIni(const IniFile& ini)
 {
     ModPreferences preferences;
-    preferences.mSacredStoneCheckpoints = ini.GetBool(kSection, kSacredStoneCheckpoints).value_or(preferences.mSacredStoneCheckpoints);
-    preferences.mSpeechCommandHints = ini.GetBool(kSection, kSpeechCommandHints).value_or(preferences.mSpeechCommandHints);
-    preferences.mMudokonRescueTracker = ini.GetBool(kSection, kMudokonRescueTracker).value_or(preferences.mMudokonRescueTracker);
-    preferences.mControllerRumble = ini.GetBool(kSection, kControllerRumble).value_or(preferences.mControllerRumble);
+    for (const auto& preference : kPreferences)
+    {
+        auto& setting = preferences.*preference.field;
+        setting = ini.GetBool(kIniSection, preference.key).value_or(setting);
+    }
     return preferences;
 }
 
 void ModPreferences::WriteTo(IniFile& ini) const
 {
-    ini.SetBool(kSection, kSacredStoneCheckpoints, mSacredStoneCheckpoints);
-    ini.SetBool(kSection, kSpeechCommandHints, mSpeechCommandHints);
-    ini.SetBool(kSection, kMudokonRescueTracker, mMudokonRescueTracker);
-    ini.SetBool(kSection, kControllerRumble, mControllerRumble);
+    for (const auto& preference : kPreferences)
+    {
+        ini.SetBool(kIniSection, preference.key, this->*preference.field);
+    }
 }
 
 } // namespace AO
