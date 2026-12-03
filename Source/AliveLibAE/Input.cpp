@@ -18,6 +18,19 @@
 
 static nlohmann::json sDemoData;
 static SDL_Gamepad* pSDLController = nullptr;
+static bool sGamepadRumbleEnabled = true;
+static bool sGamepadRumbleActive = false;
+static f32 sGamepadVibration = 0.0f;
+
+static void StopGamepadRumble()
+{
+    if (sGamepadRumbleActive && pSDLController && SDL_GamepadConnected(pSDLController))
+    {
+        SDL_RumbleGamepad(pSDLController, 0, 0, 0);
+    }
+    sGamepadRumbleActive = false;
+    sGamepadVibration = 0.0f;
+}
 
 // Bitmask for all menu-exclusive (navigation, entering, etc.) input commands
 const u32 AllMenuCommandsMask = (InputCommands::ePause | InputCommands::eUnPause_OrConfirm | InputCommands::eBack | InputCommands::eConfigure);
@@ -255,28 +268,30 @@ void Input_GetJoyState_SDL(f32* pX1, f32* pY1, f32* pX2, f32* pY2, u32* pButtons
         // 8 Back
         // 9 Start
 
-        static f32 vibrationAmount = 0.0f;
-        s32 screenShake = std::max(abs(gScreenXOffset), abs(gScreenYOffset));
-
-        if (screenShake > 0)
+        if (sGamepadRumbleEnabled
+            && SDL_GetBooleanProperty(SDL_GetGamepadProperties(pSDLController), SDL_PROP_GAMEPAD_CAP_RUMBLE_BOOLEAN, false))
         {
-            vibrationAmount = std::min(screenShake, 30) / 30.0f;
+            const s32 screenShake = std::max(abs(gScreenXOffset), abs(gScreenYOffset));
+            if (screenShake > 0)
+            {
+                sGamepadVibration = std::min(screenShake, 30) / 30.0f;
+            }
+            else if (EventGet(Event::kEventScreenShake))
+            {
+                sGamepadVibration = 1.0f;
+            }
+
+            const u16 amount = static_cast<u16>(sGamepadVibration * 0xFFFF);
+            if (amount > 0)
+            {
+                sGamepadRumbleActive = SDL_RumbleGamepad(pSDLController, amount, amount, 200);
+                sGamepadVibration = std::max(0.0f, sGamepadVibration - 0.2f);
+            }
+            else if (sGamepadRumbleActive)
+            {
+                StopGamepadRumble();
+            }
         }
-        else if (EventGet(Event::kEventScreenShake))
-        {
-            vibrationAmount = 1.0f;
-        }
-
-
-
-        if (pSDLController)
-        {
-            const u16 amount = static_cast<u16>(vibrationAmount * 0xFFFF);
-            SDL_RumbleGamepad(pSDLController, amount, amount, 200);
-        }
-
-        vibrationAmount -= 0.2f;
-        vibrationAmount = std::max(0.0f, vibrationAmount);
     }
 }
 
@@ -1174,6 +1189,12 @@ void Input_InitJoyStick_460080()
     // Not too worried about this given all of this will be replaced with SDL2 at some point.
     TRACE_ENTRYEXIT;
 
+    if (pSDLController)
+    {
+        StopGamepadRumble();
+        SDL_CloseGamepad(pSDLController);
+        pSDLController = nullptr;
+    }
     SDL_AddGamepadMappingsFromFile("gamecontrollerdb.txt");
 
 #if MOBILE
@@ -1194,7 +1215,7 @@ void Input_InitJoyStick_460080()
 
         if (SDL_IsGamepad(id))
         {
-            pSDLController = SDL_OpenGamepad(id); // TODO: SDL_GameControllerClose is never called on this
+            pSDLController = SDL_OpenGamepad(id);
             if (pSDLController)
             {
                 LOG_INFO("Controller name is %s", SDL_GetGamepadName(pSDLController));
@@ -1467,6 +1488,18 @@ bool InputObject::IsJoyStickEnabled() const
 bool InputObject::IsGamepadConnected() const
 {
     return pSDLController && SDL_GamepadConnected(pSDLController);
+}
+
+void InputObject::SetGamepadRumbleEnabled(bool enabled)
+{
+    if (sGamepadRumbleEnabled != enabled)
+    {
+        sGamepadRumbleEnabled = enabled;
+        if (!enabled)
+        {
+            StopGamepadRumble();
+        }
+    }
 }
 
 s32 InputObject::IsDemoPlaying()

@@ -293,8 +293,8 @@ private:
     Poly_G4 mModOptionsBackdrop;
     Poly_G4 mModOptionFocus;
     Poly_G4 mModOptionFocusMark;
-    std::array<std::array<Poly_G4, 2>, 3> mModOptionBoxes;
-    std::array<std::array<Line_G2, 2>, 3> mModOptionTicks;
+    std::array<std::array<Poly_G4, 2>, 4> mModOptionBoxes;
+    std::array<std::array<Line_G2, 2>, 4> mModOptionTicks;
 };
 
 extern s32 gMainMenuInstanceCount;

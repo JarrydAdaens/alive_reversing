@@ -39,6 +39,8 @@ Mod Options for both features and the existing hints.
 1Done2
 1Done2
 
+- [Story 15 - Enable or disable controller rumble](#story-15)
+
 ## Stories
 
 <a id="story-1"></a>
@@ -396,6 +398,23 @@ Rescue Tracker independently from Options. Verify all eight combinations,
 keyboard/controller navigation and persistence.
 
 [Implementation plan](../implementation-plans/milestone-1/mod-options-menu/plan.md)
+
+<a id="story-15"></a>
+
+### Story 15 - Enable or disable controller rumble
+
+As an Oddysee player using a gamepad, I want to feel gameplay events through
+controller rumble and be able to turn vibration off.
+
+- A rumble-capable controller responds to gameplay shake when vibration is enabled.
+- Mod Options shows a controller rumble toggle that persists across launches.
+- Turning vibration off stops active motors. A controller without rumble and a
+  missing haptics subsystem do not prevent startup or normal input.
+- Exoddus keeps its existing rumble behavior.
+
+Debug and Release builds passed. The stock Oddysee fixture verified motor commands and disconnect using an SDL virtual controller.
+
+[Implementation and evidence](../implementation-plans/oddysee-gameplay-fixes/plan.md)
 
 ## Dependencies
 

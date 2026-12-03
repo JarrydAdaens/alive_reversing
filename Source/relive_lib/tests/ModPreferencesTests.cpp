@@ -15,6 +15,7 @@ void ExpectPreferences(const AO::ModPreferences& actual, const AO::ModPreference
     EXPECT_EQ(actual.mSacredStoneCheckpoints, expected.mSacredStoneCheckpoints);
     EXPECT_EQ(actual.mSpeechCommandHints, expected.mSpeechCommandHints);
     EXPECT_EQ(actual.mMudokonRescueTracker, expected.mMudokonRescueTracker);
+    EXPECT_EQ(actual.mControllerRumble, expected.mControllerRumble);
 }
 
 class OddyseeModPreferencesTest : public ::testing::Test
@@ -38,7 +39,7 @@ private:
     const GameType mPreviousGame = GetGameType();
 };
 
-TEST_F(OddyseeModPreferencesTest, LegacySettingsEnableAllThree)
+TEST_F(OddyseeModPreferencesTest, LegacySettingsEnableAllOptions)
 {
     ASSERT_TRUE(IniFile::Parse("[Keyboard]\nrun = Left Shift\n").Save(mFs, "relive.ini"));
 
@@ -60,13 +61,14 @@ TEST_F(OddyseeModPreferencesTest, ExplicitFalseSurvivesMissingAndInvalidKeys)
 
 TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
 {
-    for (unsigned int mask = 0; mask < 8; ++mask)
+    for (unsigned int mask = 0; mask < 16; ++mask)
     {
         SCOPED_TRACE(mask);
         const AO::ModPreferences preferences{
             (mask & 1u) != 0,
             (mask & 2u) != 0,
             (mask & 4u) != 0,
+            (mask & 8u) != 0,
         };
 
         {

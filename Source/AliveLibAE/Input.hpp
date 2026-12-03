@@ -175,6 +175,7 @@ public:
     bool IsJoyStickAvailable();
     bool IsJoyStickEnabled() const;
     bool IsGamepadConnected() const;
+    void SetGamepadRumbleEnabled(bool enabled);
     void SetJoyStickEnabled(bool enabled);
 
     // OG Change (ORIGINAL_PS1_BEHAVIOR) - Allow for exiting save menu using controller: while

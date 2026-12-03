@@ -32,6 +32,8 @@ Settings are saved in `relive.ini` in the game data directory:
 
 - `[Control]`, `[Keyboard]`, `[Gamepad]`, `[Alive]`: controller choice and key/button bindings.
   These used to live in `abe2.ini`, which is no longer read.
+- In Oddysee, use **Options > Mod Options > Controller Rumble** to toggle gameplay vibration.
+  The setting is on by default and is saved as `controller_rumble` under `[OddyseeMods]`.
 - `[Display]`: remembered between runs.
   - `renderer`: `sdl3` or `opengl`. Set with `-renderer=` on the command line or by editing
     the file; used from the next start, since the renderer can't change while running.

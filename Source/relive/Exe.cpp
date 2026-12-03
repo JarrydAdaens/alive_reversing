@@ -208,7 +208,7 @@ static void SDL2_Init()
 {
     PrintSDL2Versions(); // Ok to call before init
 
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_HAPTIC | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD))
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD))
     {
         ALIVE_FATAL("SDL2_Init: SDL_Init failed: %s", SDL_GetError());
     }

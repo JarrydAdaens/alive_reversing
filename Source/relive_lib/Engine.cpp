@@ -436,6 +436,8 @@ void Engine::Game_Loop(BaseMap& map)
             break;
         }
 
+        Input().SetGamepadRumbleEnabled(
+            GetGameType() != GameType::eAo || mResMan->GetOddyseeModPreferences().mControllerRumble);
         if (BaseGameObject* pModal = map.GetActiveModal())
         {
             if (mGameSpeakHints)
