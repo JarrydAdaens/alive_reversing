@@ -192,6 +192,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-03, Stockyard rock sack refill.** Named loads now rebuild Oddysee's throwable inventory before capturing the recovery checkpoint. QuikLoad and checkpoint recovery count Abe's held items and restored loose throwables, so missing loose rocks cannot block a sack. A staged diagnostic loaded a byte-identical copy of the reported Stockyard Escape path 3 save, verified three held rocks blocked a fourth, and confirmed Restart Path restored three and the empty-inventory sack dropped its authored one rock. Restarting from a checkpoint with only that loose rock left zero tracked rocks. The normal Windows Debug build and engine tests passed.
 
+- **2026-12-03, Bird Portal and Slog restore errors.** The live fatal dialog reported a missing or mismatched Bird Portal TLV (type 7116). Oddysee now excludes live portals whose source TLV is outside the snapshot path and skips old unresolved portal records. A Slog whose listening target is missing, dead, or the wrong type returns to its idle brain, and new Here Boy commands require a live controlled Slig. The Debug engine suite passed. A gameplay replay of the reported failures remains open.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,

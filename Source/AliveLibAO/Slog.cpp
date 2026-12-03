@@ -1696,20 +1696,17 @@ const eSlogMotions sSlogResponseMotion_4CFCF0[3][10] = {
 
 s16 Slog::Brain_0_ListeningToSlig()
 {
-    if (!mListeningToSligId.IsValid())
-    {
-        ALIVE_FATAL("Slog wants to listen to a slig, but we ain't got one");
-    }
-
-    auto pObj = static_cast<BaseAliveGameObject*>(sObjectIds.Find_Impl(mListeningToSligId));
-    if (!pObj || pObj->GetDead())
+    auto* listener = sObjectIds.Find_Impl(mListeningToSligId);
+    if (!listener || listener->GetDead() || listener->Type() != ReliveTypes::eSlig)
     {
         mAngerLevel = 0;
         mListeningToSligId = Guid{};
         mTargetId = Guid{};
         mBrainState = 1; // Brain_1_Idle ?
+        mNextMotion = eSlogMotions::Motion_0_Idle;
         return 0;
     }
+    auto* pObj = static_cast<BaseAliveGameObject*>(listener);
 
     FP gridScale = ScaleToGridSize(GetSpriteScale());
     FP scaled1Directed = (gridScale * FP_FromInteger(1));
@@ -1978,7 +1975,9 @@ s16 Slog::Brain_1_Idle()
 
     if (mListener.LastEventChanged(*gEventSystem))
     {
-        if (gEventSystem->mLastEvent == GameSpeakEvents::eSlig_HereBoy)
+        if (gEventSystem->mLastEvent == GameSpeakEvents::eSlig_HereBoy
+            && sControlledCharacter && !sControlledCharacter->GetDead()
+            && sControlledCharacter->Type() == ReliveTypes::eSlig)
         {
             mBrainState = 0; // Brain_0_ListeningToSlig ?
             mTargetId = Guid{};
@@ -2191,7 +2190,9 @@ s16 Slog::Brain_2_ChasingAbe()
     {
         if (mListener.LastEventChanged(*gEventSystem))
         {
-            if (gEventSystem->mLastEvent == GameSpeakEvents::eSlig_HereBoy)
+            if (gEventSystem->mLastEvent == GameSpeakEvents::eSlig_HereBoy
+                && sControlledCharacter && !sControlledCharacter->GetDead()
+                && sControlledCharacter->Type() == ReliveTypes::eSlig)
             {
                 // Listen to slig
                 mBrainState = 0; // Brain_0_ListeningToSlig ?
