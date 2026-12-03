@@ -754,18 +754,18 @@ void BirdPortal::KillTerminators()
 
 void BirdPortal::VGetSaveState(SerializedObjectData& pSaveBuffer)
 {
-    BirdPortalSaveState data = {};
-
-    s16 numMudsForShrykull = 0;
-    auto pTlv = mMap.TLV_From_Offset_Lvl_Cam(mTlvInfo).GetTlv<relive::Path_BirdPortal>();
-    if (pTlv)
+    auto portalTlv = mMap.TLV_From_Offset_Lvl_Cam(mTlvInfo);
+    if (!portalTlv.GetTlv() || portalTlv.GetTlv()->mTlvType != ReliveTypes::eBirdPortal)
     {
-        numMudsForShrykull = pTlv->mMudCountForShrykull;
+        // A travelling portal can outlive its source path while Abe exits.
+        return;
     }
 
+    BirdPortalSaveState data = {};
+    const auto* pTlv = portalTlv.GetTlv<relive::Path_BirdPortal>();
     data.mTlvInfo = mTlvInfo;
     data.mState = mState;
-    data.mMudCountForShrykull = static_cast<u8>(numMudsForShrykull - mMudCountForShrykull);
+    data.mMudCountForShrykull = static_cast<u8>(pTlv->mMudCountForShrykull - mMudCountForShrykull);
 
     pSaveBuffer.Write(data);
 }
@@ -774,7 +774,12 @@ void BirdPortal::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceMana
 {
     const auto pSaveState = pBuffer.ReadTmpPtr<BirdPortalSaveState>();
     auto tlvIterator = map.TLV_From_Offset_Lvl_Cam(pSaveState->mTlvInfo);
-    auto pTlv = tlvIterator.GetTlvChecked<relive::Path_BirdPortal>(ReliveTypes::eBirdPortal);
+    if (!tlvIterator.GetTlv() || tlvIterator.GetTlv()->mTlvType != ReliveTypes::eBirdPortal)
+    {
+        LOG_WARNING("Skipping saved Oddysee bird portal with no matching map object");
+        return;
+    }
+    auto pTlv = tlvIterator.GetTlv<relive::Path_BirdPortal>();
 
     auto pPortal = relive_new BirdPortal(pTlv, pSaveState->mTlvInfo, resMan, map);
     if (pPortal)
