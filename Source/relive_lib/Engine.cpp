@@ -59,6 +59,8 @@
 #include "../relive_lib/PsxDisplay.hpp"
 #include "../AliveLibAO/Map.hpp"
 #include "../AliveLibAO/GameSpeak.hpp"
+#include "../AliveLibAO/QuikSave.hpp"
+#include "../AliveLibAO/SaveGame.hpp"
 #include "../AliveLibAO/GameSpeakHints.hpp"
 #include "../relive_lib/GameObjects/CheatController.hpp"
 #include "../AliveLibAO/DDCheat.hpp"
@@ -98,6 +100,12 @@ Engine::Engine(GameType gameType, FileSystem& fs, const CommandLineOptions& opti
     mPathReloadEventType = SDL_RegisterEvents(1);
     LOG_INFO("Event base %d", mPathReloadEventType);
 
+    // The editor uses one global endpoint. Test games must not compete for it or
+    // accept live edits to the staged paths.
+    if (mOptions.mOddyseeTestModsEnabled)
+    {
+        return;
+    }
     mIpcInterface = relive::MakeIpcInterface();
     mIpcInterface->Listen([this](relive::PacketTypes packetType, const std::vector<unsigned char>& buffer)
     {
@@ -395,6 +403,7 @@ void Engine::Game_Loop(BaseMap& map)
 {
     mFrameStage = FrameStage::eBegin;
     mPauseMenuObjectFound = false;
+    bool reportOddyseeStartup = mOptions.mOddyseeTestModsEnabled.has_value();
     while (!gBaseGameObjects->IsEmpty())
     {
         // Anything the resource manager loads can load in the background, and this is the only
@@ -461,6 +470,25 @@ void Engine::Game_Loop(BaseMap& map)
         // Only between frames, so a reload can't pull objects out from under one
         if (mFrameStage == FrameStage::eBegin && !map.DirectCameraChangePending())
         {
+            if (reportOddyseeStartup && map.mCamState == BaseMap::CamChangeStates::eInactive_0)
+            {
+                reportOddyseeStartup = false;
+                mResMan->RecordOddyseeTestState("startup", static_cast<s16>(map.mCurrentLevel),
+                    map.mCurrentPath, map.mCurrentCamera, AO::QuikSave::HasCheckpoint());
+                if (mOptions.mOddyseeTestRestore)
+                {
+                    if (!AO::gPauseMenu)
+                    {
+                        AO::gPauseMenu = relive_new AO::PauseMenu(*mResMan, map);
+                    }
+                    if (!AO::SaveGame::LoadFromFile("harness-fixture", map))
+                    {
+                        mResMan->RecordOddyseeTestState("fixture_load_failed", static_cast<s16>(map.mCurrentLevel),
+                            map.mCurrentPath, map.mCurrentCamera, AO::QuikSave::HasCheckpoint());
+                        break;
+                    }
+                }
+            }
             for (const std::string& pathJsonFileName : mSys->TakePathReloadRequests())
             {
                 map.ReloadPathJsonRequest(pathJsonFileName);
@@ -843,7 +871,7 @@ void Engine::Init()
         activeModPath = modsDir.Append(pMod->mDirectory).GetPath();
     }
 
-    mResMan = std::make_unique<ResourceManagerWrapper>(mFs, activeModPath);
+    mResMan = std::make_unique<ResourceManagerWrapper>(mFs, activeModPath, mOptions.mOddyseeTestModsEnabled);
     mResMan->SetDebugLoadDelay(mOptions.mSlowLoadMs);
 
     gPsxDisplay.Init(*mResMan);

@@ -19,20 +19,25 @@
 #include <FatalError.hpp>
 #include <string>
 #include <chrono>
+#include <fstream>
 #include <thread>
 #include "IniFile.hpp"
 #include "../AliveLibAO/SacredStoneArt.hpp"
 
 std::atomic<u32> UniqueResId::mGlobalId{1};
 
-ResourceManagerWrapper::ResourceManagerWrapper(FileSystem& fs, const std::string& modPath)
+ResourceManagerWrapper::ResourceManagerWrapper(FileSystem& fs, const std::string& modPath,
+                                               std::optional<bool> oddyseeTestModsEnabled)
     : mFs(fs)
     , mThreadPool(std::make_unique<ThreadPool>())
+    , mOddyseeTestModsEnabled(oddyseeTestModsEnabled)
 {
     AddSearchPaths(modPath);
     if (GetGameType() == GameType::eAo)
     {
-        mOddyseeModPreferences = AO::ModPreferences::FromIni(LoadSettingsIni());
+        mOddyseeModPreferences = mOddyseeTestModsEnabled
+            ? AO::ModPreferences::ForTestProfile(*mOddyseeTestModsEnabled)
+            : AO::ModPreferences::FromIni(LoadSettingsIni());
     }
 }
 
@@ -51,9 +56,43 @@ bool ResourceManagerWrapper::SaveSettingsIni(const IniFile& ini)
     return ini.Save(mFs, kSettingsIniPath);
 }
 
+void ResourceManagerWrapper::RecordOddyseeTestState(const char* event, s16 level, s16 path, s16 camera, bool checkpoint) const
+{
+    if (!mOddyseeTestModsEnabled)
+    {
+        return;
+    }
+
+    IniFile ini;
+    GetOddyseeModPreferences().WriteTo(ini);
+    nlohmann::json mods = nlohmann::json::object();
+    for (const auto& entry : ini.FindSection(AO::ModPreferences::kIniSection)->mEntries)
+    {
+        mods[entry.mKey] = (entry.mValue == "true");
+    }
+    mods["manual_quiksave"] = AllowsOddyseeManualQuikSave();
+
+    const nlohmann::json report = {
+        {"schema", 1},
+        {"event", event},
+        {"profile", *mOddyseeTestModsEnabled ? "all-mods" : "vanilla"},
+        {"level", level},
+        {"path", path},
+        {"camera", camera},
+        {"checkpoint", checkpoint},
+        {"mods", mods},
+    };
+    std::ofstream output("ao-test-state.jsonl", std::ios::app);
+    output << report.dump() << std::endl;
+    if (!output)
+    {
+        LOG_ERROR("Could not write ao-test-state.jsonl");
+    }
+}
+
 bool ResourceManagerWrapper::SaveOddyseeModPreferences(const AO::ModPreferences& preferences)
 {
-    if (GetGameType() != GameType::eAo)
+    if (GetGameType() != GameType::eAo || mOddyseeTestModsEnabled)
     {
         return false;
     }

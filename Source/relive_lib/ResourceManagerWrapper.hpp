@@ -2,6 +2,7 @@
 
 #include "AnimResources.hpp"
 #include "../AliveLibAO/ModPreferences.hpp"
+#include <optional>
 #include <mutex>
 #include <condition_variable>
 #include <set>
@@ -217,7 +218,8 @@ enum class LoadingIcon
 class ResourceManagerWrapper final
 {
 public:
-    ResourceManagerWrapper(FileSystem& fs, const std::string& modPath);
+    ResourceManagerWrapper(FileSystem& fs, const std::string& modPath,
+                           std::optional<bool> oddyseeTestModsEnabled = std::nullopt);
 
     // The user's settings - input bindings and display settings - in relive.ini in the game
     // directory (not looked up through the search paths).
@@ -232,6 +234,13 @@ public:
     {
         return mOddyseeModPreferences;
     }
+
+    bool AllowsOddyseeManualQuikSave() const
+    {
+        return mOddyseeTestModsEnabled.value_or(true);
+    }
+
+    void RecordOddyseeTestState(const char* event, s16 level, s16 path, s16 camera, bool checkpoint) const;
 
     // Merge into the latest ini and update the live values once saved.
     bool SaveOddyseeModPreferences(const AO::ModPreferences& preferences);
@@ -419,6 +428,7 @@ private:
 
     static constexpr const char* kSettingsIniPath = "relive.ini";
     AO::ModPreferences mOddyseeModPreferences;
+    const std::optional<bool> mOddyseeTestModsEnabled;
 
     struct MissingResourceReport final
     {

@@ -1,0 +1,156 @@
+{
+  "checked": {
+    "artifact_identity": "1bc9bfa7f13b22f1f2136cd66a2a61e587f74e72b0b435ff529edf2bc883a5ae",
+    "base": "8681b6d4879301d549ec34dc7bf7098f6569cc66",
+    "diff_identity": "ec6888361461e863b965c4bd739cd18b3acb50863282c18e5fe8c7082d005405",
+    "files": {
+      "Source/AliveLibAO/Abe.cpp": {
+        "kind": "file",
+        "sha256": "4d9104dddb4b55859144e9bfe8699b4a7336872d5f16b4b798deaed1a557abf4"
+      },
+      "harness/oddysee-gameplay/README.md": {
+        "kind": "file",
+        "sha256": "853eb6f80a685a1a5f929fbb782cd2f6bf2064cd8f570cb22ac7a5f87ade8a13"
+      },
+      "harness/oddysee-gameplay/evidence/paramonia/AO-PARAMONIA-001.md": {
+        "kind": "file",
+        "sha256": "0f65130f6a150edba493c1d9f6e6a35927a08a088e87d41e4bdcf0fa28ee9fcc"
+      },
+      "harness/oddysee-gameplay/timed_mine.py": {
+        "kind": "file",
+        "sha256": "e30f04a2b844565c94fa27354fef5e9c11acaf29b37374ac8ec94dbc691aeeea"
+      },
+      "harness/oddysee-gameplay/timed_mine_fixture.hpp": {
+        "kind": "file",
+        "sha256": "3eac655d4ece1ae4584bf212f980f634cc9b77a35cea109c49f32805ad49723f"
+      }
+    },
+    "head": "8681b6d4879301d549ec34dc7bf7098f6569cc66"
+  },
+  "commit_authority": "User authorized local story commits and invoked commit-log --commit for H1",
+  "commit_policy": "single",
+  "decisions": [
+    "H1 uses the independently reproduced Paramonia defect. The owner report is a blocked sibling case because its location and trigger are unknown.",
+    "Both runs used the all-mods profile and synthetic SDL scancodes through the keyboard mapping path. The disposable diagnostic used patched source during compilation with exact restoration, the existing build cache, immutable binaries and separate data directories."
+  ],
+  "delivery": {
+    "artifact_identity": "caf0e51a24d1b7ad8d3cce90b447a57cfa260a09d28f663cbd4318712faa9296",
+    "base": "8681b6d4879301d549ec34dc7bf7098f6569cc66",
+    "committed_files": {
+      "Source/AliveLibAO/Abe.cpp": {
+        "git_blob": "cd5accb0bc197351bab2cac90e87ebc716796663",
+        "kind": "file"
+      },
+      "context/_boss-runs/milestone-2-gameplay-harness/briefing.md": {
+        "git_blob": "4906af2219d17cdfd5ff9c713007defd24fe68c4",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "450f818525d6a0a61713c53a1a259eee6e522012",
+        "kind": "file"
+      },
+      "harness/oddysee-gameplay/README.md": {
+        "git_blob": "5fc72eb50a8f1fd3be192db71f230997d53e7905",
+        "kind": "file"
+      },
+      "harness/oddysee-gameplay/evidence/paramonia/AO-PARAMONIA-001.md": {
+        "git_blob": "940d26fc31f3d1de771fc1ea63e5e249f0fbf936",
+        "kind": "file"
+      },
+      "harness/oddysee-gameplay/timed_mine.py": {
+        "git_blob": "5db48d8f3d1f34ac124782a32c0a96807517b47e",
+        "kind": "file"
+      },
+      "harness/oddysee-gameplay/timed_mine_fixture.hpp": {
+        "git_blob": "96ca05ea03b5798af2e46d6bd727e1868a67aaee",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "939d74c22b0ce69027770b66a73f5a326a35b2bb48c3619c7c893c1f61374ff7",
+    "files": {
+      "Source/AliveLibAO/Abe.cpp": {
+        "kind": "file",
+        "sha256": "4d9104dddb4b55859144e9bfe8699b4a7336872d5f16b4b798deaed1a557abf4"
+      },
+      "context/_boss-runs/milestone-2-gameplay-harness/briefing.md": {
+        "kind": "file",
+        "sha256": "94c12e9ce6417419dd70d35f755c7abaf8aeaa322d4cd1fb72840397a774fe77"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "f4c7a5c9794d86784006878cb1683cb75d1fbafc7443852d4d7d1b445ccd34b9"
+      },
+      "harness/oddysee-gameplay/README.md": {
+        "kind": "file",
+        "sha256": "853eb6f80a685a1a5f929fbb782cd2f6bf2064cd8f570cb22ac7a5f87ade8a13"
+      },
+      "harness/oddysee-gameplay/evidence/paramonia/AO-PARAMONIA-001.md": {
+        "kind": "file",
+        "sha256": "0f65130f6a150edba493c1d9f6e6a35927a08a088e87d41e4bdcf0fa28ee9fcc"
+      },
+      "harness/oddysee-gameplay/timed_mine.py": {
+        "kind": "file",
+        "sha256": "e30f04a2b844565c94fa27354fef5e9c11acaf29b37374ac8ec94dbc691aeeea"
+      },
+      "harness/oddysee-gameplay/timed_mine_fixture.hpp": {
+        "kind": "file",
+        "sha256": "3eac655d4ece1ae4584bf212f980f634cc9b77a35cea109c49f32805ad49723f"
+      }
+    },
+    "head": "8681b6d4879301d549ec34dc7bf7098f6569cc66"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "1bc9bfa7f13b22f1f2136cd66a2a61e587f74e72b0b435ff529edf2bc883a5ae",
+        "command": "python -B harness/oddysee-gameplay/timed_mine.py observe <baseline-exe> <stock-AO> <trusted-conversion> <fixture-template> --expected failed",
+        "details": "Recorded the expected fatal type mismatch on the authored Paramonia mine and retained the last rendered frame. Report 16a61686b60cb20234477ed1940c0ee72587cd639a7fe44233f602527093847e.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "1bc9bfa7f13b22f1f2136cd66a2a61e587f74e72b0b435ff529edf2bc883a5ae",
+        "command": "python -B harness/oddysee-gameplay/timed_mine.py observe <candidate-exe> <stock-AO> <trusted-conversion> <fixture-template>",
+        "details": "Same setup and inputs through contact. Mine armed, exploded on schedule, and Abe continued into the preceding camera. The original report stayed blocked independently. Report 11dcd206c423fcf8aab3f8189c73570ad1da68392beab18179bb60e0ee912171.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "1bc9bfa7f13b22f1f2136cd66a2a61e587f74e72b0b435ff529edf2bc883a5ae",
+        "command": "python - (read-only SHA-256 and Paramonia result verification)",
+        "details": "Verified both reports and their captured artifacts, matched stock input, fixture, SDL3 and pre-contact frame, and matched the source and clean build to the evidence. Parsed the Python observer.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "1bc9bfa7f13b22f1f2136cd66a2a61e587f74e72b0b435ff529edf2bc883a5ae",
+        "command": "ctest --test-dir build -C Debug -R '^relive_lib_tests$' --output-on-failure",
+        "details": "1/1 CTest entries passed on the active worktree.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "1bc9bfa7f13b22f1f2136cd66a2a61e587f74e72b0b435ff529edf2bc883a5ae",
+        "command": "git diff --check",
+        "details": "Passed.",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "H1 uses the independently reproduced Paramonia defect. The owner report is a blocked sibling case because its location and trigger are unknown.",
+      "Both runs used the all-mods profile and synthetic SDL scancodes through the keyboard mapping path. The disposable diagnostic used patched source during compilation with exact restoration, the existing build cache, immutable binaries and separate data directories."
+    ]
+  },
+  "metadata_before": {
+    "context/_boss-runs/milestone-2-gameplay-harness/briefing.md": {
+      "kind": "file",
+      "sha256": "a5ea6d7826c0f428b7eb284791983a83a998082be9bbe852bbafd1de4d7065d2"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "000231230452a4acd88a050e4eb7c2ef7015c07fb6e9a06a4488386755b70148"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-2-gameplay-harness/h1.json",
+  "repo": "D:\\Games\\ai-game-projects\\alive_reversing-beta",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#h1",
+  "transaction_id": "de954df5583d4991ad76c1c2015775c4"
+}

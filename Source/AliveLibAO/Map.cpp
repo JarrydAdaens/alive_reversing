@@ -624,6 +624,7 @@ const relive::Path_ContinuePoint* Map::FindSacredStoneContact(FP_Point before, c
 
 void Map::FinishLoadCamera()
 {
+    const bool restoredNamedSave = mPendingNamedSave != nullptr;
     const s16 old_current_path = mLoadCameraPrevPath;
     const EReliveLevelIds old_current_level = mLoadCameraPrevLevel;
 
@@ -712,6 +713,11 @@ void Map::FinishLoadCamera()
         {
             relive_new CameraSwapper(mCurrentCameras[0]->mCamRes, mResourceManager, *this, mCameraSwapEffect, 184, 120);
         }
+    }
+    if (restoredNamedSave)
+    {
+        mResourceManager.RecordOddyseeTestState("named_restore", static_cast<s16>(mCurrentLevel),
+            mCurrentPath, mCurrentCamera, QuikSave::HasCheckpoint());
     }
 }
 

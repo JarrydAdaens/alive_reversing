@@ -42,6 +42,23 @@ CommandLineOptions CommandLineOptions::Parse(const CommandLineParser& clp)
     options.mGame = ParseGame(clp);
     options.mModName = clp.GetValue("-mod").value_or("");
 
+    if (clp.Has("-ao_test_profile"))
+    {
+        const auto profile = clp.GetValue("-ao_test_profile");
+        if (profile == "vanilla" || profile == "all-mods")
+        {
+            options.mOddyseeTestModsEnabled = profile == "all-mods";
+        }
+        options.mInvalidOddyseeTestOptions = !options.mOddyseeTestModsEnabled.has_value()
+            || options.mGame != GameType::eAo || !options.mModName.empty();
+    }
+    options.mOddyseeTestRestore = clp.HasSwitch("-ao_test_restore");
+    if (clp.Has("-ao_test_restore"))
+    {
+        options.mInvalidOddyseeTestOptions |= !options.mOddyseeTestRestore
+            || !options.mOddyseeTestModsEnabled.has_value() || clp.Has("-record") || clp.Has("-play");
+    }
+
     options.mDdCheat = clp.HasSwitch("-ddcheat") || clp.HasSwitch("-it_is_me_your_father");
     options.mShowFps = clp.HasSwitch("-ddfps") || clp.HasSwitch("-show_fps") || clp.HasSwitch("-showfps");
     options.mNoFrameSkip = clp.HasSwitch("-ddnoskip");
@@ -122,5 +139,9 @@ const char* CommandLineOptions::Usage()
            "  -record=<file>              Record this session\n"
            "  -flush                      With -record, write to disk straight away\n"
            "  -play=<file>                Play back a recording, stopping if it desyncs\n"
-           "  -ignore_desyncs             With -play, keep going after a desync\n";
+           "  -ignore_desyncs             With -play, keep going after a desync\n"
+           "\n"
+           "Oddysee gameplay harness (use a staged data directory):\n"
+           "  -ao_test_profile=<profile>  Lock built-in mods to vanilla or all-mods\n"
+           "  -ao_test_restore            Load the named save harness-fixture in fixture mode\n";
 }

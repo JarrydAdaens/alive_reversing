@@ -59,6 +59,9 @@ Read the [active milestone](context/milestones/milestone-1.md) for the quick sav
 and quick load story, its status, and the linked implementation plan. See the
 [Agentic Rails guide](AGENTIC_RAILS_README.MD) for optional templates and references.
 
+For a Milestone 2 campaign or changes to gameplay profile setup or save
+isolation, use the [Oddysee gameplay verifier](harness/oddysee-gameplay/README.md).
+
 The engine uses C++17, CMake, and SDL3. Add project process when the work or user calls for it.
 
 Before choosing a branch for fork work, syncing upstream, or publishing a branch,

@@ -119,23 +119,24 @@ enum class PauseOption : s16
     eQuit
 };
 
-static bool PauseOptionEnabled(PauseOption option)
+static bool PauseOptionEnabled(PauseOption option, bool manualQuikSave)
 {
     switch (option)
     {
-        case PauseOption::eQuikLoad: return QuikSave::HasManualSave();
+        case PauseOption::eQuikSave: return manualQuikSave;
+        case PauseOption::eQuikLoad: return manualQuikSave && QuikSave::HasManualSave();
         case PauseOption::eRestartPath: return QuikSave::HasCheckpoint();
         default: return true;
     }
 }
 
-static s16 MovePauseSelection(s16 selection, s16 direction)
+static s16 MovePauseSelection(s16 selection, s16 direction, bool manualQuikSave)
 {
     constexpr s16 optionCount = static_cast<s16>(PauseOption::eQuit) + 1;
     do
     {
         selection = static_cast<s16>((selection + direction + optionCount) % optionCount);
-    } while (!PauseOptionEnabled(static_cast<PauseOption>(selection)));
+    } while (!PauseOptionEnabled(static_cast<PauseOption>(selection), manualQuikSave));
     return selection;
 }
 
@@ -200,7 +201,12 @@ void PauseMenu::UpdateGamepadSave()
 
 void PauseMenu::VUpdate()
 {
-    if (QuikSave::CanUseQuikSave(mMap))
+    if (!mResMan.AllowsOddyseeManualQuikSave())
+    {
+        gQuicksave_SaveNextFrame = false;
+        gQuicksave_LoadNextFrame = false;
+    }
+    else if (QuikSave::CanUseQuikSave(mMap))
     {
         if (gQuicksave_SaveNextFrame)
         {
@@ -283,13 +289,13 @@ ModalState PauseMenu::VModalUpdate()
         {
             if (Input().IsAnyPressed(InputCommands::eCheatMode | InputCommands::eDown))
             {
-                field_124 = MovePauseSelection(field_124, 1);
+                field_124 = MovePauseSelection(field_124, 1, mResMan.AllowsOddyseeManualQuikSave());
                 SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
             }
 
             if (Input().IsAnyPressed(InputCommands::eUp))
             {
-                field_124 = MovePauseSelection(field_124, -1);
+                field_124 = MovePauseSelection(field_124, -1, mResMan.AllowsOddyseeManualQuikSave());
                 SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
             }
 
@@ -777,7 +783,7 @@ void PauseMenu::DrawEntries(OrderingTable& ot, const PauseEntry* entry, s16 sele
         {
             clampedFontWidth = entry[entryId].x;
         }
-        const bool disabled = entry == kPauseEntries && !PauseOptionEnabled(static_cast<PauseOption>(entryId));
+        const bool disabled = entry == kPauseEntries && !PauseOptionEnabled(static_cast<PauseOption>(entryId), mResMan.AllowsOddyseeManualQuikSave());
         polyOffset = field_E4_font.DrawString(
             ot,
             formattedString,

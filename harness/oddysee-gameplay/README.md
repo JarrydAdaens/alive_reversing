@@ -1,0 +1,120 @@
+---
+name: oddysee-gameplay
+description: Verify isolated gameplay test profiles and named restoration in Windows Oddysee.
+metadata:
+  version: "1.0"
+  owner: "Jarryd Adaens"
+  repo: "alive_reversing"
+---
+
+# Oddysee gameplay harness
+
+This verifier runs two staged copies of Abe's Oddysee using the same executable
+and source data. It checks the effective mod settings both at launch and after a
+real named-save restore.
+
+## Trigger
+
+Run before a Milestone 2 campaign and after changes to profile initialization or
+save isolation. See [Milestone 2](../../context/milestones/milestone-2.md#h0)
+for scope and acceptance.
+
+## Contract
+
+From the repository root on Windows, substitute local paths and the fixture's
+expected engine level, path and camera IDs.
+
+```powershell
+python harness/oddysee-gameplay/run.py --game-data 'D:/path/to/stock/ao' --fixture 'D:/path/to/test-save.sav' --expect-camera 2016 20 6
+```
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Both launches and named restores matched the expected location, checkpoint and effective settings while both processes were alive. |
+| 1 | A comparison failed, a game exited early, or runtime evidence missed its deadline. |
+| 2 | Missing or invalid command-line arguments. |
+| 3 | A required file, tool or usable input was unavailable, or process cleanup failed. |
+| 130 | Interrupted. |
+
+The command prints one `PASS` or `FAIL` line and writes
+`runs/<id>/report.json`. JSON includes revision and tracked-diff hash at launch,
+executable and beside-executable DLL hashes, stock asset hashes, fixture hash,
+process IDs and observed game events. The executable hash identifies the
+supplied build. Rebuild immediately before the check if the intended source and
+binary need to match. Live engine records are in `ao-test-state.jsonl` under each
+stage. The named restore is fixture coverage.
+
+## Setup
+
+- Build the executable and place the matching SDL3 DLL beside it. Python 3.11 or
+  later, PowerShell and the original Windows Oddysee level/movie data are required.
+- Supply an existing disposable named save in retail `.sav` or native `.json`
+  format. The verifier copies it under a fixed fixture name. Use an independently
+  established destination camera so an unexpected restore fails.
+- The two stages are new directories created under the system temporary
+  directory or the supplied `--stage-root`. The command defaults to the rendered
+  SDL backend. Any override from `SDL_VIDEODRIVER` is recorded. Offscreen runs
+  provide only process and state evidence.
+- `--converted-from` optionally seeds a stage from a trusted completed stock
+  conversion. The original level and movie inputs must have matching hashes.
+  The verifier copies and hashes only its `relive_data/ao` tree. Use an untouched
+  conversion if the result needs to establish stock gameplay. A previous
+  converted tree may contain edited paths even when raw files match.
+- Each process starts with opposite on-disk settings to exercise the runtime
+  override and keeps its own settings, data, fixture and logs. The verifier checks
+  their integrity and terminates its two owned processes after collecting
+  evidence. Stage directories are retained for diagnosis. Remove the individual
+  stage directories after preserving any evidence you need. Runtime data stays
+  outside Git.
+
+## Self-test
+
+```powershell
+python harness/oddysee-gameplay/run.py --self-test
+```
+
+Checks partial event writes, mismatched profiles and unexpected restored cameras
+without launching the game.
+
+## Seam
+
+`config.json` holds the process timeout and poll interval. The game exports
+`startup` and `named_restore` records for explicit AO test profiles. The engine
+locks the effective built-in preferences, turns off manual QuikSave in vanilla,
+and disables the global editor endpoint in both test profiles. Named saves and
+automatic checkpoints remain available. The probe uses the production name
+loader and creates a normal pause object for the loaded game. Sessions started
+through the regular entry point use their existing preferences and QuikSave
+behavior. External fan mods selected through `-mod` are a separate content path.
+
+## Reuse map
+
+| Facility | Source and finding |
+| --- | --- |
+| Existing staging | [StagePlaytest.ps1](../../Scripts/StagePlaytest.ps1) copies only stock level and movie files into a newly allocated directory. Optional StageRoot allows staging on a larger drive. |
+| Settings and restore | [ModPreferences.cpp](../../Source/AliveLibAO/ModPreferences.cpp) maps all four built-in preference fields to INI keys. [QuikSave.cpp](../../Source/AliveLibAO/QuikSave.cpp) exposes the separate manual slot and checkpoint operations. [Map.cpp](../../Source/AliveLibAO/Map.cpp) finalizes named restoration and captures the resulting checkpoint. |
+| Frame and input | [Engine.cpp](../../Source/relive_lib/Engine.cpp) pumps SDL events in the outer loop and has a resumable RunFrame path for loading and modal updates. [BaseGameAutoPlayer.cpp](../../Source/relive_lib/BaseGameAutoPlayer.cpp) records mapped pad actions, sync points, RNG, events, and object-state comparisons. A mapped input recording needs separate coverage of the OS and control-mapping path. |
+| Native recording assets | [RunPlaybacks.py](../../Scripts/RunPlaybacks.py) expects a locally supplied full.ao and uses older launch options. The active worktree and retained build outputs contained no native .ao/.rec recording during H0. The game's converted attract demos supply inputs plus save starts and have different scope and provenance. |
+| Retained fixtures | The [QuikSave execution record](../../context/implementation-plans/milestone-1/oddysee-quiksave/plan.md#evidence-and-execution-record) describes prior tailored lift, visibility and Stockyard rock-sack checks. The local build retains the disposable Story 1 retail terminal fixture used for H0. A dedicated bomb reproduction and other fixture starts need their own evidence. |
+| Upstream automation | The pinned [bot run guide](https://github.com/MrSapps/alive_reversing/blob/4da137865efc30af780fb42e1de8d38a2543a8b6/Source/Tools/bot_runs/README.md) and [bot design](https://github.com/MrSapps/alive_reversing/blob/4da137865efc30af780fb42e1de8d38a2543a8b6/Source/relive_lib/Bot/BOT_DESIGN.md) show scripted launch, explicit spawn/seed, input/replay files and reports. The AO RuptureFarms example stalls near the start. Its state-reading and rewind decisions are appropriate reuse leads for instrumented runs. The required first black-box playthrough still needs audiovisual control. |
+
+## Paramonia timed-mine regression
+
+Build a disposable observer with the active Windows Debug build configured.
+The CMake wrapper temporarily adds the fixture and relaxes keyboard focus for
+its synthetic SDL presses. It verifies or restores the original source bytes
+before exiting. Use it while the named source files are idle. Rebuild the regular
+executable after creating the disposable binary.
+
+```powershell
+python -B harness/oddysee-gameplay/timed_mine.py build "$env:TEMP/relive-paramonia-candidate"
+python -B harness/oddysee-gameplay/timed_mine.py observe "$env:TEMP/relive-paramonia-candidate/relive.exe" '<stock AO data>' '<trusted converted AO stage>' 'build/milestone-1-outstanding/ao/story1-elum-foot.json'
+```
+
+The fixture template is a local, disposable named-save asset. The observer
+builds a separate Paramonia starting position from it. Each run has its own
+stage, log, input trace, raw framebuffer and JSON report under the module's
+ignored run directory. Supply `--expected failed` when running a known failing
+baseline to require the recorded exact type mismatch. A missing asset or result
+makes the case inconclusive. See [AO-PARAMONIA-001](evidence/paramonia/AO-PARAMONIA-001.md)
+for the observed baseline and candidate.

@@ -295,6 +295,17 @@ static void __attribute__((constructor)) FixCWD()
 s32 main(s32 argc, char_type** argv)
 {
     const CommandLineOptions options = CommandLineOptions::Parse(CommandLineParser(argc, argv));
+    if (options.mInvalidOddyseeTestOptions)
+    {
+        fputs("Invalid Oddysee harness options. See -help.\n", stderr);
+        return 2;
+    }
+    FileSystem fs;
+    if (options.mOddyseeTestModsEnabled && !CheckRequiredGameFilesExist(fs, GameType::eAo, false))
+    {
+        fputs("Oddysee harness requires staged AO data.\n", stderr);
+        return 2;
+    }
     if (options.mShowHelp)
     {
         printf("%s", CommandLineOptions::Usage());
@@ -307,18 +318,24 @@ s32 main(s32 argc, char_type** argv)
 
   Install_Crash_Handler();
 #if _WIN32
-    ::AllocConsole();
-    ::freopen("CONOUT$", "w", stdout);
-    ::SetConsoleTitleA("Debug Console");
-    ::SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_RED);
-    RedirectIoStream(true);
+    if (!options.mOddyseeTestModsEnabled)
+    {
+        ::AllocConsole();
+        ::freopen("CONOUT$", "w", stdout);
+        ::SetConsoleTitleA("Debug Console");
+        ::SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_RED);
+        RedirectIoStream(true);
+    }
+    else
+    {
+        // Keep the supervisor's inherited output and write it before a crash or cancellation.
+        setvbuf(stdout, nullptr, _IONBF, 0);
+    }
 
 #endif
     LOG_INFO("Relive: %s", Window::BuildAndBitnessString().c_str());
 
     SDL2_Init();
-
-    FileSystem fs;
 
     GameType gameToRun = options.mGame.value_or(GameType::eAe);
 
