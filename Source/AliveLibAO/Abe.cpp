@@ -66,7 +66,6 @@
 #include "Path.hpp"
 #include "../relive_lib/data_conversion/PathTlvsAO.hpp"
 #include "GameEnderController.hpp"
-#include "UXB.hpp"
 
 namespace AO {
 
@@ -8191,11 +8190,12 @@ void Abe::Motion_127_SlapBomb()
 {
     if (gAbe->GetAnimation().GetCurrentFrame() >= 6)
     {
-        auto pUxb = static_cast<UXB*>(sObjectIds.Find(field_15C_pThrowable, ReliveTypes::eUXB));
-        if (pUxb)
+        auto* bomb = sObjectIds.Find_Impl(field_15C_pThrowable);
+        field_15C_pThrowable = Guid{};
+        if (bomb && !bomb->GetDead()
+            && (bomb->Type() == ReliveTypes::eUXB || bomb->Type() == ReliveTypes::eTimedMine))
         {
-            pUxb->VOnAbeInteraction();
-            field_15C_pThrowable = Guid{};
+            static_cast<BaseAnimatedWithPhysicsGameObject*>(bomb)->VOnAbeInteraction();
         }
     }
 
