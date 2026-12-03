@@ -368,7 +368,7 @@ namespace
 #endif
 }
 
-void FileSystem::EnumerateDirectory(const char_type* fileName, FileSystem::TEnumCallBack cb)
+void FileSystem::EnumerateDirectory(const char_type* fileName, const TEnumCallBack& cb)
 {
 #if _WIN32
     WalkFindFirst(fileName, cb, [](const _finddata_t& rec)

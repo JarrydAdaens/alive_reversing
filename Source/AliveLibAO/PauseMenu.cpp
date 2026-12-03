@@ -96,7 +96,9 @@ enum PauseMenuPages
     eSave_1 = 1,
     eControls_2 = 2,
     eQuit_3 = 3,
-    eQuikSaveRelease
+    eQuikSaveRelease,
+    eGamepadSave,
+    eNamedSaveRelease
 };
 
 #if ORIGINAL_PS1_BEHAVIOR
@@ -135,6 +137,65 @@ static s16 MovePauseSelection(s16 selection, s16 direction)
         selection = static_cast<s16>((selection + direction + optionCount) % optionCount);
     } while (!PauseOptionEnabled(static_cast<PauseOption>(selection)));
     return selection;
+}
+
+void PauseMenu::UpdateGamepadSave()
+{
+    if (Input().IsAnyPressed(InputCommands::eBack))
+    {
+        if (mConfirmOverwrite)
+        {
+            mConfirmOverwrite = false;
+        }
+        else
+        {
+            field_126_page = PauseMenuPages::ePause_0;
+        }
+        mGamepadSaveFailed = false;
+        SFX_Play_Pitch(relive::SoundEffects::PossessEffect, 40, 2400);
+        return;
+    }
+
+    if (Input().IsAnyPressed(InputCommands::eUnPause_OrConfirm))
+    {
+        if (mGamepadSaveIndex != 0 && !mConfirmOverwrite)
+        {
+            mConfirmOverwrite = true;
+            return;
+        }
+        if (SaveGame::SaveToFile(mGamepadSaveNames[mGamepadSaveIndex].c_str()))
+        {
+            field_126_page = PauseMenuPages::eNamedSaveRelease;
+            SfxPlayMono(relive::SoundEffects::IngameTransition, 90);
+        }
+        else
+        {
+            mGamepadSaveFailed = true;
+            SfxPlayMono(relive::SoundEffects::ElectricZap, 0);
+        }
+        return;
+    }
+
+    if (mConfirmOverwrite)
+    {
+        return;
+    }
+
+    if (Input().IsAnyPressed(InputCommands::eLeft | InputCommands::eUp) && mGamepadSaveIndex > 0)
+    {
+        --mGamepadSaveIndex;
+    }
+    else if (Input().IsAnyPressed(InputCommands::eRight | InputCommands::eDown)
+             && mGamepadSaveIndex + 1 < mGamepadSaveNames.size())
+    {
+        ++mGamepadSaveIndex;
+    }
+    else
+    {
+        return;
+    }
+    mGamepadSaveFailed = false;
+    SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
 }
 
 void PauseMenu::VUpdate()
@@ -272,6 +333,37 @@ ModalState PauseMenu::VModalUpdate()
                     }
                     case PauseOption::eSave:
                     {
+                        if (Input().IsJoyStickEnabled() && ::Input().IsGamepadConnected())
+                        {
+                            const auto saves = SaveGame::ListNamedSaves(mResMan.mFs);
+                            mGamepadSaveNames.clear();
+                            // Keep the new-save choice first, even with an existing save list.
+                            std::string newName;
+                            for (std::size_t slot = 1;; ++slot)
+                            {
+                                newName = "Save " + std::to_string(slot);
+                                const auto used = std::any_of(saves.begin(), saves.end(), [&](const NamedSave& save)
+                                {
+                                    return _strcmpi(newName.c_str(), save.mName.c_str()) == 0;
+                                });
+                                if (!used)
+                                {
+                                    break;
+                                }
+                            }
+                            mGamepadSaveNames.push_back(std::move(newName));
+                            for (const auto& save : saves)
+                            {
+                                mGamepadSaveNames.push_back(save.mName);
+                            }
+                            mGamepadSaveIndex = 0;
+                            mConfirmOverwrite = false;
+                            mGamepadSaveFailed = false;
+                            field_126_page = PauseMenuPages::eGamepadSave;
+                            SfxPlayMono(relive::SoundEffects::IngameTransition, 90);
+                            break;
+                        }
+
                         field_126_page = PauseMenuPages::eSave_1;
                         field_12C = 0;
                         field_134 = 1;
@@ -348,6 +440,16 @@ ModalState PauseMenu::VModalUpdate()
             }
             break;
         }
+        case PauseMenuPages::eGamepadSave:
+            UpdateGamepadSave();
+            break;
+        case PauseMenuPages::eNamedSaveRelease:
+            if (!Input().IsAnyHeld(InputCommands::eUnPause_OrConfirm))
+            {
+                field_11C = 0;
+                SND_Restart(mMap);
+            }
+            break;
         case PauseMenuPages::eSave_1:
         {
             if (field_12C)
@@ -709,6 +811,30 @@ void PauseMenu::DrawEntries(OrderingTable& ot, const PauseEntry* entry, s16 sele
     ot.Add(Layer::eLayer_Menu_41, pPrim);
 }
 
+void PauseMenu::RenderGamepadSave(OrderingTable& ot)
+{
+    const bool saved = field_126_page == PauseMenuPages::eNamedSaveRelease;
+    const char* title = mGamepadSaveIndex == 0 ? "Create new save" : "Overwrite existing save";
+    if (mConfirmOverwrite)
+    {
+        title = "Confirm overwrite?";
+    }
+    if (saved)
+    {
+        title = "Game saved";
+    }
+
+    const PauseEntry entries[] = {
+        {184, 62, title, 160, 160, 160, 1},
+        {184, 106, mGamepadSaveNames[mGamepadSaveIndex].c_str(), 128, 16, 255, 1},
+        {184, 136, mGamepadSaveFailed ? "Could not save game" : " ", 255, 104, 104, 1},
+        {184, 162, mConfirmOverwrite || saved ? " " : kAO_Left " " kAO_Right " choose save", 160, 160, 160, 1},
+        {184, 192, saved ? " " : kAO_ConfirmContinue " save   " kAO_Esc " back", 160, 160, 160, 1},
+        {},
+    };
+    DrawEntries(ot, entries, -1);
+}
+
 void PauseMenu::VRender(OrderingTable& ot)
 {
     switch (field_126_page)
@@ -792,6 +918,10 @@ void PauseMenu::VRender(OrderingTable& ot)
             DrawEntries(ot, entries, field_124, polyOffset);
             break;
         }
+        case PauseMenuPages::eGamepadSave:
+        case PauseMenuPages::eNamedSaveRelease:
+            RenderGamepadSave(ot);
+            break;
         case PauseMenuPages::eSave_1:
         {
             DrawEntries(ot, &saveEntries_4CDED0[0], -1);

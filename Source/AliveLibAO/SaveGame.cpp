@@ -685,6 +685,57 @@ s16 SaveGame::LoadFromFile(const char_type* name, BaseMap& map)
     return 1;
 }
 
+std::vector<NamedSave> SaveGame::ListNamedSaves(FileSystem& files)
+{
+    std::vector<NamedSave> saves;
+    const auto addSave = [&](std::string_view file, u32 lastWriteTime)
+    {
+        const auto isDemoFile = [file](std::string_view prefix, size_t digitCount, std::string_view suffix)
+        {
+            if (file.size() != prefix.size() + digitCount + suffix.size()
+                || file.substr(0, prefix.size()) != prefix
+                || file.substr(prefix.size() + digitCount) != suffix)
+            {
+                return false;
+            }
+            const auto digits = file.substr(prefix.size(), digitCount);
+            return std::all_of(digits.begin(), digits.end(), [](char digit) { return digit >= '0' && digit <= '9'; });
+        };
+
+        // Older converted data left demo files beside named saves.
+        if (isDemoFile("ATTR", 4, ".SAV.json") || isDemoFile("PLAYBK", 2, ".JOY.json"))
+        {
+            return;
+        }
+
+        std::string name(file.substr(0, file.rfind('.')));
+        if (!IsNamedSaveStem(name))
+        {
+            return;
+        }
+        const auto existing = std::find_if(saves.begin(), saves.end(), [&](const NamedSave& save)
+        {
+            return save.mName == name;
+        });
+        if (existing != saves.end())
+        {
+            existing->mLastWriteTime = std::max(existing->mLastWriteTime, lastWriteTime);
+        }
+        else
+        {
+            saves.push_back({std::move(name), lastWriteTime});
+        }
+    };
+
+    files.EnumerateDirectory("*.json", addSave);
+    files.EnumerateDirectory("*.sav", addSave);
+    std::sort(saves.begin(), saves.end(), [](const NamedSave& left, const NamedSave& right)
+    {
+        return _strcmpi(left.mName.c_str(), right.mName.c_str()) < 0;
+    });
+    return saves;
+}
+
 bool SaveGame::SaveToFile(const char_type* name)
 {
     const std::string stem(name);

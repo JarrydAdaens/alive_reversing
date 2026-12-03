@@ -43,7 +43,14 @@ public:
     Poly_G4 field_158 = {};
 
 private:
+    void UpdateGamepadSave();
+    void RenderGamepadSave(OrderingTable& ot);
+
     RescueTracker mRescueTracker;
+    std::vector<std::string> mGamepadSaveNames;
+    std::size_t mGamepadSaveIndex = 0;
+    bool mConfirmOverwrite = false;
+    bool mGamepadSaveFailed = false;
 };
 
 extern PauseMenu* gPauseMenu;

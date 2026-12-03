@@ -253,11 +253,10 @@ static const MenuButtonInputInfo sLoadInputs[2] = {
 struct SaveName final
 {
     char_type field_0_mName[32];
-    u32 mLastWriteTime;
     char_type mModifiedLabel[24];
 };
 
-SaveName sSaveNames_9F1DD8[128] = {}; // Got more than 128 saves? Hard luck mate
+static std::vector<SaveName> sSaveNames_9F1DD8;
 
 static s16 sDemoPlay = 0;
 u8 gJoyResId = 0;
@@ -1444,56 +1443,15 @@ void Menu::To_Load_Update()
     {
         if (pMenuTrans->field_16_bDone)
         {
-            sSaveIdx = 0;
-            const auto addSave = [](const char_type* filename, u32 lastWriteTime)
-            {
-                const auto file = std::string(filename);
-                const auto isDemoFile = [file = std::string_view(file)](std::string_view prefix, size_t digitCount, std::string_view suffix)
-                {
-                    if (file.size() != prefix.size() + digitCount + suffix.size()
-                        || file.substr(0, prefix.size()) != prefix
-                        || file.substr(prefix.size() + digitCount) != suffix)
-                    {
-                        return false;
-                    }
-                    const auto digits = file.substr(prefix.size(), digitCount);
-                    return std::all_of(digits.begin(), digits.end(), [](char digit) { return digit >= '0' && digit <= '9'; });
-                };
-                // Older converted data left demo files beside the named saves.
-                if (isDemoFile("ATTR", 4, ".SAV.json") || isDemoFile("PLAYBK", 2, ".JOY.json"))
-                {
-                    return;
-                }
-                const auto stem = file.substr(0, file.rfind('.'));
-                if (stem.empty() || stem.size() >= sizeof(SaveName::field_0_mName))
-                {
-                    return;
-                }
-                for (s32 i = 0; i < sSaveIdx; ++i)
-                {
-                    if (stem == sSaveNames_9F1DD8[i].field_0_mName)
-                    {
-                        auto& save = sSaveNames_9F1DD8[i];
-                        save.mLastWriteTime = std::max(save.mLastWriteTime, lastWriteTime);
-                        return;
-                    }
-                }
-                if (sSaveIdx < ALIVE_COUNTOF(sSaveNames_9F1DD8))
-                {
-                    auto& save = sSaveNames_9F1DD8[sSaveIdx++];
-                    std::memcpy(save.field_0_mName, stem.c_str(), stem.size() + 1);
-                    save.mLastWriteTime = lastWriteTime;
-                }
-            };
-            GetResMan().mFs.EnumerateDirectory("*.json", addSave);
-            GetResMan().mFs.EnumerateDirectory("*.sav", addSave);
-            std::sort(sSaveNames_9F1DD8, sSaveNames_9F1DD8 + sSaveIdx, [](const SaveName& left, const SaveName& right) {
-                return _strcmpi(left.field_0_mName, right.field_0_mName) < 0;
-            });
+            const auto saves = SaveGame::ListNamedSaves(GetResMan().mFs);
+            sSaveNames_9F1DD8.resize(saves.size());
+            sSaveIdx = static_cast<s32>(saves.size());
             for (s32 i = 0; i < sSaveIdx; ++i)
             {
                 auto& save = sSaveNames_9F1DD8[i];
-                const auto modified = static_cast<std::time_t>(save.mLastWriteTime);
+                const auto& namedSave = saves[i];
+                std::memcpy(save.field_0_mName, namedSave.mName.c_str(), namedSave.mName.size() + 1);
+                const auto modified = static_cast<std::time_t>(namedSave.mLastWriteTime);
                 const auto* localTime = std::localtime(&modified);
                 if (!localTime || !std::strftime(save.mModifiedLabel, sizeof(save.mModifiedLabel), "%Y-%m-%d %H:%M:%S", localTime))
                 {

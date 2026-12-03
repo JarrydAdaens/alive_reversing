@@ -13,6 +13,7 @@
 #include "Elum.hpp"
 
 class BaseMap;
+class FileSystem;
 
 namespace AO {
 
@@ -100,6 +101,12 @@ struct SaveData final
     std::optional<ModTimeline> mModTimeline;
 };
 
+struct NamedSave final
+{
+    std::string mName;
+    u32 mLastWriteTime;
+};
+
 class SaveGame final
 {
 public:
@@ -111,6 +118,7 @@ public:
     static void RestoreNamedElum(const SaveData& save, BaseMap& map);
     static s16 LoadFromFile(const char_type* name, BaseMap& map);
     static bool SaveToFile(const char_type* name);
+    static std::vector<NamedSave> ListNamedSaves(FileSystem& files);
 
     static s16 GetPathId(s16 pathToFind, s16* outFoundPathRow = nullptr);
 };

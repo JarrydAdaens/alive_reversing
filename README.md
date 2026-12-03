@@ -12,6 +12,10 @@ Abe's Oddysee. See [AGENTS.md](AGENTS.md) for local build and test commands, the
 [branch workflow](context/branch-workflow.md) for upstream integration, and
 [Milestone 1](context/milestones/milestone-1.md) for playtest results and planned work.
 
+With a gamepad, choose **Save** from Oddysee's pause menu to create a new
+numbered save or select an existing save. Overwriting asks for confirmation.
+Named saves are available from the title screen's **Load** menu.
+
 ## Function Keys
 | Key | Name |
 | :-: | :--: |
