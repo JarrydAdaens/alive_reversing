@@ -15,6 +15,10 @@
 #include "DisplaySettings.hpp"
 #include "IniFile.hpp"
 #include "ResourceManagerWrapper.hpp"
+#include "nlohmann/json.hpp"
+#include <cstdlib>
+#include <fstream>
+#include <stdexcept>
 
 static s32 sdl_key_to_win32_vkey(SDL_Scancode key)
 {
@@ -467,7 +471,67 @@ void Sys::DisplaySettingsChanged()
     mResMan.SaveSettingsIni(ini);
 }
 
-void Sys::KeyDownEvent(SDL_Scancode scanCode)
+void Sys::SetReplayInput(const std::string& path)
+{
+    try
+    {
+        std::ifstream file(path, std::ios::binary | std::ios::ate);
+        if (!file || file.tellg() > std::streamoff{4 * 1024 * 1024})
+        {
+            throw std::runtime_error("cannot open input file or it exceeds 4 MiB");
+        }
+        file.seekg(0);
+        const auto input = nlohmann::json::parse(file);
+        const auto& end = input.at("end_step");
+        const auto& keys = input.at("keys");
+        if (!end.is_number_unsigned() || end == 0 || !keys.is_array())
+        {
+            throw std::runtime_error("expected an end_step above zero and a keys array");
+        }
+        mReplayStopStep = end.get<u64>();
+        u64 previousStep = 0;
+        for (const auto& key : keys)
+        {
+            if (!key.is_array() || key.size() != 4 || !key[0].is_number_unsigned()
+                || !key[1].is_number_unsigned() || !key[2].is_boolean() || !key[3].is_number_unsigned())
+            {
+                throw std::runtime_error("expected [step, scancode, down, modifiers]");
+            }
+            const auto step = key[0].get<u64>();
+            const auto code = key[1].get<u64>();
+            const auto modifiers = key[3].get<u64>();
+            if (step == 0 || step < previousStep || step >= mReplayStopStep
+                || code == SDL_SCANCODE_UNKNOWN || code >= SDL_SCANCODE_COUNT || modifiers > 0xffff)
+            {
+                throw std::runtime_error("invalid key order, step, scancode or modifiers");
+            }
+            const u32 type = key[2].get<bool>() ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+            mReplayKeys.push_back({step, {type, static_cast<u32>(code | (modifiers << 16))}});
+            previousStep = step;
+        }
+    }
+    catch (const std::exception& e)
+    {
+        LOG_ERROR("Invalid AO replay input %s: %s", path.c_str(), e.what());
+        std::exit(EXIT_FAILURE);
+    }
+}
+
+void Sys::ApplyKeyEvent(const RecordedEvent& event)
+{
+    if (event.mType == SDL_EVENT_KEY_DOWN)
+    {
+        const auto modifiers = GetGameAutoPlayer().IsHarnessReplay()
+            ? static_cast<SDL_Keymod>(event.mData >> 16) : SDL_GetModState();
+        KeyDownEvent(static_cast<SDL_Scancode>(event.mData & 0xffff), modifiers);
+    }
+    else
+    {
+        KeyUpEvent(static_cast<SDL_Scancode>(event.mData & 0xffff));
+    }
+}
+
+void Sys::KeyDownEvent(SDL_Scancode scanCode, SDL_Keymod modifiers)
 {
 #if ORIGINAL_PS1_BEHAVIOR                          // OG Change - Allow for exiting save menu using controller
     const bool allowTyping = Input().IsSaveMenuOpen(); // Allow typing if save menu is open
@@ -492,7 +556,7 @@ void Sys::KeyDownEvent(SDL_Scancode scanCode)
         {
             sLastPressedKey -= 0x41;
 
-            if (SDL_GetModState() & (SDL_KMOD_SHIFT | SDL_KMOD_CAPS))
+            if (modifiers & (SDL_KMOD_SHIFT | SDL_KMOD_CAPS))
             {
                 sLastPressedKey += 'A';
             }
@@ -506,7 +570,7 @@ void Sys::KeyDownEvent(SDL_Scancode scanCode)
         {
             sLastPressedKey -= VK_NUMPAD0;
             LOG_INFO("%d", sLastPressedKey);
-            if (SDL_GetModState() & (SDL_KMOD_SHIFT) && sLastPressedKey == 1)
+            if ((modifiers & SDL_KMOD_SHIFT) && sLastPressedKey == 1)
             {
                 sLastPressedKey = '!';
             }
@@ -630,15 +694,23 @@ void Sys::QuitEvent(bool isRecordedEvent, bool isRecording, BaseMap* pMap)
 
 Sys::PumpResult Sys::PumpEvents(BaseMap* pMap)
 {
-    GetGameAutoPlayer().SyncPoint(SyncPoints::PumpEventsStart);
+    auto& autoPlayer = GetGameAutoPlayer();
+    autoPlayer.BeginEventPump();
+    if (autoPlayer.TryFinishHarnessReplay(mReplayStopStep && autoPlayer.ReplayStep() == mReplayStopStep))
+    {
+        return PumpResult::eQuit;
+    }
+    autoPlayer.SyncPoint(SyncPoints::PumpEventsStart);
 
     SDL_Event event = {};
-    const bool isRecording = GetGameAutoPlayer().IsRecording();
-    const bool isPlaying = GetGameAutoPlayer().IsPlaying();
+    const bool isRecording = autoPlayer.IsRecording();
+    const bool isPlaying = autoPlayer.IsPlaybackSession();
+    const bool isScripted = mReplayStopStep != 0;
+    const bool isRecorderDisabled = autoPlayer.IsRecorderDisabled();
 
     // Replay any recorded events. None were recorded while the recorder was disabled (e.g.
     // while loading), and reading them then would take them from the wrong place.
-    if (isPlaying && !GetGameAutoPlayer().IsRecorderDisabled())
+    if (autoPlayer.IsPlaying() && !isRecorderDisabled)
     {
         while (GetGameAutoPlayer().PeekNextType() == RecordTypes::EventPoint)
         {
@@ -647,11 +719,8 @@ Sys::PumpResult Sys::PumpEvents(BaseMap* pMap)
             switch (recordedEvent.mType)
             {
                 case SDL_EVENT_KEY_DOWN:
-                    KeyDownEvent(static_cast<SDL_Scancode>(recordedEvent.mData));
-                    break;
-
                 case SDL_EVENT_KEY_UP:
-                    KeyUpEvent(static_cast<SDL_Scancode>(recordedEvent.mData));
+                    ApplyKeyEvent(recordedEvent);
                     break;
 
                 case 0:
@@ -663,6 +732,22 @@ Sys::PumpResult Sys::PumpEvents(BaseMap* pMap)
                 default:
                     ALIVE_FATAL("Unknown event type %d", recordedEvent.mType);
             }
+        }
+    }
+
+    if (isRecording && !isRecorderDisabled)
+    {
+        for (const auto& key : mDeferredKeys)
+        {
+            ApplyKeyEvent(key);
+            autoPlayer.RecordEvent(key);
+        }
+        mDeferredKeys.clear();
+        while (mNextReplayKey < mReplayKeys.size() && mReplayKeys[mNextReplayKey].mStep == autoPlayer.ReplayStep())
+        {
+            const auto& key = mReplayKeys[mNextReplayKey++].mEvent;
+            ApplyKeyEvent(key);
+            autoPlayer.RecordEvent(key);
         }
     }
 
@@ -700,34 +785,25 @@ Sys::PumpResult Sys::PumpEvents(BaseMap* pMap)
         }
 #endif // AUTO_SWITCH_CONTROLLER
 
-        if (event.type == SDL_EVENT_KEY_DOWN)
+        if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP)
         {
-            if (!isPlaying)
+            if (!isPlaying && !isScripted)
             {
-                KeyDownEvent(event.key.scancode);
+                const u32 modifiers = autoPlayer.IsHarnessReplay() ? static_cast<u32>(event.key.mod) << 16 : 0;
+                const RecordedEvent key{event.type, static_cast<u32>(event.key.scancode) | modifiers};
+                if (isRecording && autoPlayer.IsHarnessReplay() && isRecorderDisabled)
+                {
+                    mDeferredKeys.push_back(key);
+                }
+                else
+                {
+                    ApplyKeyEvent(key);
+                    autoPlayer.RecordEvent(key);
+                }
             }
-
-            if (isRecording)
+            else if (isPlaying && autoPlayer.IsHarnessReplay())
             {
-                RecordedEvent recEvent;
-                recEvent.mType = event.type;
-                recEvent.mData = static_cast<u32>(event.key.scancode);
-                GetGameAutoPlayer().RecordEvent(recEvent);
-            }
-        }
-        else if (event.type == SDL_EVENT_KEY_UP)
-        {
-            if (!isPlaying)
-            {
-                KeyUpEvent(event.key.scancode);
-            }
-
-            if (isRecording)
-            {
-                RecordedEvent recEvent;
-                recEvent.mType = event.type;
-                recEvent.mData = static_cast<u32>(event.key.scancode);
-                GetGameAutoPlayer().RecordEvent(recEvent);
+                LOG_INFO("AO replay ignored live key scancode=%d", static_cast<s32>(event.key.scancode));
             }
         }
         else if (event.type == SDL_EVENT_QUIT)
@@ -750,6 +826,7 @@ Sys::PumpResult Sys::PumpEvents(BaseMap* pMap)
             else
             {
                 // Force quit if attempting to close the game during playback
+                autoPlayer.InterruptPlayback();
                 mQuitConfirmed = true;
             }
         }

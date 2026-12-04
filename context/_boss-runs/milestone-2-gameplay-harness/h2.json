@@ -1,0 +1,283 @@
+{
+  "checked": {
+    "artifact_identity": "866248c6d3af34891ed62c2ede935e274a4911fafd79f35a504ab52105b86606",
+    "base": "af014a6fe740cd653db760709061240d7cbec4c4",
+    "diff_identity": "5de090bfff02cbf2c5cd5cfa049a8abc2c900016960264a44d0eedd5ed075bf0",
+    "files": {
+      "Source/AliveLibAE/Input.cpp": {
+        "kind": "file",
+        "sha256": "0366c830c91a49e7911fcefc232cd3f9984715340771adebb90d718b42aa0b6d"
+      },
+      "Source/relive_lib/BaseGameAutoPlayer.cpp": {
+        "kind": "file",
+        "sha256": "8d36c4c2e250500957ec59c2760bef3016d690c0a67020c2836dcdcb768ece28"
+      },
+      "Source/relive_lib/BaseGameAutoPlayer.hpp": {
+        "kind": "file",
+        "sha256": "652da290ae267ccfe8f8d98bac8996c1ca171648cf506ad921cc7186ce87f785"
+      },
+      "Source/relive_lib/CommandLineOptions.cpp": {
+        "kind": "file",
+        "sha256": "d14c6c6268e93e7891a30775db2b568be03a7316e118338632cd96a70a1bf4d4"
+      },
+      "Source/relive_lib/CommandLineOptions.hpp": {
+        "kind": "file",
+        "sha256": "292c28e5b26b70a556f396c937bcfe4cd798ed13446af965605e2c74402b0b91"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "kind": "file",
+        "sha256": "4d43c50f255fa30c54b3e8cbc7d351a02a11c09112ce372339263d57d479f2b4"
+      },
+      "Source/relive_lib/Sys.cpp": {
+        "kind": "file",
+        "sha256": "3a0a41c41b679b1db3f18b07feba5a82ad0b6570ca1bf0005e8129f336e84f1d"
+      },
+      "Source/relive_lib/Sys.hpp": {
+        "kind": "file",
+        "sha256": "78ed751e8defba9d3d4e734dd26ae0f5151612249f50c5302620df7f238ff1a1"
+      },
+      "Source/relive_lib/tests/CommandLineOptionsTests.cpp": {
+        "kind": "file",
+        "sha256": "0d26c876d512d532486becea529f8bfa821640b575565fb3286550b534ba5fab"
+      },
+      "harness/oddysee-gameplay/README.md": {
+        "kind": "file",
+        "sha256": "491bae0d791fabc37978ab8b03d79c18d3e4cb8a2bbea6ff5527d91d82dad286"
+      },
+      "harness/oddysee-gameplay/evidence/paramonia/AO-PARAMONIA-REPLAY.md": {
+        "kind": "file",
+        "sha256": "d1d08c283733eb1042c80a7520452d9b6bb4689830520924af6ca61755649dd4"
+      },
+      "harness/oddysee-gameplay/replay.py": {
+        "kind": "file",
+        "sha256": "a27c949f5b7c114481cc03123e21bb5568b3cc56d9ae57cfb2c69ff7122f3198"
+      },
+      "harness/oddysee-gameplay/run.py": {
+        "kind": "file",
+        "sha256": "7e72b5501147b978698ea565dd6a447a66e0be555575c952d1780dd010d311b9"
+      },
+      "harness/oddysee-gameplay/scenarios/paramonia-replay-expectations.json": {
+        "kind": "file",
+        "sha256": "4acdcecfdc68c514510ab9d41b3809a339b0ba98b6404fd374fdb84f7d44a539"
+      },
+      "harness/oddysee-gameplay/scenarios/paramonia-replay-keys.json": {
+        "kind": "file",
+        "sha256": "e9931c4e642bb20afb5f46f7cce772d331ed10199f74adfc03e3942286a05f9a"
+      }
+    },
+    "head": "af014a6fe740cd653db760709061240d7cbec4c4"
+  },
+  "commit_authority": "Continuation of owner-authorized local story commits recorded in the H0 and H1 receipts and milestone handover",
+  "commit_policy": "single",
+  "decisions": [
+    "Native strict AO profile replay uses a keyboard independently of connected devices. Legacy ordinary recording format stays available. Scripted SDL scancodes exercise the keyboard mapping; recorded events and mapped actions drive playback.",
+    "Paramonia starts from an independently known named fixture. All results are segment evidence. Movie playback is omitted by the native recorder."
+  ],
+  "delivery": {
+    "artifact_identity": "583af3fd043be6137f4971d7574e2995c5efee767220cf0dd0fed8f38cb9f79d",
+    "base": "af014a6fe740cd653db760709061240d7cbec4c4",
+    "committed_files": {
+      "Source/AliveLibAE/Input.cpp": {
+        "git_blob": "c5ff606ca6e2a2495f84581e712c09e46fb70b8d",
+        "kind": "file"
+      },
+      "Source/relive_lib/BaseGameAutoPlayer.cpp": {
+        "git_blob": "c5de274589050327667c7c4022071a2089fd3e30",
+        "kind": "file"
+      },
+      "Source/relive_lib/BaseGameAutoPlayer.hpp": {
+        "git_blob": "fbb1f7dc74a6e6d0b054cd5c94dcdabdc6e6f15d",
+        "kind": "file"
+      },
+      "Source/relive_lib/CommandLineOptions.cpp": {
+        "git_blob": "a5d5c711c102fb9038c0516457152491b3ba4eae",
+        "kind": "file"
+      },
+      "Source/relive_lib/CommandLineOptions.hpp": {
+        "git_blob": "2180442219ff3d27b068b59242528fb784887357",
+        "kind": "file"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "git_blob": "b12c44f7eb3a504c048bb382e5753bbba1cb53cf",
+        "kind": "file"
+      },
+      "Source/relive_lib/Sys.cpp": {
+        "git_blob": "f7595061b6b82c1ec5c5b0099d8c092122c47c75",
+        "kind": "file"
+      },
+      "Source/relive_lib/Sys.hpp": {
+        "git_blob": "3a51e547f2928acf96258593849048429632de52",
+        "kind": "file"
+      },
+      "Source/relive_lib/tests/CommandLineOptionsTests.cpp": {
+        "git_blob": "c180d4225ebdcf59c238e5d9025a5c2b655f3f26",
+        "kind": "file"
+      },
+      "context/implementation-plans/milestone-2/native-replay/plan.md": {
+        "git_blob": "55d552e0c438f13429848c51789befca7104441f",
+        "kind": "file"
+      },
+      "context/milestones/milestone-2.md": {
+        "git_blob": "b9cdaaf9aaba3e4f669f84c40be6ccc3d1f77e21",
+        "kind": "file"
+      },
+      "harness/oddysee-gameplay/README.md": {
+        "git_blob": "a437dcd44bcb0961ddf0070c9a7d7843e77e21cb",
+        "kind": "file"
+      },
+      "harness/oddysee-gameplay/evidence/paramonia/AO-PARAMONIA-REPLAY.md": {
+        "git_blob": "79940f722421b4decdb40384ab120a75aa15e746",
+        "kind": "file"
+      },
+      "harness/oddysee-gameplay/replay.py": {
+        "git_blob": "c33236f323e38a6d1538c87d3c91bae374c05872",
+        "kind": "file"
+      },
+      "harness/oddysee-gameplay/run.py": {
+        "git_blob": "402ba672caf136604aded5aef6a20bee9ef3b136",
+        "kind": "file"
+      },
+      "harness/oddysee-gameplay/scenarios/paramonia-replay-expectations.json": {
+        "git_blob": "c542ea48345e6411460ffc3b632b6d8a3edf5360",
+        "kind": "file"
+      },
+      "harness/oddysee-gameplay/scenarios/paramonia-replay-keys.json": {
+        "git_blob": "f750d3c7f7d029d182c90f420eeb1e3f30c6689c",
+        "kind": "file"
+      }
+    },
+    "diff_identity": "951554f9cdfe36611905f6bb5abfb2493811babd8ddfae27465f7727d7e048c1",
+    "files": {
+      "Source/AliveLibAE/Input.cpp": {
+        "kind": "file",
+        "sha256": "0366c830c91a49e7911fcefc232cd3f9984715340771adebb90d718b42aa0b6d"
+      },
+      "Source/relive_lib/BaseGameAutoPlayer.cpp": {
+        "kind": "file",
+        "sha256": "8d36c4c2e250500957ec59c2760bef3016d690c0a67020c2836dcdcb768ece28"
+      },
+      "Source/relive_lib/BaseGameAutoPlayer.hpp": {
+        "kind": "file",
+        "sha256": "652da290ae267ccfe8f8d98bac8996c1ca171648cf506ad921cc7186ce87f785"
+      },
+      "Source/relive_lib/CommandLineOptions.cpp": {
+        "kind": "file",
+        "sha256": "d14c6c6268e93e7891a30775db2b568be03a7316e118338632cd96a70a1bf4d4"
+      },
+      "Source/relive_lib/CommandLineOptions.hpp": {
+        "kind": "file",
+        "sha256": "292c28e5b26b70a556f396c937bcfe4cd798ed13446af965605e2c74402b0b91"
+      },
+      "Source/relive_lib/Engine.cpp": {
+        "kind": "file",
+        "sha256": "4d43c50f255fa30c54b3e8cbc7d351a02a11c09112ce372339263d57d479f2b4"
+      },
+      "Source/relive_lib/Sys.cpp": {
+        "kind": "file",
+        "sha256": "3a0a41c41b679b1db3f18b07feba5a82ad0b6570ca1bf0005e8129f336e84f1d"
+      },
+      "Source/relive_lib/Sys.hpp": {
+        "kind": "file",
+        "sha256": "78ed751e8defba9d3d4e734dd26ae0f5151612249f50c5302620df7f238ff1a1"
+      },
+      "Source/relive_lib/tests/CommandLineOptionsTests.cpp": {
+        "kind": "file",
+        "sha256": "0d26c876d512d532486becea529f8bfa821640b575565fb3286550b534ba5fab"
+      },
+      "context/implementation-plans/milestone-2/native-replay/plan.md": {
+        "kind": "file",
+        "sha256": "bedecc8895320931390806dcc78a7f6292c8f44dc0420051e4eeba5dc2424a59"
+      },
+      "context/milestones/milestone-2.md": {
+        "kind": "file",
+        "sha256": "a40242dd48c1ab1442e1f2f07f47e4a9ab985319b3c8ba813719b0b5cb0be9e7"
+      },
+      "harness/oddysee-gameplay/README.md": {
+        "kind": "file",
+        "sha256": "491bae0d791fabc37978ab8b03d79c18d3e4cb8a2bbea6ff5527d91d82dad286"
+      },
+      "harness/oddysee-gameplay/evidence/paramonia/AO-PARAMONIA-REPLAY.md": {
+        "kind": "file",
+        "sha256": "d1d08c283733eb1042c80a7520452d9b6bb4689830520924af6ca61755649dd4"
+      },
+      "harness/oddysee-gameplay/replay.py": {
+        "kind": "file",
+        "sha256": "a27c949f5b7c114481cc03123e21bb5568b3cc56d9ae57cfb2c69ff7122f3198"
+      },
+      "harness/oddysee-gameplay/run.py": {
+        "kind": "file",
+        "sha256": "7e72b5501147b978698ea565dd6a447a66e0be555575c952d1780dd010d311b9"
+      },
+      "harness/oddysee-gameplay/scenarios/paramonia-replay-expectations.json": {
+        "kind": "file",
+        "sha256": "4acdcecfdc68c514510ab9d41b3809a339b0ba98b6404fd374fdb84f7d44a539"
+      },
+      "harness/oddysee-gameplay/scenarios/paramonia-replay-keys.json": {
+        "kind": "file",
+        "sha256": "e9931c4e642bb20afb5f46f7cce772d331ed10199f74adfc03e3942286a05f9a"
+      }
+    },
+    "head": "af014a6fe740cd653db760709061240d7cbec4c4"
+  },
+  "evidence": {
+    "checks": [
+      {
+        "artifact_identity": "866248c6d3af34891ed62c2ede935e274a4911fafd79f35a504ab52105b86606",
+        "command": "CMake Windows x64 Debug build of relive and relive_lib_tests, followed by ctest --test-dir <build> -C Debug -R ^relive_lib_tests$ --output-on-failure",
+        "details": "Freshly linked executable 36933da0c81ec01ababf7965d0f76133bc697cf514f469c88d0acccc9a9cd5d9. 153 engine tests passed, two pre-existing disabled.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "866248c6d3af34891ed62c2ede935e274a4911fafd79f35a504ab52105b86606",
+        "command": "python -B harness/oddysee-gameplay/replay.py --profile all-mods <staged Paramonia fixture and tracked scripted inputs/expectations> --probe-keyboard --probe-divergence",
+        "details": "Rendered capture and 30/30/uncapped playback matched seven ordered checkpoints and completed at step 550. 6.42? measured. Targeted Windows keys were ignored only in the target process. Altered state first diverged at step 2, byte 126. Report 7719aea06e5b67d4484737a43f872b0b8eeaf16d4fca7d55a26d7d3573d5c142.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "866248c6d3af34891ed62c2ede935e274a4911fafd79f35a504ab52105b86606",
+        "command": "python -B harness/oddysee-gameplay/replay.py --record-only <malformed disposable Paramonia fixture>",
+        "details": "Runner rejected fixture_load_failed and engine omitted a completion footer. Report fcf687706f0d9add3d1082d70217c782ec0c63fbf672d4225b85fc06e371f3c9.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "866248c6d3af34891ed62c2ede935e274a4911fafd79f35a504ab52105b86606",
+        "command": "python -B harness/oddysee-gameplay/run.py --self-test and direct replay.verify_run assertions",
+        "details": "Profile self-test passed. Capture validation rejected missing startup, missing restore, failed restore, incorrect expectation and early completion. Matching fixture and expected state accepted.",
+        "outcome": "PASS"
+      },
+      {
+        "artifact_identity": "866248c6d3af34891ed62c2ede935e274a4911fafd79f35a504ab52105b86606",
+        "command": "git diff --check --ignore-submodules=all",
+        "details": "Passed. Submodule worktree status requires elevated access in this host.",
+        "outcome": "PASS"
+      }
+    ],
+    "decisions": [
+      "Native strict AO profile replay uses a keyboard independently of connected devices. Legacy ordinary recording format stays available. Scripted SDL scancodes exercise the keyboard mapping; recorded events and mapped actions drive playback.",
+      "Paramonia starts from an independently known named fixture. All results are segment evidence. Movie playback is omitted by the native recorder."
+    ],
+    "review": {
+      "artifact_identity": "866248c6d3af34891ed62c2ede935e274a4911fafd79f35a504ab52105b86606",
+      "details": "Failed-fixture false green closed. Strict tests use isolated keyboard; physical controller mapping is outside the test and remains a later verification gap.",
+      "outcome": "PASS",
+      "reviewer": "h2_review"
+    },
+    "review_required": true
+  },
+  "metadata_before": {
+    "context/implementation-plans/milestone-2/native-replay/plan.md": {
+      "kind": "file",
+      "sha256": "53b36cee2c865fb3c6d88a9f25662c20efc4b1929a763cccb389b0d3823b968b"
+    },
+    "context/milestones/milestone-2.md": {
+      "kind": "file",
+      "sha256": "f4c7a5c9794d86784006878cb1683cb75d1fbafc7443852d4d7d1b445ccd34b9"
+    }
+  },
+  "phase": "READY",
+  "record": "context/_boss-runs/milestone-2-gameplay-harness/h2.json",
+  "repo": "D:\\Games\\ai-game-projects\\alive_reversing",
+  "schema_version": 1,
+  "status_owner": "context/milestones/milestone-2.md#h2",
+  "transaction_id": "12e096072f6446648a112139ddb2de0b"
+}

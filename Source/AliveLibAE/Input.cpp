@@ -442,7 +442,7 @@ bool InputObject::IsJoyStickAvailable()
 
 void InputObject::SetJoyStickEnabled(bool enabled)
 {
-    sJoystickEnabled = enabled;
+    sJoystickEnabled = enabled && !GetGameAutoPlayer().IsHarnessReplay();
 }
 
 s32 Input_Remap_492680(InputCommands inputCmd)
@@ -908,7 +908,7 @@ s32 Input_Convert_KeyboardGamePadInput_To_Internal_Format_492150()
     f32 pX2 = 0.0f;
 
     // Ignore the keyboard while the window is unfocused, a key released elsewhere would stay down
-    if (SDL_GetKeyboardFocus())
+    if (SDL_GetKeyboardFocus() || GetGameAutoPlayer().UsesScriptedKeyboard())
     {
         for (s32 i = 0; i < 256; i++)
         {
@@ -1195,13 +1195,16 @@ void Input_InitJoyStick_460080()
         SDL_CloseGamepad(pSDLController);
         pSDLController = nullptr;
     }
+    sJoystickAvailable = false;
+    if (GetGameAutoPlayer().IsHarnessReplay())
+    {
+        return;
+    }
     SDL_AddGamepadMappingsFromFile("gamecontrollerdb.txt");
 
 #if MOBILE
     gTouchController->Init();
 #endif
-
-    sJoystickAvailable = false;
 
     sGamepadCapFlags_5C2EF8 |= eDisableAutoRun;
 

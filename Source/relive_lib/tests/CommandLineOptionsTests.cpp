@@ -78,10 +78,21 @@ TEST(CommandLineOptions, OddyseeHarnessLocksExactlyTwoProfiles)
     EXPECT_TRUE(Parse({"AE", "-ao_test_profile=vanilla"}).mInvalidOddyseeTestOptions);
     EXPECT_TRUE(Parse({"AO", "-mod=external", "-ao_test_profile=vanilla"}).mInvalidOddyseeTestOptions);
     EXPECT_TRUE(Parse({"AO", "-ao_test_restore"}).mInvalidOddyseeTestOptions);
-    EXPECT_TRUE(Parse({"AO", "-ao_test_profile=vanilla", "-ao_test_restore", "-play=test.ao"}).mInvalidOddyseeTestOptions);
+    EXPECT_FALSE(Parse({"AO", "-ao_test_profile=vanilla", "-ao_test_restore", "-play=test.ao"}).mInvalidOddyseeTestOptions);
     const auto fixture = Parse({"AO", "-ao_test_profile=vanilla", "-ao_test_restore"});
     EXPECT_TRUE(fixture.mOddyseeTestRestore);
     EXPECT_FALSE(fixture.mInvalidOddyseeTestOptions);
+}
+
+TEST(CommandLineOptions, OddyseeScriptedInputRequiresProfileAndRecording)
+{
+    const auto fixture = Parse({"AO", "-ao_test_profile=all-mods", "-ao_test_restore",
+                                "-record=run.ao", "-ao_test_input=keys.json"});
+    EXPECT_FALSE(fixture.mInvalidOddyseeTestOptions);
+    EXPECT_EQ(fixture.mOddyseeTestInputFile, "keys.json");
+    EXPECT_TRUE(Parse({"AO", "-record=run.ao", "-ao_test_input=keys.json"}).mInvalidOddyseeTestOptions);
+    EXPECT_TRUE(Parse({"AO", "-ao_test_profile=vanilla", "-ao_test_input=keys.json"}).mInvalidOddyseeTestOptions);
+    EXPECT_TRUE(Parse({"AO", "-ao_test_profile=vanilla", "-play=run.ao", "-ignore_desyncs"}).mInvalidOddyseeTestOptions);
 }
 
 TEST(CommandLineOptions, RendererChecks)

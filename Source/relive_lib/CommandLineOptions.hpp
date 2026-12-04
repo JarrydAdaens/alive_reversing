@@ -42,6 +42,7 @@ struct CommandLineOptions final
     // A harness process can lock the built-in Oddysee mods and emit mode/restore evidence.
     std::optional<bool> mOddyseeTestModsEnabled;
     bool mOddyseeTestRestore = false;
+    std::optional<std::string> mOddyseeTestInputFile;
     bool mInvalidOddyseeTestOptions = false;
 
     // Display settings, named after their relive.ini keys. nullopt if not given (invalid

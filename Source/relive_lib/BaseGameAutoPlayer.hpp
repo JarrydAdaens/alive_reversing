@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <vector>
 #include "Types.hpp"
 #include "data_conversion/file_system.hpp"
@@ -18,6 +19,8 @@ enum RecordTypes : u32
     InputType = 0x101010,
     EventPoint = 0x445511,
     Buffer = 0x99911144,
+    ReplayState = 0x99445101,
+    ReplayEnd = 0x99445102,
 };
 
 enum SyncPoints : u32
@@ -48,12 +51,24 @@ struct Pads final
     u32 mPads[2];
 };
 
+struct RecordedReplayState final
+{
+    u32 mWorldFrame;
+    s32 mLevel;
+    s32 mPath;
+    s32 mCamera;
+    s32 mAbeX;
+    s32 mAbeY;
+    s32 mAbeHealth;
+    s32 mModal;
+};
+
 class BaseRecorder
 {
 public:
     BaseRecorder() = default;
     virtual ~BaseRecorder() = default;
-    void Init(FileSystem& fs, const char* pFileName, bool autoFlushFile);
+    void Init(FileSystem& fs, const char* pFileName, bool autoFlushFile, std::optional<u32> harnessFlags);
     void SaveInput(const Pads& data);
     void SaveRng(s32 rng);
 
@@ -64,6 +79,8 @@ public:
     virtual void SaveObjectStates() = 0;
 
     void SaveBuffer(const std::vector<u8>& buffer);
+    void SaveReplayState(const RecordedReplayState& state);
+    void FinishReplay();
 
 protected:
     AutoFILE mFile;
@@ -74,7 +91,7 @@ class [[nodiscard]] BasePlayer
 public:
     BasePlayer() = default;
     virtual ~BasePlayer() = default;
-    void Init(FileSystem& fs, const char* pFileName);
+    void Init(FileSystem& fs, const char* pFileName, std::optional<u32> harnessFlags);
     Pads ReadInput();
     s32 ReadRng();
     u32 ReadTicks();
@@ -84,6 +101,11 @@ public:
     virtual bool ValidateObjectStates() = 0;
 
     std::vector<u8> ReadBuffer();
+    bool ValidateReplayState(const RecordedReplayState& state);
+    void FinishReplay();
+    void SetReplayStep(u64 step) { mReplayStep = step; }
+    bool IsHarnessReplay() const { return mHarnessReplay; }
+    [[noreturn]] void ReplayError(const char* reason);
 
 protected:
     template <typename TypeToValidate>
@@ -109,6 +131,21 @@ protected:
     void ValidateNextTypeIs(RecordTypes type);
 
     AutoFILE mFile;
+
+private:
+    template <typename T>
+    T ReadValue(const char* description)
+    {
+        T value{};
+        if (!mFile.Read(value))
+        {
+            ReplayError(description);
+        }
+        return value;
+    }
+
+    bool mHarnessReplay = false;
+    u64 mReplayStep = 0;
 };
 
 class [[nodiscard]] BaseGameAutoPlayer
@@ -130,6 +167,16 @@ public:
 
     void RecordEvent(const RecordedEvent& event);
     RecordedEvent GetEvent();
+
+    bool IsHarnessReplay() const { return mHarnessReplay; }
+    bool IsPlaybackSession() const { return IsPlaying() || (mHarnessReplay && mPlayingPaused); }
+    bool UsesScriptedKeyboard() const { return mUsesScriptedKeyboard; }
+    u64 ReplayStep() const { return mReplayStep; }
+    void BeginEventPump();
+    bool TryFinishHarnessReplay(bool stopRecording);
+    void FinishHarnessReplay();
+    void InterruptPlayback();
+    void ObserveReplayState(const RecordedReplayState& state);
 
     u32 GetInput(u32 padIdx);
 
@@ -187,6 +234,11 @@ private:
     };
     Mode mMode = Mode::None;
     bool mDisabled = false;
+    bool mHarnessReplay = false;
+    bool mUsesScriptedKeyboard = false;
+    u64 mReplayStep = 0;
+    u32 mRestoreEpoch = 0;
+    std::optional<RecordedReplayState> mLastReplayState;
 
     BaseRecorder& mRecorder;
     BasePlayer& mPlayer;

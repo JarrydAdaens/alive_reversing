@@ -1,0 +1,9 @@
+[
+  {"name": "named start", "level": 2018, "path": 1, "camera": 3, "epoch": 0, "health": 65536},
+  {"name": "mine kills Abe", "level": 2018, "path": 1, "camera": 3, "epoch": 0, "health": 0},
+  {"name": "retry restores Abe alive", "level": 2018, "path": 1, "camera": 3, "epoch": 1, "health": 65536},
+  {"name": "pause opens", "level": 2018, "path": 1, "camera": 3, "epoch": 1, "modal": 7113},
+  {"name": "pause closes", "level": 2018, "path": 1, "camera": 3, "epoch": 1, "modal": 0},
+  {"name": "Abe runs into camera 2", "level": 2018, "path": 1, "camera": 2, "epoch": 1, "health": 65536},
+  {"name": "F6 restores camera 3", "level": 2018, "path": 1, "camera": 3, "epoch": 2, "health": 65536}
+]

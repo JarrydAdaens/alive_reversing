@@ -213,6 +213,10 @@ void Engine::CmdLineRenderInit(const std::string& activeModName)
         IRenderer::GetRenderer()->ShowFrameStats(std::make_unique<FrameStatsOverlay>(*mResMan));
     }
     mSys = std::make_unique<Sys>(*mWindow, *mResMan, mPathReloadEventType);
+    if (mOptions.mOddyseeTestInputFile)
+    {
+        mSys->SetReplayInput(*mOptions.mOddyseeTestInputFile);
+    }
     PresentBlackFrame();
     mSys->SetDisplaySettings(displaySettings);
 
@@ -401,6 +405,7 @@ static Sys::PumpResult LoadingTick(Sys& sys, ResourceManagerWrapper& resMan, Bas
 
 void Engine::Game_Loop(BaseMap& map)
 {
+    bool fixtureLoadFailed = false;
     mFrameStage = FrameStage::eBegin;
     mPauseMenuObjectFound = false;
     bool reportOddyseeStartup = mOptions.mOddyseeTestModsEnabled.has_value();
@@ -445,6 +450,18 @@ void Engine::Game_Loop(BaseMap& map)
             break;
         }
 
+        auto& autoPlayer = GetGameAutoPlayer();
+        if (autoPlayer.IsHarnessReplay())
+        {
+            const auto* abe = AO::gAbe;
+            const auto* modal = map.GetActiveModal();
+            autoPlayer.ObserveReplayState({
+                sGnFrame, static_cast<s32>(map.mCurrentLevel), map.mCurrentPath, map.mCurrentCamera,
+                abe ? abe->mXPos.fpValue : 0, abe ? abe->mYPos.fpValue : 0, abe ? abe->mHealth.fpValue : 0,
+                modal ? static_cast<s32>(modal->Type()) : 0,
+            });
+        }
+
         Input().SetGamepadRumbleEnabled(
             GetGameType() != GameType::eAo || mResMan->GetOddyseeModPreferences().mControllerRumble);
         if (BaseGameObject* pModal = map.GetActiveModal())
@@ -485,6 +502,7 @@ void Engine::Game_Loop(BaseMap& map)
                     {
                         mResMan->RecordOddyseeTestState("fixture_load_failed", static_cast<s16>(map.mCurrentLevel),
                             map.mCurrentPath, map.mCurrentCamera, AO::QuikSave::HasCheckpoint());
+                        fixtureLoadFailed = true;
                         break;
                     }
                 }
@@ -498,6 +516,10 @@ void Engine::Game_Loop(BaseMap& map)
         RunFrame(map);
     } // Main loop end
 
+    if (!fixtureLoadFailed)
+    {
+        GetGameAutoPlayer().FinishHarnessReplay();
+    }
     // Silence playback before modal and object cleanup, including when Quit came from the title menu.
     SND_Pause_Audio();
     map.EndAllModals();
@@ -766,6 +788,10 @@ void Engine::Game_Run(EReliveLevelIds startLevel, s32 startPath, s32 startCamera
     else
     {
         AO::Input_Init(*mResMan);
+        if (GetGameAutoPlayer().IsHarnessReplay())
+        {
+            Input().SetJoyStickEnabled(false);
+        }
         mGameSpeakHints = std::make_unique<AO::GameSpeakHints>(*mResMan);
     }
 

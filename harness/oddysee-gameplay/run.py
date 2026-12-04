@@ -52,7 +52,7 @@ def read_events(path):
     return [json.loads(part) for part in parts]
 
 
-def verify_events(events, profile, expected_camera):
+def verify_event_profiles(events, profile):
     events_by_type = {event["event"]: event for event in events}
     if "fixture_load_failed" in events_by_type:
         raise CheckFailed(f"{profile} could not restore harness-fixture")
@@ -61,6 +61,11 @@ def verify_events(events, profile, expected_camera):
         if (event["schema"] != 1 or event["profile"] != profile or not REQUIRED_MODS <= mods.keys()
                 or any(value is not PROFILES[profile] for value in mods.values())):
             raise CheckFailed(f"{profile} settings differ from requested profile")
+    return events_by_type
+
+
+def verify_events(events, profile, expected_camera):
+    events_by_type = verify_event_profiles(events, profile)
     startup = events_by_type.get("startup")
     restore = events_by_type.get("named_restore")
     if not startup or not restore:

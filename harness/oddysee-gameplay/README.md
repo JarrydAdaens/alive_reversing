@@ -118,3 +118,46 @@ ignored run directory. Supply `--expected failed` when running a known failing
 baseline to require the recorded exact type mismatch. A missing asset or result
 makes the case inconclusive. See [AO-PARAMONIA-001](evidence/paramonia/AO-PARAMONIA-001.md)
 for the observed baseline and candidate.
+
+## Native Paramonia replay
+
+Use the regular game build with SDL3.dll beside it. Generate the disposable
+named fixture with the same template as the timed-mine check.
+
+```powershell
+python -B harness/oddysee-gameplay/timed_mine.py make-fixture '<fixture template>' '<disposable Paramonia save.json>'
+python -B harness/oddysee-gameplay/replay.py --executable '<relive.exe>' --game-data '<stock AO data>' --converted-from '<trusted converted AO stage>' --profile all-mods --fixture '<disposable Paramonia save.json>' --keys harness/oddysee-gameplay/scenarios/paramonia-replay-keys.json --expectations harness/oddysee-gameplay/scenarios/paramonia-replay-expectations.json --probe-keyboard --probe-divergence
+```
+
+The capture starts from the Paramonia path 1, camera 3 fixture. Abe settles on
+the stock floor, takes a manual save, arms the mine, and dies. After the game
+restores the save, the script navigates the pause menu, runs left into camera 2,
+and uses F6 to return to camera 3. Keyboard events enter through the scancode
+and binding handlers. The input fixture uses a scripted keyboard and skips the
+window focus check while recording. Real keyboard input can be captured with
+`-record=<file>` and a test profile in a foreground game window. Strict
+test-profile recordings use the keyboard path and leave physical controllers
+closed. The native recorder skips movie playback during capture and replay.
+
+Replay steps count active engine event pumps, including pause inputs. Resource
+wait pumps neither advance the step nor consume records. The game frame can
+rewind on restore. The observed epoch increments on each backward game-frame
+transition. The stream records gameplay state, pad masks, ordered keys and
+modifiers, random values, clock values and object state. A finish marker
+establishes complete playback, and the first detected divergence includes the
+replay step and file position. Ordinary AO and AE recordings retain their
+previous format.
+
+The runner launches two normal playbacks and an uncapped playback in separate
+stages. It compares engine state and ordered gameplay expectations, and
+reports timings and hashes under `runs/`. Pass `--recording <segment.ao>`
+instead of `--keys` to repeat a retained native recording. `--record-only`
+keeps the capture for later use after validating profile readback, any named
+restore and supplied expectations. Set `--stage-root` to a writable directory
+with room for the stage copies. `--probe-keyboard` posts Windows keystroke
+messages to the owned playback window and requires the engine to observe and
+ignore them. `--probe-divergence` makes a separate copy with an altered
+first state and checks that the run fails at the expected replay step.
+
+The [Paramonia replay evidence](evidence/paramonia/AO-PARAMONIA-REPLAY.md)
+records the observed checkpoints and the tested build.

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Types.hpp"
+#include "BaseGameAutoPlayer.hpp"
 #include <string>
 #include <vector>
 #include "DisplaySettings.hpp"
@@ -42,6 +43,7 @@ public:
     // Called once the window and renderer exist: applies the loaded display settings, which
     // the F9-F12 hotkeys then change.
     void SetDisplaySettings(const DisplaySettings& settings);
+    void SetReplayInput(const std::string& path);
 
     enum class PumpResult
     {
@@ -61,8 +63,9 @@ public:
     static MessageBoxButton ShowMessageBox(const Window* pParent, const char_type* message, const char_type* title, MessageBoxType type = MessageBoxType::eStandard);
 
 private:
-    void KeyDownEvent(SDL_Scancode scanCode);
+    void KeyDownEvent(SDL_Scancode scanCode, SDL_Keymod modifiers);
     void KeyUpEvent(SDL_Scancode scanCode);
+    void ApplyKeyEvent(const RecordedEvent& event);
     void QuitEvent(bool isRecordedEvent, bool isRecording, BaseMap* pMap);
     void DisplaySettingsChanged();
 
@@ -71,6 +74,15 @@ private:
     const u32 mPathReloadEventType;
     DisplaySettings mDisplaySettings;
     bool mQuitConfirmed = false;
+    struct ReplayKey
+    {
+        u64 mStep;
+        RecordedEvent mEvent;
+    };
+    u64 mReplayStopStep = 0;
+    std::size_t mNextReplayKey = 0;
+    std::vector<ReplayKey> mReplayKeys;
+    std::vector<RecordedEvent> mDeferredKeys;
     s32 mConnectedJoysticks = 0;
     std::vector<std::string> mPathReloadRequests;
 };

@@ -16,7 +16,7 @@ After a play session or code change, the owner can start a finite Windows campai
 | --- | --- | --- | --- |
 | [H0 — Launch both profiles](#h0) | Staging and game adapter | Start here | [Done](../_boss-runs/milestone-2-gameplay-harness/h0.json) |
 | [H1 — Verify one genuine defect](#h1) | Fixture, repair and evidence | H0 | [Done](../_boss-runs/milestone-2-gameplay-harness/h1.json) |
-| [H2 — Record and replay a segment](#h2) | Input and native recorder | H0 | Not started |
+| [H2 — Record and replay a segment](#h2) | Input and native recorder | H0 | [Done](../_boss-runs/milestone-2-gameplay-harness/h2.json) |
 | [H3 — Build the route corpus](#h3) | Route authoring | H2 for scored playback | Not started |
 | [H4 — Cover objects, saves and mods](#h4) | Fixture and coverage inventory | H1 for verified fixture workflow, H2 for replay checks | Not started |
 | [H5 — Run an unattended campaign](#h5) | External supervisor and integration | H1 and H2 | Not started |
@@ -53,6 +53,8 @@ Start with the reported timed bomb. Identify it by level, camera and trigger, th
 <a id="h2"></a>
 
 ### H2 — Record and replay a segment
+
+[Implementation and verification](../implementation-plans/milestone-2/native-replay/plan.md)
 
 Prove repeatability over multiple cameras, a death and retry, menu input and a restore. Use a monotonic replay step across pauses, loads and rewound game frames. Preserve held inputs, releases, simultaneous actions, start provenance and independently checked expectations.
 

@@ -56,7 +56,7 @@ CommandLineOptions CommandLineOptions::Parse(const CommandLineParser& clp)
     if (clp.Has("-ao_test_restore"))
     {
         options.mInvalidOddyseeTestOptions |= !options.mOddyseeTestRestore
-            || !options.mOddyseeTestModsEnabled.has_value() || clp.Has("-record") || clp.Has("-play");
+            || !options.mOddyseeTestModsEnabled.has_value();
     }
 
     options.mDdCheat = clp.HasSwitch("-ddcheat") || clp.HasSwitch("-it_is_me_your_father");
@@ -93,6 +93,20 @@ CommandLineOptions CommandLineOptions::Parse(const CommandLineParser& clp)
     options.mFlushRecording = clp.HasSwitch("-flush");
     options.mPlayFile = clp.GetValue("-play");
     options.mIgnoreDesyncs = clp.HasSwitch("-ignore_desyncs");
+    options.mOddyseeTestInputFile = clp.GetValue("-ao_test_input");
+    if (clp.Has("-ao_test_input"))
+    {
+        options.mInvalidOddyseeTestOptions |= !options.mOddyseeTestModsEnabled
+            || !options.mOddyseeTestInputFile || options.mOddyseeTestInputFile->empty()
+            || !options.mRecordFile || options.mPlayFile.has_value();
+    }
+    if (options.mOddyseeTestModsEnabled)
+    {
+        options.mInvalidOddyseeTestOptions |= options.mIgnoreDesyncs
+            || (clp.Has("-record") && (!options.mRecordFile || options.mRecordFile->empty()))
+            || (clp.Has("-play") && (!options.mPlayFile || options.mPlayFile->empty()))
+            || (options.mRecordFile && options.mPlayFile);
+    }
 
     if (const auto name = clp.GetValue("-renderer"))
     {
@@ -143,5 +157,6 @@ const char* CommandLineOptions::Usage()
            "\n"
            "Oddysee gameplay harness (use a staged data directory):\n"
            "  -ao_test_profile=<profile>  Lock built-in mods to vanilla or all-mods\n"
-           "  -ao_test_restore            Load the named save harness-fixture in fixture mode\n";
+           "  -ao_test_restore            Load the named save harness-fixture in fixture mode\n"
+           "  -ao_test_input=<file>        Record a bounded keyboard fixture in an AO test profile\n";
 }
