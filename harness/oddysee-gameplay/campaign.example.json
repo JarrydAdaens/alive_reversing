@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "build": {
+    "executable": "../../build/Source/relive/Debug/relive.exe",
+    "sha256": "<64 hexadecimal digits>",
+    "sdl3_sha256": "<64 hexadecimal digits>"
+  },
+  "game_data": "<stock Oddysee data directory>",
+  "converted_from": "<verified staged Oddysee conversion>",
+  "workers": 1,
+  "wall_seconds": 900,
+  "cases": [
+    {
+      "id": "profile-named-restore",
+      "kind": "profiles",
+      "fixture": "<disposable retail terminal save>",
+      "expect_camera": [2016, 20, 6]
+    },
+    {
+      "id": "ordinary-mines-vanilla",
+      "kind": "replay",
+      "profile": "vanilla",
+      "keys": "routes/ordinary-rupturefarms-mines-v2.json",
+      "expectations": "routes/ordinary-rupturefarms-mines-v2-expectations.json",
+      "timeout_seconds": 220
+    },
+    {
+      "id": "ordinary-mines-all-mods",
+      "kind": "replay",
+      "profile": "all-mods",
+      "keys": "routes/ordinary-rupturefarms-mines-v2.json",
+      "expectations": "routes/ordinary-rupturefarms-mines-v2-expectations.json",
+      "timeout_seconds": 220
+    },
+    {
+      "id": "ordinary-through-ending",
+      "kind": "gap",
+      "reason": "The authored opening route stops in the mine room."
+    }
+  ]
+}

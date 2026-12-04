@@ -17,10 +17,10 @@ After a play session or code change, the owner can start a finite Windows campai
 | [H0 — Launch both profiles](#h0) | Staging and game adapter | Start here | [Done](../_boss-runs/milestone-2-gameplay-harness/h0.json) |
 | [H1 — Verify one genuine defect](#h1) | Fixture, repair and evidence | H0 | [Done](../_boss-runs/milestone-2-gameplay-harness/h1.json) |
 | [H2 — Record and replay a segment](#h2) | Input and native recorder | H0 | [Done](../_boss-runs/milestone-2-gameplay-harness/h2.json) |
-| [H3 — Build the route corpus](#h3) | Route authoring | H2 for scored playback | Not started |
-| [H4 — Cover objects, saves and mods](#h4) | Fixture and coverage inventory | H1 for verified fixture workflow, H2 for replay checks | Not started |
-| [H5 — Run an unattended campaign](#h5) | External supervisor and integration | H1 and H2 | Not started |
-| [H6 — Verify the integrated build](#h6) | Campaign integrator | H3, H4 and H5 | Not started |
+| [H3 — Build the route corpus](#h3) | Route authoring | H2 for scored playback | [Partial](../implementation-plans/milestone-2/route-corpus/plan.md) |
+| [H4 — Cover objects, saves and mods](#h4) | Fixture and coverage inventory | H1 for verified fixture workflow, H2 for replay checks | [Partial](../implementation-plans/milestone-2/fixture-coverage/plan.md) |
+| [H5 — Run an unattended campaign](#h5) | External supervisor and integration | H1 and H2 | [Partial](../implementation-plans/milestone-2/campaign-supervisor/plan.md) |
+| [H6 — Verify the integrated build](#h6) | Campaign integrator | H3, H4 and H5 | [Partial](../implementation-plans/milestone-2/integrated-verification/plan.md) |
 
 ## Starting evidence
 

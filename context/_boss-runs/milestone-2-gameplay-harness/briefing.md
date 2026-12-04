@@ -23,3 +23,45 @@ H0 reconciled at `8681b6d48`. The defect worker owns the local discarded-when-un
 Model and effort requested: inherit. Observed worker model and usage: unavailable from spawn response.
 
 The [Paramonia reproduction](../../../harness/oddysee-gameplay/evidence/paramonia/AO-PARAMONIA-001.md) captured the baseline failure and confirmed the repair with the same input through contact. The original report stayed blocked in the observer queue. The [completion receipt](h1.json) binds the tested files to the fix commit through Git reconciliation. H2 is the next eligible story.
+
+## H2 dispatch
+
+Resume on the active `jarryd/main` checkout at `af014a6fe`, which contains both receipt commits and newer gameplay fixes. The native replay worker owns the shared recorder, input and frame integration, focused engine tests, and any H2-specific harness tools and evidence. Use the existing recorder and preserve supported legacy recordings and ordinary AO/AE startup. Prove replay and isolation with staged stock data where available. The coordinator owns milestone status, plan and any authorized local commit. The untracked handovers, reference image and attachment directory predate this dispatch.
+
+The [H2 receipt](h2.json) is sealed against the reviewed replay implementation. The candidate passed the fixture and divergence checks. The first commit attempt was held pending current authorization. The owner later invoked `commit-log --commit`, and the receipt reconciled against local commit `5ef06148e`.
+
+## H3 dispatch
+
+The route worker owns the corpus, source adapter and route-specific harness tools and evidence. Use the H2 replay interface and the two retained BK2 archives. Compare a bounded PlayStation prefix with a fresh native run. Preserve the source and document timing and mapping observations before authoring a native adaptation. Start the native route with rendered observations and ordinary player inputs. Run read-only checks during playback. Record each route objective and retain incomplete traversal as segment evidence. Coordinate any engine changes with the replay reviewer.
+
+The ordinary RuptureFarms opening reaches three cameras from New Game and has
+a [local repeat report](../../../harness/oddysee-gameplay/runs/replay-86f8e942260b40298345957a6566a970/report.json).
+The first barrel-secret attempt reached a fourth camera before a recorder
+object-type failure. Preserve the failure and retest the same input if the
+runtime type can be mapped without changing the legacy recording format.
+
+## H4 preparation
+
+The [fixture coverage plan](../../implementation-plans/milestone-2/fixture-coverage/plan.md)
+records the stock camera and object inventory and both-profile observations.
+[AO-PARAMONIA-002](../../../harness/oddysee-gameplay/evidence/paramonia/AO-PARAMONIA-002.md)
+has matched before evidence for an armed mine losing its timer after F6.
+The regression key sequence and expectations are tracked separately from
+the disposable save and stock data.
+
+## H4 dispatch
+
+The fixture worker owns the static timed-mine save and restore implementation
+and its defect-specific regression evidence. Reuse the reproduced
+`AO-PARAMONIA-002` case. Verify the saved deadline, camera, damage and
+repeated restore behavior. Retain compatibility with existing moving-bomb
+records and Exoddus. Verify later coverage independently. The coordinator
+continues to own the milestone and any authorized local commit.
+
+## H5 dispatch
+
+The supervisor worker owns the campaign CLI, its scenario manifest and
+lifecycle verification. Reuse the existing H0 and replay runners against
+immutable local build artifacts. Persist outcomes and verified fix identities
+and prove failure continuation, cancellation and explicit resume. The
+coordinator owns the status changes and final integrated campaign.
