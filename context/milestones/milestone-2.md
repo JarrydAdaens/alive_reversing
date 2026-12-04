@@ -14,10 +14,10 @@ After a play session or code change, the owner can start a finite Windows campai
 
 | Story | Delivery responsibility | Depends on | Status |
 | --- | --- | --- | --- |
-| [H0 — Launch both profiles](#h0) | Staging and game adapter | Start here | [Done](../_boss-runs/milestone-2-gameplay-harness/h0.json) |
-| [H1 — Verify one genuine defect](#h1) | Fixture, repair and evidence | H0 | [Done](../_boss-runs/milestone-2-gameplay-harness/h1.json) |
-| [H2 — Record and replay a segment](#h2) | Input and native recorder | H0 | [Done](../_boss-runs/milestone-2-gameplay-harness/h2.json) |
-| [H3 — Build the route corpus](#h3) | Route authoring | H2 for scored playback | [Partial](../implementation-plans/milestone-2/route-corpus/plan.md) |
+| [H0 — Record and replay controller gameplay](#h0-input-recording) | Player recorder, playback and UI | Existing H2 replay work | [Not started](../implementation-plans/milestone-2/controller-recording/plan.md) |
+| [H1 — Verify one genuine defect](#h1) | Fixture, repair and evidence | Completed profile verification | [Done](../_boss-runs/milestone-2-gameplay-harness/h1.json) |
+| [H2 — Record and replay a segment](#h2) | Input and native recorder | Completed profile verification | [Done](../_boss-runs/milestone-2-gameplay-harness/h2.json) |
+| [H3 — Build the route corpus](#h3) | Route authoring | H2 for existing playback, H0 for owner recordings | [Partial](../implementation-plans/milestone-2/route-corpus/plan.md) |
 | [H4 — Cover objects, saves and mods](#h4) | Fixture and coverage inventory | H1 for verified fixture workflow, H2 for replay checks | [Partial](../implementation-plans/milestone-2/fixture-coverage/plan.md) |
 | [H5 — Run an unattended campaign](#h5) | External supervisor and integration | H1 and H2 | [Partial](../implementation-plans/milestone-2/campaign-supervisor/plan.md) |
 | [H6 — Verify the integrated build](#h6) | Campaign integrator | H3, H4 and H5 | [Partial](../implementation-plans/milestone-2/integrated-verification/plan.md) |
@@ -26,7 +26,7 @@ After a play session or code change, the owner can start a finite Windows campai
 
 The playable `jarryd/main` tree inspected on 3 December was `78d34dee3`. Its branch workflow identifies `jarryd/pre-beta-main` as the archive. Use the playable tree's build instructions and recheck the revision and local changes at campaign start.
 
-| Reuse candidate on the playable branch | What H0 still needs to establish |
+| Reuse candidate on the playable branch | Questions at the start of the original harness work |
 | --- | --- |
 | `Scripts/StagePlaytest.ps1` stages stock assets in a fresh directory. `Source/AliveLibAO/ModPreferences.hpp` declares Sacred Stone checkpoints, speech command hints, rescue tracking and controller rumble. | Prove effective settings and save isolation in two running instances. Check how QuikSave is controlled separately from those four preferences. |
 | `Scripts/RunPlaybacks.py` looks for a local `full.ao` and starts accelerated playback. `Source/AliveLibAO/GameAutoPlayer.cpp` records object state. | Locate a usable recording and measure what input, menu, clock and state boundaries it covers. The filename alone does not establish full-game coverage. |
@@ -34,9 +34,19 @@ The playable `jarryd/main` tree inspected on 3 December was `78d34dee3`. Its bra
 
 ## Stories
 
+<a id="h0-input-recording"></a>
+
+### H0 — Record and replay controller gameplay
+
+Capture normal Oddysee play for future fixtures and routes. The recorder accepts only controller gameplay actions, with a persistent enable/disable option in Mods. Opening the pause menu suspends the recording and shows a 1990s-style `REC` indicator with a flashing red dot and a paused state. Unpausing resumes the recording. The recording and replay omit menu navigation.
+
+**Acceptance.** Controller presses, holds and releases replay at the recorded simulation steps. Keyboard input, keyboard-derived gameplay actions and menu input never enter the recording or its playback path. Checkpoint and ending chunks are retained, death attempts are linked to recovery, and crashes retain recoverable input separately. An accepted player load, QuikLoad or quit discards only the active chunk. Verify the Mods setting, visible pause indicator and resume behavior on a rendered Oddysee build. See the [implementation plan](../implementation-plans/milestone-2/controller-recording/plan.md).
+
 <a id="h0"></a>
 
-### H0 — Launch both profiles
+### Completed prerequisite — Launch both profiles
+
+The original campaign called this H0. Its [completed receipt](../_boss-runs/milestone-2-gameplay-harness/h0.json) and historical anchor are retained for existing evidence links.
 
 Map the playable fork's staging, settings, fixture entry points, recorder, input consumption and update loop. Locate the retained saves and native recordings, and inspect the automation branch referenced in [Milestone 1](milestone-1.md#story-1) for reusable code. Record which facilities were exercised, which need extending, and where a new component belongs. The existing [harness directory](../../harness/README-HARNESS.md) documents agent verification modules.
 
@@ -94,6 +104,6 @@ Run the required fixtures, corpus, rendered checks, normal input paths and featu
 
 ## Delivery assumptions and next step
 
-H0 → H1 is the first useful delivery. H2 can proceed from H0 while the first repair is investigated. Route sourcing and fixture inventory can begin early. The full campaign needs the route corpus, fixture coverage and supervisor to converge before H6. Use separate implementation plans as each substantial story enters execution, with verification evidence in the plan and status here.
+H0 is the next delivery for owner-authored gameplay recordings. Route sourcing and fixture inventory can continue independently. The full campaign needs the route corpus, fixture coverage and supervisor to converge before H6. Use separate implementation plans as each substantial story enters execution, with verification evidence in the plan and status here.
 
-Budget the first proof around two staged launches and one reproducible failure. Re-estimate elapsed delivery after timing a repeatable segment and the first repair. Full-corpus effort depends on replay compatibility, route gaps and how many failures need investigation. Access to original game data, usable fixture starts and any historical failing build can add waiting time. Measure normal speed through the brief's 10× target and one through five concurrent instances on the actual host. Neither throughput nor a calendar completion date has been demonstrated.
+Size H0 after verifying the controller-only input boundary and the effect of pause on deterministic playback. Full-corpus effort depends on replay compatibility, route gaps and how many failures need investigation. Access to original game data, usable fixture starts and any historical failing build can add waiting time. Measure normal speed through the brief's 10× target and one through five concurrent instances on the actual host. Neither throughput nor a calendar completion date has been demonstrated.

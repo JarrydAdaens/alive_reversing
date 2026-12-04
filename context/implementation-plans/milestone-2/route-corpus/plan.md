@@ -18,6 +18,19 @@ Build runnable native routes with source lineage, supported starts, expectations
 3. Record the first native traversal from New Game using visual or audio feedback and player navigation. Prove its checkpoints on local native playback, with the build and input backend identified.
 4. Classify completed endings, partial traversals, independently staged starts and remaining gaps from the actual evidence.
 
+## Record routes during normal play
+
+Use the [H0 controller recorder](../controller-recording/plan.md) to collect the
+owner's human route. Check linked chunks continuously from New Game and replay
+selected chunks as fixtures. If a checkpoint alone cannot reproduce the
+recorded world state, use the validated input prefix to reconstruct the start.
+Record which method each fixture needs. Add reviewed, replay-verified chunks
+and expectations to the repository. The synthetic route keeps its own
+acceptance criteria. Exoddus follows verification of its input, save and
+respawn behavior.
+
+## Prior route evidence
+
 The local TASMovies checked at resume are the [all-rescue publication](https://tasvideos.org/7048M) and the [maximum-casualties submission](https://tasvideos.org/10130S). The former contains 228,636 Octoshock input rows with Cross first pressed at index 957. The latter contains 191,348 Nymashock rows with Cross first pressed at index 992. Both use USA v1.0 and BizHawk 2.11. The retained archives match the recorded hashes in the [run briefing](../../../_boss-runs/milestone-2-gameplay-harness/briefing.md#inputs-checked-during-h0). A fresh Windows recording window was identified in a disposable stage. A Computer Use capture timed out before providing a frame.
 
 The [route corpus](../../../../harness/oddysee-gameplay/routes/README.md)
