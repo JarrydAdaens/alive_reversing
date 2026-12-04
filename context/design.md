@@ -71,3 +71,4 @@ Each campaign exercises exactly two effective gameplay configurations, all mods 
 | --- | --- |
 | [1. Oddysee quick save and quick load](milestones/milestone-1.md) | Save and resume during play, see GameSpeak and rescue progress, and choose Sacred Stone or classic checkpoints. |
 | [2. Oddysee gameplay testing harness](milestones/milestone-2.md) | Run a finite campaign in both mod profiles and verify repairs with repeatable gameplay evidence. |
+| [3. Upstream integration and issue triage](milestones/milestone-3.md) | Integrate open upstream pull requests with author attribution and ticket verified defects on the playable fork. |

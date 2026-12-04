@@ -17,4 +17,5 @@ plan from its story when one is available.
 
 - [Milestone 1](milestone-1.md) is the Oddysee quick save and quick load milestone.
 - [Milestone 2](milestone-2.md) covers the Oddysee gameplay testing harness.
+- [Milestone 3](milestone-3.md) covers upstream PR integration and issue triage.
 - [MILESTONE_TEMPLATE.md](MILESTONE_TEMPLATE.md) is reusable for future milestones.
