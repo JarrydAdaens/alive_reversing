@@ -1,0 +1,5 @@
+[
+  {"name": "alive at the named start", "level": 2018, "path": 1, "camera": 3, "epoch": 0, "health": 65536},
+  {"name": "F6 restores the second F5 snapshot", "level": 2018, "path": 1, "camera": 3, "epoch": 1, "frame": 94, "health": 65536},
+  {"name": "mine still detonates at its original deadline", "level": 2018, "path": 1, "camera": 3, "epoch": 1, "frame": 158, "health": 0}
+]

@@ -1,0 +1,5 @@
+[
+  {"name": "named start", "level": 2018, "path": 1, "camera": 3, "epoch": 0, "health": 65536},
+  {"name": "F6 restores the armed snapshot", "level": 2018, "path": 1, "camera": 3, "epoch": 1, "frame": 83, "health": 65536},
+  {"name": "restored mine detonates beside Abe", "level": 2018, "path": 1, "camera": 3, "epoch": 1, "frame": 158, "health": 0}
+]

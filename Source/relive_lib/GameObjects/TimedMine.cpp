@@ -11,6 +11,7 @@
 #include "../Collisions.hpp"
 #include "../FixedPoint.hpp"
 #include "../GameType.hpp"
+#include "../SerializedObjectData.hpp"
 #include "../../AliveLibAO/LiftPoint.hpp"
 
 // TODO: merge LiftPoint and then use the shared LiftPoint instead the AO one.
@@ -115,8 +116,12 @@ TimedMine::TimedMine(relive::Path_TimedMine* pTlv, const Guid& tlvId, ResourceMa
 
     SetInteractive(true);
 
-    const FP gridSnap = ScaleToGridSize(GetSpriteScale());
+    UpdateCollectionRect();
+}
 
+void TimedMine::UpdateCollectionRect()
+{
+    const FP gridSnap = ScaleToGridSize(GetSpriteScale());
     mCollectionRect.x = mXPos - (gridSnap / FP_FromInteger(2));
     mCollectionRect.y = mYPos - gridSnap;
     mCollectionRect.w = mXPos + (gridSnap / FP_FromInteger(2));
@@ -284,10 +289,7 @@ void TimedMine::VUpdate()
 
     if (pPlatform && pPlatform->OnAnyFloor())
     {
-        mCollectionRect.x = mXPos - ScaleToGridSize(GetSpriteScale()) / FP_FromInteger(2);
-        mCollectionRect.y = mYPos - ScaleToGridSize(GetSpriteScale());
-        mCollectionRect.w = mXPos + ScaleToGridSize(GetSpriteScale()) / FP_FromInteger(2);
-        mCollectionRect.h = mYPos;
+        UpdateCollectionRect();
     }
 
     if (mSlappedMine)
@@ -348,4 +350,54 @@ void TimedMine::VOnAbeInteraction()
         mTickAnim.Set_Animation_Data(GetAnimRes(AnimId::Bomb_Flash));
         SfxPlayMono(relive::SoundEffects::GreenTick, 0);
     }
+}
+
+void TimedMine::VGetSaveState(SerializedObjectData& pSaveBuffer)
+{
+    // Idle mines still come from the map. Exoddus keeps its existing behavior.
+    if (GetGameType() != GameType::eAo || !mSlappedMine)
+    {
+        return;
+    }
+
+    TimedMineSaveState state;
+    state.mTlvId = mTlvInfo;
+    state.mX = mXPos;
+    state.mY = mYPos;
+    state.mExplosionTimer = mExplosionTimer;
+    state.mLastTickFrame = mOldGnFrame;
+    state.mTickInterval = mSingleTickTimer;
+    state.mBodyFrame = GetAnimation().GetCurrentFrame();
+    state.mBodyFrameCounter = GetAnimation().GetFrameChangeCounter();
+    state.mFlashFrame = mTickAnim.GetCurrentFrame();
+    state.mFlashFrameCounter = mTickAnim.GetFrameChangeCounter();
+    pSaveBuffer.Write(state);
+}
+
+bool TimedMine::RestoreArmedSaveState(const TimedMineSaveState& state, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    auto tlv = map.TLV_From_Offset_Lvl_Cam(state.mTlvId);
+    if (!tlv.GetTlv() || tlv.GetTlv()->mTlvType != ReliveTypes::eTimedMine)
+    {
+        LOG_WARNING("Skipping saved Oddysee timed mine with no matching map object");
+        return false;
+    }
+
+    auto* mine = relive_new TimedMine(tlv.GetTlv<relive::Path_TimedMine>(), state.mTlvId, resMan, map);
+    mine->mXPos = state.mX;
+    mine->mYPos = state.mY;
+    mine->UpdateCollectionRect();
+    mine->mSlappedMine = true;
+    mine->mExplosionTimer = state.mExplosionTimer;
+    mine->mOldGnFrame = state.mLastTickFrame;
+    mine->mSingleTickTimer = state.mTickInterval;
+
+    auto& body = mine->GetAnimation();
+    body.Set_Animation_Data(mine->GetAnimRes(AnimId::TimedMine_Activated));
+    body.SetCurrentFrame(state.mBodyFrame);
+    body.SetFrameChangeCounter(state.mBodyFrameCounter);
+    mine->mTickAnim.Set_Animation_Data(mine->GetAnimRes(AnimId::Bomb_Flash));
+    mine->mTickAnim.SetCurrentFrame(state.mFlashFrame);
+    mine->mTickAnim.SetFrameChangeCounter(state.mFlashFrameCounter);
+    return true;
 }

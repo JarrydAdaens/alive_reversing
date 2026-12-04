@@ -44,6 +44,7 @@
 #include "../relive_lib/GameObjects/Grenade.hpp"
 #include "../relive_lib/GameObjects/TrapDoor.hpp"
 #include "../relive_lib/GameObjects/TimerTrigger.hpp"
+#include "../relive_lib/GameObjects/TimedMine.hpp"
 #include "../relive_lib/GameObjects/AbilityRing.hpp"
 #include "../relive_lib/GameObjects/ThrowableArray.hpp"
 
@@ -184,6 +185,8 @@ void QuikSave::LoadManualSave(BaseMap& map)
 // its TLV.
 void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManagerWrapper& resMan, BaseMap& map)
 {
+    static_assert(sizeof(TimedMineSaveState) != sizeof(MovingBombSaveState));
+    std::vector<Guid> restoredTimedMines;
     s16 looseThrowableCount = 0;
     pSaveData.mObjectsStateData.ReadRewind();
     while (pSaveData.mObjectsStateData.CanRead())
@@ -236,8 +239,27 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
                 break;
 
             case ReliveTypes::eTimedMine:
-                MovingBomb::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+            {
+                // AO's moving bomb used this same ID before static mines wrote a record.
+                if (pSaveStateBase->mSize == sizeof(MovingBombSaveState))
+                {
+                    MovingBomb::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                }
+                else if (pSaveStateBase->mSize == sizeof(TimedMineSaveState))
+                {
+                    const auto* mine = pSaveData.mObjectsStateData.ReadTmpPtr<TimedMineSaveState>();
+                    if (std::find(restoredTimedMines.begin(), restoredTimedMines.end(), mine->mTlvId) == restoredTimedMines.end()
+                        && TimedMine::RestoreArmedSaveState(*mine, resMan, map))
+                    {
+                        restoredTimedMines.push_back(mine->mTlvId);
+                    }
+                }
+                else
+                {
+                    ALIVE_FATAL("Unexpected Oddysee timed mine record size %u", pSaveStateBase->mSize);
+                }
                 break;
+            }
 
             case ReliveTypes::eRockSpawner:
                 FallingItem::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
@@ -366,6 +388,12 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
 
     RestoreThrowableInventory(map, looseThrowableCount);
     map.RestoreQuicksaveBlyData(pSaveData.mObjectBlyData);
+    // The timed mine's BLY flags are cleared on save. Keep the restored live object
+    // when the camera loader visits its original placement.
+    for (const auto& id : restoredTimedMines)
+    {
+        map.TLV_Persist(id);
+    }
 
     // All saved platforms and riders now exist. Reattach before either can update.
     for (s32 index = 0; index < gBaseAliveGameObjects->Size(); ++index)
