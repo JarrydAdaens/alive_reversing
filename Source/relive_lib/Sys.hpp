@@ -63,6 +63,7 @@ public:
     static MessageBoxButton ShowMessageBox(const Window* pParent, const char_type* message, const char_type* title, MessageBoxType type = MessageBoxType::eStandard);
 
 private:
+    void CaptureReplayFrame(u64 step);
     void KeyDownEvent(SDL_Scancode scanCode, SDL_Keymod modifiers);
     void KeyUpEvent(SDL_Scancode scanCode);
     void ApplyKeyEvent(const RecordedEvent& event);
@@ -83,6 +84,9 @@ private:
     std::size_t mNextReplayKey = 0;
     std::vector<ReplayKey> mReplayKeys;
     std::vector<RecordedEvent> mDeferredKeys;
+    std::vector<u64> mReplayCaptures;
+    std::size_t mNextReplayCapture = 0;
+    u64 mPendingReplayCapture = 0;
     s32 mConnectedJoysticks = 0;
     std::vector<std::string> mPathReloadRequests;
 };

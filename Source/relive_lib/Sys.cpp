@@ -509,11 +509,65 @@ void Sys::SetReplayInput(const std::string& path)
             mReplayKeys.push_back({step, {type, static_cast<u32>(code | (modifiers << 16))}});
             previousStep = step;
         }
+        if (const auto captures = input.find("captures"); captures != input.end())
+        {
+            if (!captures->is_array() || captures->size() > 512)
+            {
+                throw std::runtime_error("expected at most 512 requested capture steps");
+            }
+            previousStep = 0;
+            for (const auto& capture : *captures)
+            {
+                if (!capture.is_number_unsigned())
+                {
+                    throw std::runtime_error("capture steps must be positive integers");
+                }
+                const auto step = capture.get<u64>();
+                if (step <= previousStep || step >= mReplayStopStep)
+                {
+                    throw std::runtime_error("capture steps must increase and precede end_step");
+                }
+                mReplayCaptures.push_back(step);
+                previousStep = step;
+            }
+        }
     }
     catch (const std::exception& e)
     {
         LOG_ERROR("Invalid AO replay input %s: %s", path.c_str(), e.what());
         std::exit(EXIT_FAILURE);
+    }
+}
+
+void Sys::CaptureReplayFrame(u64 step)
+{
+    auto* renderer = IRenderer::GetRenderer();
+    if (mPendingReplayCapture)
+    {
+        std::vector<u8> rgba;
+        s32 width = 0;
+        s32 height = 0;
+        if (renderer->TakeCapture(rgba, width, height))
+        {
+            const auto path = "ao-capture-" + std::to_string(mPendingReplayCapture) + ".bmp";
+            auto* surface = SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGBA32, rgba.data(), width * 4);
+            if (!surface || !SDL_SaveBMP(surface, path.c_str()))
+            {
+                LOG_ERROR("Could not save Oddysee frame %s: %s", path.c_str(), SDL_GetError());
+            }
+            SDL_DestroySurface(surface);
+            mPendingReplayCapture = 0;
+        }
+    }
+    if (mNextReplayCapture < mReplayCaptures.size() && mReplayCaptures[mNextReplayCapture] == step)
+    {
+        if (mPendingReplayCapture)
+        {
+            LOG_WARNING("No rendered frame for Oddysee capture at step %llu",
+                        static_cast<unsigned long long>(mPendingReplayCapture));
+        }
+        mPendingReplayCapture = mReplayCaptures[mNextReplayCapture++];
+        renderer->RequestCapture();
     }
 }
 
@@ -696,6 +750,10 @@ Sys::PumpResult Sys::PumpEvents(BaseMap* pMap)
 {
     auto& autoPlayer = GetGameAutoPlayer();
     autoPlayer.BeginEventPump();
+    if (!mReplayCaptures.empty() && autoPlayer.IsRecording() && !autoPlayer.IsRecorderDisabled())
+    {
+        CaptureReplayFrame(autoPlayer.ReplayStep());
+    }
     if (autoPlayer.TryFinishHarnessReplay(mReplayStopStep && autoPlayer.ReplayStep() == mReplayStopStep))
     {
         return PumpResult::eQuit;

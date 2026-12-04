@@ -1,0 +1,10 @@
+[
+  {"name": "title menu", "level": 2000, "path": 1, "camera": 1},
+  {"name": "Begin starts the barrel corridor", "level": 2016, "path": 15, "camera": 1, "health": 65536},
+  {"name": "Abe reaches the Packaging hoist", "level": 2016, "path": 15, "camera": 2, "health": 65536},
+  {"name": "Abe climbs and reaches the first door", "level": 2016, "path": 15, "camera": 9, "health": 65536},
+  {"name": "Abe crosses the lower walkway", "level": 2016, "path": 15, "camera": 10, "health": 65536},
+  {"name": "Abe reaches the mine room alive", "level": 2016, "path": 15, "camera": 3, "epoch": 0, "health": 65536},
+  {"name": "Abe clears the right-hand mine gap", "level": 2016, "path": 15, "camera": 4, "epoch": 0, "health": 65536},
+  {"name": "Abe reaches the electric gate room alive", "level": 2016, "path": 15, "camera": 5, "epoch": 0, "health": 65536}
+]

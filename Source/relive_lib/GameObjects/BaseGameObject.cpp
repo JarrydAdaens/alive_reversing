@@ -480,7 +480,7 @@ AOTypes BaseGameObject::ToAO(ReliveTypes reliveType)
         case ReliveTypes::eElectrocute:
             return AOTypes::eElectrocute_103;
         default:
-            ALIVE_FATAL("No AO type for this relive type");
+            ALIVE_FATAL("No AO type for this relive type %d", static_cast<s32>(reliveType));
     }
 }
 

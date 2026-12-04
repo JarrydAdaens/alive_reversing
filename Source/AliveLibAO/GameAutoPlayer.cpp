@@ -6,6 +6,17 @@
 #include <algorithm>
 
 namespace AO {
+static ReliveTypes ReplayObjectType(ReliveTypes runtimeType)
+{
+    // The original AO timer and throwable array both kept the base object's
+    // type zero. Preserve that encoding for old and new AO recordings.
+    if (runtimeType == ReliveTypes::eTimerTrigger || runtimeType == ReliveTypes::eThrowableArray)
+    {
+        return ReliveTypes::eNone;
+    }
+    return runtimeType;
+}
+
 static s32 CountWithOutLoadingFiles()
 {
     s32 ret = 0;
@@ -32,7 +43,7 @@ void Recorder::SaveObjectStates()
             continue;
         }
 
-        const s16 objType = static_cast<s16>(BaseGameObject::ToAO(pObj->Type()));
+        const s16 objType = static_cast<s16>(BaseGameObject::ToAO(ReplayObjectType(pObj->Type())));
         ::fwrite(&objType, sizeof(s16), 1, mFile.GetFile());
 
         const u32 isBaseAliveGameObject = pObj->GetIsBaseAliveGameObject();
@@ -120,9 +131,10 @@ bool Player::ValidateObjectStates()
             // Convert to relive type
             ReliveTypes reliveObjType = BaseGameObject::FromAO(static_cast<AOTypes>(objType));
 
-            if (pObj->Type() != reliveObjType)
+            const auto runtimeType = ReplayObjectType(pObj->Type());
+            if (runtimeType != reliveObjType)
             {
-                LOG_ERROR("Got %d type but expected %d", static_cast<s16>(BaseGameObject::ToAO(pObj->Type())), objType);
+                LOG_ERROR("Got %d type but expected %d", static_cast<s16>(BaseGameObject::ToAO(runtimeType)), objType);
             }
             ValidateBaseAliveGameObject(nullptr);
         }
@@ -138,7 +150,7 @@ bool Player::ValidateObjectStates()
                 {
                     continue;
                 }
-                const s32 aoType = static_cast<s32>(BaseGameObject::ToAO(pExtraObj->Type()));
+                const s32 aoType = static_cast<s32>(BaseGameObject::ToAO(ReplayObjectType(pExtraObj->Type())));
                 LOG_INFO("Extra obj type is : %d", aoType);
             }
         }
@@ -161,9 +173,10 @@ bool Player::ValidateObjectStates()
             // Convert to relive type
             ReliveTypes reliveObjType = BaseGameObject::FromAO(static_cast<AOTypes>(objType));
 
-            if (pObj->Type() != reliveObjType)
+            const auto runtimeType = ReplayObjectType(pObj->Type());
+            if (runtimeType != reliveObjType)
             {
-                LOG_ERROR("Got %d type but expected %d", static_cast<s16>(BaseGameObject::ToAO(pObj->Type())), objType);
+                LOG_ERROR("Got %d type but expected %d", static_cast<s16>(BaseGameObject::ToAO(runtimeType)), objType);
                 validateFailed |= true;
             }
             if (!ValidateBaseAliveGameObject(pObj))
