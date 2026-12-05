@@ -126,6 +126,8 @@ defaults to On, including for existing settings without the key. Turn it Off und
 **Options → Mods**. Both automated test profiles keep recording Off.
 The pause menu shows `REC PAUSED` with a flashing red dot while a session is active.
 Recordings contain controller gameplay actions. Keyboard actions and menu navigation are excluded.
+Current recordings also save the random seed at each gameplay step. Older
+recordings still replay and verify rescue totals at each sealed outcome.
 
 Completed checkpoint, death and ending chunks are numbered `.jsonl` files under
 `ao-input-recordings/<session>/` in the game's working directory. Death recovery

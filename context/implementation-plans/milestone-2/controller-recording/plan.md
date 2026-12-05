@@ -98,8 +98,32 @@ recorded and replayed its first checkpoint in 16 steps with no recording setting
 the staged INI. The engine suite passed all 153 enabled tests. Both automated
 profiles reported recording Off through named restore.
 
+### RuptureFarms controller regression
+
+The owner captured six sealed v1 chunks in normal play, with four checkpoints
+and two deaths across RuptureFarms paths 15 and 16. The raw capture and its
+verified local copy stay outside Git. The original 30 FPS playback stopped
+at step 4,444 in path 15, camera 16. The state diagnostic showed that the
+first Mudokon entered the portal 12 steps earlier in playback. A later check
+also found that this shifted Abe's stationary chant ending animation.
+
+The portal escape brain chooses its initial delay from the game RNG. V2
+records the RNG seed immediately before each gameplay step and restores it
+before replaying that step. V1 allows rescue timing and the associated
+stationary chant pose to vary. Its player position, health, world frame,
+camera and casualty count still need to match at each step. Every sealed
+outcome still verifies the entire recorded state, including rescue totals.
+
+The Windows Debug candidate (`b5c11e6e8387ff3586477eb80d0c2c7e57924890354c149cd7874c5e3d22bd80`)
+replayed all 14,269 recorded steps at 30 FPS. It matched the four checkpoints
+at steps 16, 6,084, 6,372 and 11,865 and both deaths at steps 12,286 and 14,269.
+The last checkpoint and both restored states each reported seven rescued
+Mudokons and zero Mudokon casualties. A fresh v2 recording wrote and replayed
+16 gameplay steps. Playback rejected an invalid seed and an altered v1
+checkpoint rescue total. CTest passed all 153 enabled tests.
+
 Remaining runtime checks cover the Mods toggle across restart, named-save
-controller replay, continuous death and respawn replay through the next
-checkpoint, ending retention and a classified engine crash. The
+controller replay, a new checkpoint after a death and respawn, ending retention
+and a classified engine crash. The
 [controller recording guide](../../../../harness/oddysee-gameplay/README.md#controller-recordings)
 describes the supported replay starts and retained local evidence.

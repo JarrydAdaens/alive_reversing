@@ -44,6 +44,7 @@ private:
     struct Frame
     {
         u32 mActions = 0;
+        std::optional<u8> mRandomSeed;
         State mBefore{};
         std::optional<Outcome> mOutcome;
         State mAfter{};
@@ -79,6 +80,7 @@ private:
     bool mReplayStarted = false;
     bool mReplayDone = false;
     bool mReplayPassed = false;
+    bool mReportedLegacyRescueTiming = false;
     std::vector<Frame> mReplayFrames;
 };
 

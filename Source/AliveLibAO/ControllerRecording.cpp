@@ -26,9 +26,35 @@ using Json = nlohmann::json;
 // Shared input bits, before Oddysee translates them to its PSX-style pad.
 // Start, Back, Confirm, cheat bindings and other menu actions are excluded.
 constexpr u32 kGameplayActions = ((1u << 19) - 1u) | ::eLeftGameSpeak | ::eRightGameSpeak;
-constexpr char kFormat[] = "relive-ao-controller-v1";
+constexpr char kLegacyFormat[] = "relive-ao-controller-v1";
+constexpr char kFormat[] = "relive-ao-controller-v2";
 constexpr std::size_t kMaxReplayFrames = 2'000'000;
 constexpr u32 kMaxChunks = 10'000;
+constexpr std::size_t kAbeMotionIndex = 7;
+constexpr std::size_t kRescuedMudokonsIndex = 8;
+
+bool IsChantOrIdle(s64 motion)
+{
+    return motion == static_cast<s64>(eAbeMotions::Motion_150_Chant)
+        || motion == static_cast<s64>(eAbeMotions::Motion_151_ChantEnd)
+        || motion == static_cast<s64>(eAbeMotions::Motion_0_Idle);
+}
+
+void LogStateDifference(const std::array<s64, 10>& expected, const std::array<s64, 10>& observed)
+{
+    static constexpr std::array<const char*, 10> fields = {
+        "level", "path", "camera", "world frame", "Abe X", "Abe Y", "Abe health", "Abe motion",
+        "rescued Mudokons", "killed Mudokons",
+    };
+    for (std::size_t index = 0; index < fields.size(); ++index)
+    {
+        if (observed[index] != expected[index])
+        {
+            LOG_ERROR("AO controller replay %s: expected %lld, observed %lld", fields[index],
+                static_cast<long long>(expected[index]), static_cast<long long>(observed[index]));
+        }
+    }
+}
 
 const char* StartName(ControllerRecording::Start start)
 {
@@ -180,7 +206,9 @@ bool ControllerRecording::LoadReplay(const std::string& file, const std::optiona
             Require(std::filesystem::is_regular_file(chunkPath), "missing controller recording chunk");
             std::ifstream input(chunkPath, std::ios::binary);
             auto header = ReadRecord(input);
-            Require(header.is_object() && header.size() == 12 && header.at("format") == kFormat
+            Require(header.is_object() && header.size() == 12, "invalid controller recording header");
+            const bool hasFrameSeed = header.at("format") == kFormat;
+            Require((hasFrameSeed || header.at("format") == kLegacyFormat)
                 && header.at("build").is_string() && !mBuild.empty() && header.at("mod") == mMod
                 && ReadUnsigned<u32>(header.at("preferences")) == mPreferences
                 && ReadUnsigned<u32>(header.at("chunk")) == chunk
@@ -213,7 +241,8 @@ bool ControllerRecording::LoadReplay(const std::string& file, const std::optiona
             auto row = ReadRecord(input);
             while (row.is_array())
             {
-                Require(row.size() == 2 && mReplayFrames.size() < kMaxReplayFrames, "invalid controller frame");
+                Require(row.size() == (hasFrameSeed ? 3 : 2) && mReplayFrames.size() < kMaxReplayFrames,
+                    "invalid controller frame");
                 const auto state = readState(row[1]);
                 if (mReplayFrames.size() == chunkFirst)
                 {
@@ -223,6 +252,10 @@ bool ControllerRecording::LoadReplay(const std::string& file, const std::optiona
                 Require((actions & ~kGameplayActions) == 0, "record contains a non-gameplay input bit");
                 Frame frame;
                 frame.mActions = actions;
+                if (hasFrameSeed)
+                {
+                    frame.mRandomSeed = ReadUnsigned<u8>(row[2]);
+                }
                 frame.mBefore = state;
                 mReplayFrames.push_back(frame);
                 row = ReadRecord(input);
@@ -330,10 +363,42 @@ bool ControllerRecording::BeginFrame(const BaseMap& map)
         if (mReplayDone || mStep >= mReplayFrames.size())
             return false;
         const auto& frame = mReplayFrames[mStep];
-        if (Observe(map) != frame.mBefore)
+        const auto observed = Observe(map);
+        if (observed != frame.mBefore)
         {
-            FailReplay("game state diverged before applying controller actions");
-            return false;
+            // V1 has no per-step random state. Allow rescue timing to vary,
+            // then verify the totals at each sealed outcome.
+            auto comparable = observed;
+            if (!frame.mRandomSeed)
+            {
+                comparable[kRescuedMudokonsIndex] = frame.mBefore[kRescuedMudokonsIndex];
+                // Portal closure releases Abe's chant pose after the last
+                // Mudokon escapes. A shifted rescue can shift this stationary
+                // animation without changing where Abe is or what action ran.
+                if (mReportedLegacyRescueTiming
+                    && IsChantOrIdle(observed[kAbeMotionIndex]) && IsChantOrIdle(frame.mBefore[kAbeMotionIndex]))
+                {
+                    comparable[kAbeMotionIndex] = frame.mBefore[kAbeMotionIndex];
+                }
+            }
+            if (comparable != frame.mBefore)
+            {
+                LogStateDifference(frame.mBefore, observed);
+                FailReplay("game state diverged before applying controller actions");
+                return false;
+            }
+            if (!mReportedLegacyRescueTiming)
+            {
+                LOG_INFO("AO controller replay v1 rescue timing differs at step %llu. Checking totals at each outcome.",
+                    static_cast<unsigned long long>(mStep));
+                mReportedLegacyRescueTiming = true;
+            }
+        }
+        if (frame.mRandomSeed)
+        {
+            // Modal and presentation work can consume randomness between
+            // gameplay steps. Use the seed captured just before simulation.
+            sRandomSeed = *frame.mRandomSeed;
         }
         Input().SetGameplayPad(frame.mActions, mPreviousGameplay);
         mPreviousGameplay = frame.mActions;
@@ -348,7 +413,7 @@ bool ControllerRecording::BeginFrame(const BaseMap& map)
             return true;
         }
         const u32 actions = Input_ControllerActions() & kGameplayActions;
-        mOutput << Json::array({actions, state}).dump() << std::endl;
+        mOutput << Json::array({actions, state, sRandomSeed}).dump() << std::endl;
         if (!mOutput)
         {
             StopCapture("could not write a controller frame");
@@ -381,11 +446,27 @@ void ControllerRecording::EndFrame(const BaseMap& map)
     if (mReplay)
     {
         const auto& frame = mReplayFrames[mStep - 1];
-        if (mOutcome != frame.mOutcome || (mOutcome && Observe(map) != frame.mAfter))
+        if (mOutcome != frame.mOutcome)
         {
+            LOG_ERROR("AO controller replay outcome: expected %s, observed %s",
+                frame.mOutcome ? OutcomeName(*frame.mOutcome) : "none", mOutcome ? OutcomeName(*mOutcome) : "none");
             FailReplay("gameplay outcome diverged");
         }
-        else if (mStep == mReplayFrames.size())
+        else if (mOutcome)
+        {
+            const auto observed = Observe(map);
+            if (observed != frame.mAfter)
+            {
+                LogStateDifference(frame.mAfter, observed);
+                FailReplay("game state diverged at the recorded outcome");
+            }
+            else
+            {
+                LOG_INFO("AO controller replay verified %s at step %llu, rescued=%d killed=%d",
+                    OutcomeName(*mOutcome), static_cast<unsigned long long>(mStep), gRescuedMudokons, gKilledMudokons);
+            }
+        }
+        if (!mReplayDone && mStep == mReplayFrames.size())
         {
             mReplayDone = true;
             mReplayPassed = true;
