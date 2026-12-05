@@ -4,6 +4,8 @@
 #include "stdafx.h"
 #include "Door.hpp"
 
+#include "../AliveLibAO/Midi.hpp"
+#include "../AliveLibAO/MusicTrigger.hpp"
 #include "../AliveLibAE/Sfx.hpp"
 #include "../AliveLibAE/Abe.hpp"
 #include "../AliveLibAE/MusicTrigger.hpp"
@@ -446,7 +448,9 @@ void Door::VUpdate()
     else
     {
         mDoorId = -1;
-        if (mDoorType == relive::Path_Door::DoorTypes::eTasksDoorWithSecretMusic || mDoorType == relive::Path_Door::DoorTypes::eTasksDoor)
+        const bool isOddyseeHub = GetGameType() == GameType::eAo && mDoorType == relive::Path_Door::DoorTypes::eHubDoor;
+        if (isOddyseeHub || mDoorType == relive::Path_Door::DoorTypes::eTasksDoorWithSecretMusic
+            || mDoorType == relive::Path_Door::DoorTypes::eTasksDoor)
         {
             if (SwitchStates_Get(mHubIds[0])
                 && SwitchStates_Get(mHubIds[1])
@@ -457,10 +461,20 @@ void Door::VUpdate()
                 && SwitchStates_Get(mHubIds[6])
                 && SwitchStates_Get(mHubIds[7]))
             {
-                if (!SwitchStates_Get(mSwitchId) && mDoorType == relive::Path_Door::DoorTypes::eTasksDoorWithSecretMusic)
+                if (!SwitchStates_Get(mSwitchId))
                 {
-                    SND_SEQ_Play(SeqId::SecretMusic_32, 1, 127, 127);
-                    relive_new MusicTrigger(relive::Path_MusicTrigger::MusicTriggerMusicType::eChime, relive::Path_MusicTrigger::TriggeredBy::eTimer, 0, mResMan, mMap);
+                    if (isOddyseeHub)
+                    {
+                        AO::SND_SEQ_Play(AO::SeqId::eSecretMusic_46, 1, 127, 127);
+                        relive_new AO::MusicTrigger(relive::Path_MusicTrigger::MusicTriggerMusicType::eChime,
+                            relive::Path_MusicTrigger::TriggeredBy::eTimer, 0, 300, mResMan, mMap);
+                    }
+                    else if (mDoorType == relive::Path_Door::DoorTypes::eTasksDoorWithSecretMusic)
+                    {
+                        SND_SEQ_Play(SeqId::SecretMusic_32, 1, 127, 127);
+                        relive_new MusicTrigger(relive::Path_MusicTrigger::MusicTriggerMusicType::eChime,
+                            relive::Path_MusicTrigger::TriggeredBy::eTimer, 0, mResMan, mMap);
+                    }
                 }
                 SwitchStates_Do_Operation(mSwitchId, relive::reliveSwitchOp::eSetTrue);
             }

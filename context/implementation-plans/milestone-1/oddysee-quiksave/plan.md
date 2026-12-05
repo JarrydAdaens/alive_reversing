@@ -200,6 +200,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-05, Paramonian Temple Paramite ambush restore.** A later dump showed the path 5 camera 4 Paramite resuming its descent without the temporary web it updates. Oddysee restores the web from the Paramite's authored spawn position and allows the descent to finish if the web is unavailable. A staged fixture started in the crash room, triggered the authored ambush, and captured a snapshot during the descent. QuikLoad and Restart Path both recreated the web at its original anchor, and the Paramite landed and returned to patrol after each restore.
 
+- **2026-12-05, Paramonian Temple exit.** Save 16 contained all six fire switches and a clear exit switch. The shared door update evaluated Exoddus task doors but skipped Oddysee hub doors. Oddysee hub doors now check their authored requirements and play the original completion cue. In staged copies, Save 13 kept the incomplete exit closed and Save 16 opened it and let Abe enter the Paramonian chase through the normal door interaction.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,
