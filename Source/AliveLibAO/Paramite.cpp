@@ -311,7 +311,6 @@ void Paramite::VUpdate()
         }
 
         mMeat = BaseGameObject::RefreshId(mMeat);
-        mParamiteWeb = BaseGameObject::RefreshId(mParamiteWeb);
         SetRestoredFromQuickSave(false);
     }
 
@@ -1349,11 +1348,22 @@ enum Brain_1_SurpriseWeb
     eBrain1_StateLoop2_5 = 5
 };
 
+void Paramite::CreateSurpriseWeb(s32 anchorY)
+{
+    auto* web = relive_new ParamiteWeb(mXPos, anchorY - 20,
+        FP_GetExponent(FP_Abs(mYPos)) - 10, GetSpriteScale(), mResMan, mMap);
+    if (web)
+    {
+        mParamiteWeb = web->mBaseGameObjectId;
+    }
+}
+
 s16 Paramite::Brain_1_SurpriseWeb()
 {
     if (EventGet(Event::kEventDeathReset))
     {
         SetDead(true);
+        return mBrainSubState;
     }
 
     switch (mBrainSubState)
@@ -1368,15 +1378,7 @@ s16 Paramite::Brain_1_SurpriseWeb()
             mCurrentMotion = eParamiteMotions::Motion_0_Idle;
 
             MapFollowMe(true);
-            auto pWeb = relive_new ParamiteWeb(
-                mXPos,
-                FP_GetExponent(mYPos) - 20,
-                FP_GetExponent(mYPos) - 10,
-                GetSpriteScale(), mResMan, mMap);
-            if (pWeb)
-            {
-                mParamiteWeb = pWeb->mBaseGameObjectId;
-            }
+            CreateSurpriseWeb(FP_GetExponent(mYPos));
 
             if (gAbe->mXPos >= mXPos)
             {
@@ -1433,53 +1435,43 @@ s16 Paramite::Brain_1_SurpriseWeb()
             return Brain_1_SurpriseWeb::eBrain1_StateLoop1_4;
 
         case Brain_1_SurpriseWeb::eBrain1_StateLoop1_4:
+        case Brain_1_SurpriseWeb::eBrain1_StateLoop2_5:
         {
-            auto pParamiteWeb = static_cast<ParamiteWeb*>(sObjectIds.Find_Impl(mParamiteWeb));
+            auto* web = static_cast<ParamiteWeb*>(sObjectIds.Find_Impl(mParamiteWeb));
+            if (web)
+            {
+                web->mTtlRemainder = FP_GetExponent(FP_Abs(mYPos)) - 10;
+                web->mYPos = FP_FromInteger(web->mTtlRemainder);
+            }
 
-            pParamiteWeb->mTtlRemainder = FP_GetExponent(FP_Abs(mYPos)) - 10;
-            pParamiteWeb->mYPos = FP_FromInteger(pParamiteWeb->mTtlRemainder);
             if (mCurrentMotion == eParamiteMotions::Motion_0_Idle)
             {
-                pParamiteWeb->mEnabled = true;
+                if (web)
+                {
+                    web->mEnabled = true;
+                }
                 mParamiteWeb = Guid{};
                 SetBrain(&Paramite::Brain_0_Patrol);
                 return Brain_0_Patrol::eBrain0_Inactive_0;
             }
 
-            if (mVelY < (GetSpriteScale() * FP_FromInteger(8)))
+            if (mBrainSubState == Brain_1_SurpriseWeb::eBrain1_StateLoop1_4)
             {
-                mVelY += (GetSpriteScale() * FP_FromDouble(0.5));
-                return mBrainSubState;
+                if (mVelY >= (GetSpriteScale() * FP_FromInteger(8)))
+                {
+                    return Brain_1_SurpriseWeb::eBrain1_StateLoop2_5;
+                }
+                mVelY += GetSpriteScale() * FP_FromDouble(0.5);
             }
-            return Brain_1_SurpriseWeb::eBrain1_StateLoop2_5;
-        }
-
-        case Brain_1_SurpriseWeb::eBrain1_StateLoop2_5:
-        {
-            auto pParamiteWeb = static_cast<ParamiteWeb*>(sObjectIds.Find_Impl(mParamiteWeb));
-
-            pParamiteWeb->mTtlRemainder = FP_GetExponent(FP_Abs(mYPos)) - 10;
-            pParamiteWeb->mYPos = FP_FromInteger(pParamiteWeb->mTtlRemainder);
-            if (mCurrentMotion != eParamiteMotions::Motion_0_Idle)
+            else
             {
                 if (mVelY <= (GetSpriteScale() * FP_FromInteger(-1)))
                 {
                     return Brain_1_SurpriseWeb::eBrain1_StateLoop1_4;
                 }
-                else
-                {
-                    mVelY -= (GetSpriteScale() * FP_FromInteger(1));
-                    return mBrainSubState;
-                }
+                mVelY -= GetSpriteScale() * FP_FromInteger(1);
             }
-            else
-            {
-                pParamiteWeb->mEnabled = true;
-                mParamiteWeb = Guid{};
-                SetBrain(&Paramite::Brain_0_Patrol);
-                return Brain_0_Patrol::eBrain0_Inactive_0;
-            }
-            break;
+            return mBrainSubState;
         }
 
         default:
@@ -2554,16 +2546,6 @@ void Paramite::VGetSaveState(SerializedObjectData& pSaveBuffer)
         }
     }
 
-    data.mParamiteWebId = Guid{};
-    if (mParamiteWeb != Guid{})
-    {
-        BaseGameObject* pObj = sObjectIds.Find_Impl(mParamiteWeb);
-        if (pObj)
-        {
-            data.mParamiteWebId = pObj->mBaseGameObjectTlvInfo;
-        }
-    }
-
     data.mBrainStateIdx = 0;
     s32 idx = 0;
     for (const auto& fn : sParamiteBrainTable)
@@ -2588,6 +2570,7 @@ void Paramite::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManage
     auto pParamite = relive_new Paramite(pTlv, pState->mTlvInfo, resMan, map);
     if (pParamite)
     {
+        const s32 webAnchorY = FP_GetExponent(pParamite->mYPos);
         pParamite->BaseAliveGameObjectPathTLV = TlvIterator::Invalid();
         pParamite->BaseAliveGameObjectCollisionLine = nullptr;
         pParamite->mXPos = pState->mXPos;
@@ -2639,12 +2622,16 @@ void Paramite::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManage
         pParamite->field_142_bSnapped = pState->bSnapped ? 1 : 0;
         pParamite->mDeleteWhenOutOfSight = pState->mDeleteWhenOutOfSight;
         pParamite->mMeat = pState->mMeatId;
-        pParamite->mParamiteWeb = pState->mParamiteWebId;
 
         pParamite->SetBrain(sParamiteBrainTable[pState->mBrainStateIdx]);
+        if (pParamite->BrainIs(&Paramite::Brain_1_SurpriseWeb)
+            && pParamite->mBrainSubState != Brain_1_SurpriseWeb::eBrain1_Loading_0)
+        {
+            // The web is created at runtime and has no map ID to resolve after loading.
+            pParamite->CreateSurpriseWeb(webAnchorY);
+        }
 
-        // mMeat/mParamiteWeb above are still the saved tlv-info Guids at
-        // this point, not live runtime ids - VUpdate() resolves them via
+        // The saved meat ID is a map ID, which VUpdate resolves via
         // BaseGameObject::RefreshId() once every object has been recreated.
         pParamite->SetRestoredFromQuickSave(true);
     }

@@ -104,7 +104,6 @@ struct ParamiteSaveState final : public SaveStateBase
     bool bSnapped = false;
     bool mDeleteWhenOutOfSight = false;
     Guid mMeatId;
-    Guid mParamiteWebId;
     s32 mBrainStateIdx = 0;
 };
 
@@ -251,6 +250,9 @@ public:
     eParamiteMotions mPreviousMotion = eParamiteMotions::Motion_0_Idle;
     eParamiteMotions mCurrentMotion = eParamiteMotions::Motion_0_Idle;
     eParamiteMotions mNextMotion = eParamiteMotions::Motion_0_Idle;
+
+private:
+    void CreateSurpriseWeb(s32 anchorY);
 };
 
 } // namespace AO

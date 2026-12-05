@@ -198,6 +198,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-05, Paramonian Temple pressure plate and rolling ball.** The crash dump showed a rolling ball calling `PathLine::MoveOnLine` with a null floor pointer during Abe's death sequence. Rolling balls now fall when their floor disappears and are removed on death reset or after leaving their path. Oddysee recreates floor plates during snapshot restore and uses the saved release switch to decide whether the stopper has moved. A byte-identical copy of Save 6 restored the plate and stopper, and the plate released the ball after QuikLoad and Restart Path. The staged run also verified floor loss with and without a death reset. The fixture entered the room directly and positioned Abe on the plate.
 
+- **2026-12-05, Paramonian Temple Paramite ambush restore.** A later dump showed the path 5 camera 4 Paramite resuming its descent without the temporary web it updates. Oddysee restores the web from the Paramite's authored spawn position and allows the descent to finish if the web is unavailable. A staged fixture started in the crash room, triggered the authored ambush, and captured a snapshot during the descent. QuikLoad and Restart Path both recreated the web at its original anchor, and the Paramite landed and returned to patrol after each restore.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,
