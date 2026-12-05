@@ -43,8 +43,6 @@ FootSwitch::FootSwitch(relive::Path_FootSwitch* pTlv, const Guid& tlvId, Resourc
     mXPos = FP_FromInteger(pTlv->mTopLeftX + 12);
     mYPos = FP_FromInteger(pTlv->mTopLeftY);
 
-    SwitchStates_Set(mSwitchId, 0);
-
     mTlvId = tlvId;
 }
 

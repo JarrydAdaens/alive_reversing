@@ -4,6 +4,7 @@
 #include "BitField.hpp"
 #include "logger.hpp"
 #include "FatalError.hpp"
+#include "GameType.hpp"
 #include "data_conversion/relive_tlvs.hpp"
 
 static void WriteFlags(SerializedObjectData& pSaveBuffer, const relive::Path_TLV* pTlv, const BitField8<relive::TlvFlags>& flags)
@@ -82,6 +83,14 @@ void BaseMap::RestoreQuicksaveBlyData(SerializedObjectData& pSaveData)
                     const bool isLastTlv = pTlv->mTlvFlags.Get(relive::TlvFlags::eBit3_End_TLV_List);
 
                     pTlv->mTlvFlags.Raw().all = pSaveData.ReadU8();
+
+                    // Oddysee restores floor plates from the map, with no object record.
+                    if (GetGameType() == GameType::eAo && pTlv->mTlvType == ReliveTypes::eFootSwitch
+                        && pTlv->mTlvFlags.Get(relive::TlvFlags::eBit1_Created))
+                    {
+                        pTlv->mTlvFlags.Clear(relive::TlvFlags::eBit1_Created);
+                        pTlv->mTlvFlags.Clear(relive::TlvFlags::eBit2_Destroyed);
+                    }
 
                     // OG bug: the bly data can overwrite the end tlv list flag so we restore it
                     if (pTlv->mTlvFlags.Get(relive::TlvFlags::eBit3_End_TLV_List) != isLastTlv)

@@ -5,6 +5,7 @@
 #include "Sfx.hpp"
 #include "../Grid.hpp"
 #include "../FixedPoint.hpp"
+#include "../GameType.hpp"
 #include "BaseMap.hpp"
 
 // NOTE: this is the AO code and hasn't been compared since it's unused in original AE levels
@@ -42,8 +43,11 @@ RollingBallStopper::RollingBallStopper(relive::Path_RollingBallStopper* pTlv, co
 
     mTlvInfo = tlvId;
 
-    // Check its enabled ?
-    if (pTlv->mTlvSpecificMeaning)
+    const bool isOddysee = GetGameType() == GameType::eAo;
+    // The release switch is part of the saved timeline. The map marker can
+    // still describe a stopper that moved in a later attempt.
+    const bool alreadyReleased = isOddysee ? SwitchStates_Get(mBallSwitchId) : pTlv->mTlvSpecificMeaning != 0;
+    if (alreadyReleased)
     {
         mYPos += GetSpriteScale() * FP_FromInteger(70);
         if (GetAnimation().GetFlipX())
@@ -57,7 +61,7 @@ RollingBallStopper::RollingBallStopper(relive::Path_RollingBallStopper* pTlv, co
             mXPos -= GetSpriteScale() * FP_FromInteger(35);
         }
     }
-    else
+    else if (!isOddysee)
     {
         mState = States::eWaitForTrigger;
         SwitchStates_Set(pTlv->mBallSwitchId, 0);
@@ -67,6 +71,11 @@ RollingBallStopper::RollingBallStopper(relive::Path_RollingBallStopper* pTlv, co
     const auto oldXPos = mXPos;
     MapFollowMe(true);
     mXPos = oldXPos;
+
+    if (isOddysee && alreadyReleased)
+    {
+        return;
+    }
 
     FP lineXPos = {};
     if (GetAnimation().GetFlipX())

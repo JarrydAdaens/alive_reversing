@@ -196,6 +196,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-05, Paramonian Temple chant softlock.** Each rescue portal now checks its assigned workers, including workers whose map IDs have yet to be resolved after restore. Abe releases the forced chant when the rescue or reward sequence ends and clears the old chant audio when his state is loaded. A staged path 2 camera 14 fixture placed the three workers on the portal platform and verified that Abe returned to idle after all three escaped in normal play, after QuikLoad, and after Restart Path. A second scenario verified that QuikLoad and death recovery cleared an active chant on return to an idle save or checkpoint. The full approach and exit route through the unmodified secret area was outside the staged check.
 
+- **2026-12-05, Paramonian Temple pressure plate and rolling ball.** The crash dump showed a rolling ball calling `PathLine::MoveOnLine` with a null floor pointer during Abe's death sequence. Rolling balls now fall when their floor disappears and are removed on death reset or after leaving their path. Oddysee recreates floor plates during snapshot restore and uses the saved release switch to decide whether the stopper has moved. A byte-identical copy of Save 6 restored the plate and stopper, and the plate released the ball after QuikLoad and Restart Path. The staged run also verified floor loss with and without a death reset. The fixture entered the room directly and positioned Abe on the plate.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,

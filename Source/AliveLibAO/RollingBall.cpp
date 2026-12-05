@@ -207,6 +207,13 @@ void RollingBall::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceMan
 
 void RollingBall::VUpdate()
 {
+    if (mCurrentLevel != mMap.mCurrentLevel || mCurrentPath != mMap.mCurrentPath
+        || EventGet(Event::kEventDeathReset))
+    {
+        SetDead(true);
+        return;
+    }
+
     if (GetRestoredFromQuickSave())
     {
         if (BaseAliveGameObjectCollisionLineType != -1)
@@ -291,25 +298,24 @@ void RollingBall::VUpdate()
 
             Accelerate();
 
-            BaseAliveGameObjectCollisionLine = BaseAliveGameObjectCollisionLine->MoveOnLine(
-                &mXPos,
-                &mYPos,
-                mVelX);
-
-            u16 result = 0;
-            CamX_VoidSkipper(mXPos, mVelX, 50, &result);
-            if (result == 1 || result == 2)
+            if (BaseAliveGameObjectCollisionLine)
             {
-                MapFollowMe(0);
+                BaseAliveGameObjectCollisionLine = BaseAliveGameObjectCollisionLine->MoveOnLine(
+                    &mXPos,
+                    &mYPos,
+                    mVelX);
+
+                u16 result = 0;
+                CamX_VoidSkipper(mXPos, mVelX, 50, &result);
+                if (result == 1 || result == 2)
+                {
+                    MapFollowMe(0);
+                }
             }
 
             CrushThingsInTheWay();
 
-            if (EventGet(Event::kEventDeathReset))
-            {
-                KillRollingBallShaker();
-            }
-            else if (!BaseAliveGameObjectCollisionLine)
+            if (!BaseAliveGameObjectCollisionLine)
             {
                 mState = States::eFallingAndHittingWall;
 
@@ -363,13 +369,6 @@ void RollingBall::VUpdate()
                     default:
                         return;
                 }
-                return;
-            }
-
-            if (EventGet(Event::kEventDeathReset))
-            {
-                SetDead(true);
-                CrushThingsInTheWay();
                 return;
             }
 
@@ -438,10 +437,6 @@ void RollingBall::VUpdate()
         }
 
         case States::eCrushedBees:
-            if (mCurrentLevel != mMap.mCurrentLevel || mCurrentPath != mMap.mCurrentPath || EventGet(Event::kEventDeathReset))
-            {
-                SetDead(true);
-            }
             return;
 
         default:
