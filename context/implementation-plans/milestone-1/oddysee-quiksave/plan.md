@@ -194,6 +194,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-03, Bird Portal and Slog restore errors.** The live fatal dialog reported a missing or mismatched Bird Portal TLV (type 7116). Oddysee now excludes live portals whose source TLV is outside the snapshot path and skips old unresolved portal records. A Slog whose listening target is missing, dead, or the wrong type returns to its idle brain, and new Here Boy commands require a live controlled Slig. The Debug engine suite passed. A gameplay replay of the reported failures remains open.
 
+- **2026-12-05, Paramonian Temple chant softlock.** Each rescue portal now checks its assigned workers, including workers whose map IDs have yet to be resolved after restore. Abe releases the forced chant when the rescue or reward sequence ends and clears the old chant audio when his state is loaded. A staged path 2 camera 14 fixture placed the three workers on the portal platform and verified that Abe returned to idle after all three escaped in normal play, after QuikLoad, and after Restart Path. A second scenario verified that QuikLoad and death recovery cleared an active chant on return to an idle save or checkpoint. The full approach and exit route through the unmodified secret area was outside the staged check.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,

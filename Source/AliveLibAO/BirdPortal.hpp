@@ -36,9 +36,12 @@ public:
     virtual void VExitPortal() override;
     virtual void VGetMapChange(EReliveLevelIds* level, u16* path, u16* camera, CameraSwapEffects* screenChangeEffect, FmvIds* fmvIds) override;
 
+    void OnMudokonLeft();
+    static bool IsHoldingAbeChant();
     static void CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
 
 private:
+    bool HasFleeingMudokons() const;
     s16 IsScaredAway();
     void KillTerminators();
     Event GetEvent();

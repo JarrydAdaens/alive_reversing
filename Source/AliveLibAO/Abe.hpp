@@ -646,7 +646,7 @@ public:
     void FollowLift();
     void ExitShrykull(s16 bResetRingTimer);
     s16 RunTryEnterWell();
-    void ChangeChantState(bool bKeepChanting);
+    void HoldChantForBirdPortal();
     static ::BaseAliveGameObject* FindObjectToPossess();
     void ToDieFinal();
     void ToKnockback(s16 bUnknownSound, s16 bDelayedAnger);

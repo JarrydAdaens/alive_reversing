@@ -1112,15 +1112,11 @@ s16 Abe::RunTryEnterWell()
     return 0;
 }
 
-void Abe::ChangeChantState(bool bKeepChanting)
+void Abe::HoldChantForBirdPortal()
 {
-    if (bKeepChanting)
+    if (mCurrentMotion == eAbeMotions::Motion_150_Chant)
     {
         field_110_state.chant = ChantStates::eChantingForBirdPortal_6;
-    }
-    else
-    {
-        field_110_state.chant = ChantStates::eIdleChanting_0;
     }
 }
 
@@ -2777,6 +2773,8 @@ void Abe::CreateFromSaveState(SerializedObjectData& pData, ResourceManagerWrappe
 
 void Abe::CreateFromSaveState(const AbeSaveState& pData, ResourceManagerWrapper& resMan, BaseMap& map)
 {
+    SND_SEQ_Stop(SeqId::eMudokonChant1_11);
+
     Abe* pAbe = gAbe;
     if (!gAbe)
     {
@@ -8798,7 +8796,18 @@ void Abe::Motion_149_PickupItem()
 
 void Abe::Motion_150_Chant()
 {
+    // Checkpoint restore can recreate Abe before it restores the portal and workers.
+    if (mMap.mPendingSaveRestore)
+    {
+        return;
+    }
+
     FollowLift();
+    if (field_110_state.chant == ChantStates::eChantingForBirdPortal_6 && !BirdPortal::IsHoldingAbeChant())
+    {
+        field_110_state.chant = ChantStates::eIdleChanting_0;
+    }
+
     if (field_110_state.chant != ChantStates::eWaitForUnpossessing_3 && field_110_state.chant != ChantStates::eUnpossessing_4)
     {
         SND_SEQ_PlaySeq(SeqId::eMudokonChant1_11, 0, 0);

@@ -4,6 +4,7 @@
 #include "../AliveLibAE/stdlib.hpp"
 #include "../relive_lib/Collisions.hpp"
 #include "Abe.hpp"
+#include "Mudokon.hpp"
 #include "../relive_lib/GameObjects/ScreenClipper.hpp"
 #include "../relive_lib/GameObjects/ThrowableTotalIndicator.hpp"
 #include "../relive_lib/GameObjects/Flash.hpp"
@@ -381,10 +382,6 @@ void BirdPortal::VUpdate()
                 gAbe->mRingPulseTimer = MakeTimer(32000);
                 gAbe->mHaveShrykull = true;
                 mState = PortalStates::CollapseTerminators_10;
-                if (gAbe->mCurrentMotion == eAbeMotions::Motion_150_Chant)
-                {
-                    gAbe->ChangeChantState(0);
-                }
             }
             break;
 
@@ -592,10 +589,65 @@ s16 BirdPortal::IsScaredAway()
     return false;
 }
 
+bool BirdPortal::HasFleeingMudokons() const
+{
+    for (s32 idx = 0; idx < gBaseGameObjects->Size(); ++idx)
+    {
+        const auto* object = gBaseGameObjects->ItemAt(idx);
+        if (!object)
+        {
+            break;
+        }
+        if ((object->Type() == ReliveTypes::eMudokon || object->Type() == ReliveTypes::eRingOrLiftMud)
+            && static_cast<const Mudokon*>(object)->IsFleeingTo(*this))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void BirdPortal::OnMudokonLeft()
+{
+    if (!GetDead() && IsActivePortalState() && !HasFleeingMudokons())
+    {
+        DestroyPortalClippers();
+        VGiveShrykull(1);
+    }
+}
+
+bool BirdPortal::IsHoldingAbeChant()
+{
+    for (s32 idx = 0; idx < gBaseGameObjects->Size(); ++idx)
+    {
+        const auto* object = gBaseGameObjects->ItemAt(idx);
+        if (!object)
+        {
+            break;
+        }
+        if (object->Type() != ReliveTypes::eBirdPortal || object->GetDead())
+        {
+            continue;
+        }
+
+        const auto* portal = static_cast<const BirdPortal*>(object);
+        const auto state = portal->mState;
+        if (state == PortalStates::ShrykullGetDoves_7 || state == PortalStates::GetShrykull_9
+            || (state >= PortalStates::JoinDovesInCenter_2 && state <= PortalStates::ActivePortal_6 && portal->HasFleeingMudokons()))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 void BirdPortal::VGiveShrykull(s16 bPlaySound)
 {
-    if (gAbe)
+    if (!gAbe)
     {
+        return;
+    }
+
     if (mPortalType == relive::Path_BirdPortal::PortalType::eShrykull && mMudCountForShrykull <= 0)
     {
         mState = PortalStates::ShrykullGetDoves_7;
@@ -608,24 +660,16 @@ void BirdPortal::VGiveShrykull(s16 bPlaySound)
             gAbe->GetSpriteScale(),
             false, mResMan, mMap);
 
-        if (gAbe->mCurrentMotion == eAbeMotions::Motion_150_Chant)
-        {
-            gAbe->ChangeChantState(1);
-        }
+        gAbe->HoldChantForBirdPortal();
     }
     else
     {
         mState = PortalStates::CollapseTerminators_10;
-        if ((mPortalType == relive::Path_BirdPortal::PortalType::eWorker || mPortalType == relive::Path_BirdPortal::PortalType::eShrykull) && gAbe->mCurrentMotion == eAbeMotions::Motion_150_Chant)
-        {
-            gAbe->ChangeChantState(0);
-        }
     }
 
     if (bPlaySound)
     {
-            SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 70, -1600, mSpriteScale);
-        }
+        SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 70, -1600, mSpriteScale);
     }
 }
 

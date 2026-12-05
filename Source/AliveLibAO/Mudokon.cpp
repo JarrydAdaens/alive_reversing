@@ -136,7 +136,6 @@ static const TintEntry sMudTints_4CD320[] = {
     {EReliveLevelIds::eNone, 87u, 103u, 67u}};
 
 s16 sAlertedMudCount_507B90 = 0;
-s16 sMudRunningToPortalCount_507B94 = 0;
 
 Mudokon::Mudokon(relive::Path_TLV* pTlv, const Guid& tlvId, ResourceManagerWrapper& resMan, BaseMap& map)
     : ::BaseAliveGameObject(0, resMan, map)
@@ -736,19 +735,21 @@ bool Mudokon::DoSmashDamage()
     return false;
 }
 
+bool Mudokon::IsFleeingTo(const BirdPortal& portal) const
+{
+    // Restored workers may still have the map ID until their first update.
+    return mBirdPortalId.IsValid()
+        && mBirdPortalId == (GetRestoredFromQuickSave() ? portal.mBaseGameObjectTlvInfo : portal.mBaseGameObjectId);
+}
+
 void Mudokon::KillBirdPortal()
 {
-    auto pBirdPortal = sObjectIds.Find<BirdPortal>(mBirdPortalId, ReliveTypes::eBirdPortal);
+    const Guid portalId = GetRestoredFromQuickSave() ? BaseGameObject::RefreshId(mBirdPortalId) : mBirdPortalId;
+    auto pBirdPortal = sObjectIds.Find<BirdPortal>(portalId, ReliveTypes::eBirdPortal);
+    mBirdPortalId = {};
     if (pBirdPortal)
     {
-        sMudRunningToPortalCount_507B94--;
-        if (sMudRunningToPortalCount_507B94 == 0)
-        {
-            pBirdPortal->DestroyPortalClippers();
-            pBirdPortal->VGiveShrykull(1);
-        }
-
-        mBirdPortalId = Guid{};
+        pBirdPortal->OnMudokonLeft();
     }
 }
 
@@ -1030,7 +1031,7 @@ s16 Mudokon::FindBirdPortal()
     }
 
     auto pBirdPortal = static_cast<BirdPortal*>(EventGet(Event::kEventPortalOpen));
-    if (!pBirdPortal)
+    if (!pBirdPortal || pBirdPortal->GetDead())
     {
         return 0;
     }
@@ -1040,8 +1041,7 @@ s16 Mudokon::FindBirdPortal()
     {
         if (pBirdPortal->mPortalType == relive::Path_BirdPortal::PortalType::eWorker || pBirdPortal->mPortalType == relive::Path_BirdPortal::PortalType::eShrykull)
         {
-            gAbe->ChangeChantState(1);
-            sMudRunningToPortalCount_507B94++;
+            gAbe->HoldChantForBirdPortal();
             return 1;
         }
     }
@@ -2175,6 +2175,14 @@ void Mudokon::Motion_43_RunJumpBegin()
 
 void Mudokon::Motion_44_RunJumpMid()
 {
+    auto pBirdPortal = sObjectIds.Find<BirdPortal>(mBirdPortalId, ReliveTypes::eBirdPortal);
+    if (!pBirdPortal || pBirdPortal->GetDead())
+    {
+        mCurrentMotion = eMudMotions::Motion_51_Fall;
+        Motion_51_Fall();
+        return;
+    }
+
     EventBroadcast(Event::kEventNoise, this);
     EventBroadcast(Event::kEventSuspiciousNoise, this);
 
@@ -2185,7 +2193,6 @@ void Mudokon::Motion_44_RunJumpMid()
 
     const PSX_RECT bRect = VGetBoundingRect();
 
-    auto pBirdPortal = sObjectIds.Find<BirdPortal>(mBirdPortalId, ReliveTypes::eBirdPortal);
     if ((mVelX > FP_FromInteger(0) && (FP_FromInteger(bRect.x) > pBirdPortal->mXPos)) || ((mVelX < FP_FromInteger(0) && FP_FromInteger(bRect.w) < pBirdPortal->mXPos)))
     {
         mBit2_Unknown = false;
@@ -2203,10 +2210,7 @@ void Mudokon::Motion_44_RunJumpMid()
         gRescuedMudokons++;
         static_cast<Map&>(mMap).GetRescueProgress().RecordSaved(mTlvId);
 
-        if (pBirdPortal)
-        {
-            pBirdPortal->MudSaved();
-        }
+        pBirdPortal->MudSaved();
 
         if (field_1B2_rescue_switch_id)
         {
@@ -4020,8 +4024,6 @@ s16 Mudokon::Brain_12_Escape()
     auto pBirdPortal = sObjectIds.Find<BirdPortal>(mBirdPortalId, ReliveTypes::eBirdPortal);
     if (!pBirdPortal || pBirdPortal->GetDead())
     {
-        sMudRunningToPortalCount_507B94--;
-
         mPersist = true;
         mBirdPortalId = Guid{};
         mNextMotion = eMudMotions::Motion_0_Idle;
@@ -4350,14 +4352,13 @@ void Mudokon::VGetSaveState(SerializedObjectData& pSaveBuffer)
         }
     }
 
-    data.mBirdPortalId = Guid{};
-    if (mBirdPortalId != Guid{})
+    if (GetRestoredFromQuickSave())
     {
-        BaseGameObject* pObj = sObjectIds.Find_Impl(mBirdPortalId);
-        if (pObj)
-        {
-            data.mBirdPortalId = pObj->mBaseGameObjectTlvInfo;
-        }
+        data.mBirdPortalId = mBirdPortalId;
+    }
+    else if (const auto* portal = sObjectIds.Find(mBirdPortalId, ReliveTypes::eBirdPortal))
+    {
+        data.mBirdPortalId = portal->mBaseGameObjectTlvInfo;
     }
 
     pSaveBuffer.Write(data);

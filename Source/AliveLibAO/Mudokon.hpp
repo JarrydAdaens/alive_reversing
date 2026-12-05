@@ -248,6 +248,7 @@ public:
     virtual bool VTakeDamage(BaseGameObject* pFrom) override;
     virtual void VGetSaveState(SerializedObjectData& pSaveBuffer) override;
     static void CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
+    bool IsFleeingTo(const BirdPortal& portal) const;
 
     virtual void VUpdateResBlock();
     virtual s16 VGetMotion(eMotionType motionType) override
