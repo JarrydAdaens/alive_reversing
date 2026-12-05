@@ -275,7 +275,24 @@ void MovingBomb::VUpdate()
 {
     if (GetRestoredFromQuickSave())
     {
-        if (BaseAliveGameObjectCollisionLineType != -1)
+        const auto savedLineType = static_cast<eLineTypes>(BaseAliveGameObjectCollisionLineType);
+        if (savedLineType == eTrackLine_8 || (savedLineType == eNone_m1 && mState <= States::eToMoving_5))
+        {
+            // Track positions can be slightly off the line after a raycast.
+            // Probe both axes nearby, including for older saves that lost the track.
+            const FP reach = FP_FromInteger(1);
+            const CollisionMask trackMask(eTrackLine_8);
+            if (!gCollisions->Raycast(
+                    mXPos, mYPos - reach, mXPos, mYPos + reach,
+                    &BaseAliveGameObjectCollisionLine, &mXPos, &mYPos, trackMask))
+            {
+                gCollisions->Raycast(
+                    mXPos - reach, mYPos, mXPos + reach, mYPos,
+                    &BaseAliveGameObjectCollisionLine, &mXPos, &mYPos, trackMask);
+            }
+        }
+
+        if (!BaseAliveGameObjectCollisionLine && savedLineType != eNone_m1)
         {
             gCollisions->Raycast(
                 mXPos,
@@ -285,11 +302,10 @@ void MovingBomb::VUpdate()
                 &BaseAliveGameObjectCollisionLine,
                 &mXPos,
                 &mYPos,
-                CollisionMask(static_cast<eLineTypes>(BaseAliveGameObjectCollisionLineType)));
-
-            BaseAliveGameObjectCollisionLineType = -1;
+                CollisionMask(savedLineType));
         }
 
+        BaseAliveGameObjectCollisionLineType = eNone_m1;
         SetRestoredFromQuickSave(false);
     }
 

@@ -202,6 +202,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-05, Paramonian Temple exit.** Save 16 contained all six fire switches and a clear exit switch. The shared door update evaluated Exoddus task doors but skipped Oddysee hub doors. Oddysee hub doors now check their authored requirements and play the original completion cue. In staged copies, Save 13 kept the incomplete exit closed and Save 16 opened it and let Abe enter the Paramonian chase through the normal door interaction.
 
+- **2026-12-05, Scrabania mine track restore.** A vertical ray missed the left mine's vertical track in path 2, camera 6. Oddysee now probes both axes around the saved position and can recover a nearby track from a snapshot that already lost it. A standalone Windows check used the room's collision data and engine collision routines to reproduce the original miss and verify movement for both mines after restore, including repeated restore and missing-track recovery. The Debug build and `relive_lib_tests` passed. A full in-game password and QuickLoad replay remains unverified.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,
