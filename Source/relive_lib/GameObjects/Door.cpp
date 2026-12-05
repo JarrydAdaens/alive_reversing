@@ -258,6 +258,39 @@ void Door::HandleFeeCoDepotSwitches()
 
 void Door::SetDoorPosition(relive::Path_Door* pTlv)
 {
+    const bool aoTemple = GetGameType() == GameType::eAo
+        && (mMap.mCurrentLevel == EReliveLevelIds::eForestTemple || mMap.mCurrentLevel == EReliveLevelIds::eDesertTemple);
+    if (aoTemple && (mDoorType == relive::Path_Door::DoorTypes::eTrialDoor
+        || mDoorType == relive::Path_Door::DoorTypes::eHubDoor))
+    {
+        // These Oddysee door sprites are drawn at native size on the background layer.
+        SetSpriteScale(FP_FromInteger(1));
+        SetScale(Scale::Bg);
+        GetAnimation().SetRenderLayer(Layer::eLayer_BeforeShadow_Half_6);
+
+        const bool hub = mDoorType == relive::Path_Door::DoorTypes::eHubDoor;
+        mXPos = FP_FromInteger(pTlv->mTopLeftX + (hub ? 9 : 0));
+        mYPos = FP_FromInteger(pTlv->mTopLeftY + (hub ? 20 : 0));
+        if (!hub)
+        {
+            const auto midX = FP_FromInteger(pTlv->MidPointX());
+            PathLine* line = nullptr;
+            FP hitX = {};
+            FP hitY = {};
+            if (gCollisions->Raycast(midX, mYPos, midX, FP_FromInteger(pTlv->mBottomRightY),
+                    &line, &hitX, &hitY, kBgWallsOrFloor))
+            {
+                PSX_Point cam = {};
+                mMap.GetCurrentCamCoords(&cam);
+                mXPos = FP_FromInteger(SnapToXGrid_AO(FP_FromDouble(0.5), FP_GetExponent(hitX) - cam.x) + cam.x);
+                mYPos = hitY + FP_FromInteger(4);
+            }
+        }
+        mXPos += FP_FromInteger(pTlv->mDoorOffsetX);
+        mYPos += FP_FromInteger(pTlv->mDoorOffsetY);
+        return;
+    }
+
     FP* xOff = &mXPos;
     FP* yOff = &mYPos;
 
