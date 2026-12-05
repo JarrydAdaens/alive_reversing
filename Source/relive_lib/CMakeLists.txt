@@ -26,6 +26,8 @@ SET(AliveLibSrcAO
    ../AliveLibAO/ModPreferences.hpp
    ../AliveLibAO/ModTimeline.hpp
    ../AliveLibAO/ModPreferences.cpp
+   ../AliveLibAO/ControllerRecording.hpp
+   ../AliveLibAO/ControllerRecording.cpp
    ../AliveLibAO/SacredStoneArt.hpp
    ../AliveLibAO/SacredStoneArt.cpp
    ../AliveLibAO/SacredStoneCheckpoints.hpp

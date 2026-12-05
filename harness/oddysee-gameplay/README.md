@@ -119,6 +119,41 @@ baseline to require the recorded exact type mismatch. A missing asset or result
 makes the case inconclusive. See [AO-PARAMONIA-001](evidence/paramonia/AO-PARAMONIA-001.md)
 for the observed baseline and candidate.
 
+## Controller recordings
+
+Start a game in Oddysee to record controller gameplay automatically. **Input Recording**
+defaults to On, including for existing settings without the key. Turn it Off under
+**Options → Mods**. Both automated test profiles keep recording Off.
+The pause menu shows `REC PAUSED` with a flashing red dot while a session is active.
+Recordings contain controller gameplay actions. Keyboard actions and menu navigation are excluded.
+
+Completed checkpoint, death and ending chunks are numbered `.jsonl` files under
+`ao-input-recordings/<session>/` in the game's working directory. Death recovery
+continues in the next chunk. Manual loads, QuikLoad, Restart Path and accepted quit
+discard the current chunk and journal the transition. Earlier completed chunks remain.
+`recovery/` holds active prefixes. A main-thread engine fatal seals the prefix
+as a `.crash` file when the stream can be closed.
+A leftover `.pending` file has an unknown interruption cause unless a transition
+journal or separate process evidence establishes it. Read complete lines only.
+Keep raw captures, diagnostics and save files local.
+
+Run the following from a staged data directory using the recording's game data and
+mod settings. An executable fingerprint identifies the source build. A replay on a
+different build verifies the same gameplay state and outcome and logs the build change.
+
+```powershell
+.\relive.exe AO "-ao_controller_replay=C:/local/capture/000002.jsonl"
+```
+
+Keep the earlier numbered chunks beside the selected chunk. Playback fast-forwards
+through that prefix, verifies the selected chunk's start, and exits at its checked outcome.
+For a named-save origin, supply the matching staged `.sav` or `.json` using
+`-ao_controller_start_save=<save name>` without the extension. The replay verifies
+the decoded save fingerprint. New Game and named saves are direct playback starts.
+Recordings after QuikLoad, Restart Path or level select preserve start provenance for
+diagnosis and require a reproducible start before H3 can use them. If a recording
+depended on keyboard gameplay, validate the controller-only replay before using it as a fixture.
+
 ## Native Paramonia replay
 
 Use the regular game build with SDL3.dll beside it. Generate the disposable

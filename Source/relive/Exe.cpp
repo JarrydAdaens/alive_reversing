@@ -301,7 +301,8 @@ s32 main(s32 argc, char_type** argv)
         return 2;
     }
     FileSystem fs;
-    if (options.mOddyseeTestModsEnabled && !CheckRequiredGameFilesExist(fs, GameType::eAo, false))
+    if ((options.mOddyseeTestModsEnabled || options.mOddyseeControllerReplay)
+        && !CheckRequiredGameFilesExist(fs, GameType::eAo, false))
     {
         fputs("Oddysee harness requires staged AO data.\n", stderr);
         return 2;
@@ -318,7 +319,7 @@ s32 main(s32 argc, char_type** argv)
 
   Install_Crash_Handler();
 #if _WIN32
-    if (!options.mOddyseeTestModsEnabled)
+    if (!options.mOddyseeTestModsEnabled && !options.mOddyseeControllerReplay)
     {
         ::AllocConsole();
         ::freopen("CONOUT$", "w", stdout);
@@ -375,7 +376,7 @@ s32 main(s32 argc, char_type** argv)
     Engine e(gameToRun, fs, options);
     e.Init();
     PopulateAutoSplitterVars(gameToRun, e.GetMap());
-    e.Run();
+    e.Run(argv[0]);
 
-    return 0;
+    return options.mOddyseeControllerReplay && !e.ControllerReplayPassed() ? 1 : 0;
 }

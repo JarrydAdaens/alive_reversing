@@ -26,6 +26,7 @@ ModPreferences ModPreferences::ForTestProfile(bool enabled)
     {
         preferences.*preference.field = enabled;
     }
+    preferences.mInputRecording = false;
     return preferences;
 }
 
@@ -37,6 +38,7 @@ ModPreferences ModPreferences::FromIni(const IniFile& ini)
         auto& setting = preferences.*preference.field;
         setting = ini.GetBool(kIniSection, preference.key).value_or(setting);
     }
+    preferences.mInputRecording = ini.GetBool(kIniSection, "input_recording").value_or(preferences.mInputRecording);
     return preferences;
 }
 
@@ -46,6 +48,7 @@ void ModPreferences::WriteTo(IniFile& ini) const
     {
         ini.SetBool(kIniSection, preference.key, this->*preference.field);
     }
+    ini.SetBool(kIniSection, "input_recording", mInputRecording);
 }
 
 } // namespace AO

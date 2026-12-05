@@ -45,8 +45,12 @@ public:
 private:
     void UpdateGamepadSave();
     void RenderGamepadSave(OrderingTable& ot);
+    void RenderRecordingIndicator(OrderingTable& ot);
 
     RescueTracker mRescueTracker;
+    AliveFont mRecordingFont;
+    std::array<Poly_G4, 3> mRecordingDot;
+    u32 mRecordingPauseTicks = 0;
     std::vector<std::string> mGamepadSaveNames;
     std::size_t mGamepadSaveIndex = 0;
     bool mConfirmOverwrite = false;

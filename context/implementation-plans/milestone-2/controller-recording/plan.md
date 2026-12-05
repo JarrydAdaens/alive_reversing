@@ -33,9 +33,8 @@ delivery status. The first delivery is for Oddysee. Exoddus is follow-up work.
 ## Player controls and recording retention
 
 Add a persistent `Input Recording` toggle to the Oddysee Mods screen. Default
-to Off, including for upgraded settings. The setting controls capture of normal
-play. The harness stages recording preferences explicitly so routine test
-profiles do not turn on owner recording. In the pause menu show `REC` with a
+to On when no preference has been saved. Preserve an explicit Off setting.
+Both automated test profiles keep owner recording Off. In the pause menu show `REC` with a
 flashing red dot and a `PAUSED` label when a recording session is suspended.
 Drive the flash with a UI clock that advances during pause. Hide the indicator
 when no recording session is active.
@@ -55,8 +54,8 @@ review before repository inclusion.
 
 ## Acceptance checks
 
-- On a rendered Oddysee build, enable the Mods setting and confirm it persists
-  through restart. Verify the default and disabled states produce no recordings.
+- On a rendered Oddysee build, verify a default game produces recordings.
+  Turn the Mods setting Off and confirm that recording stays disabled through restart.
   With an active recording, pause, check the flashing red dot and paused label,
   move through the menu, and unpause. Verify the stream and gameplay counter do
   not advance while paused and capture resumes on the next gameplay step.
@@ -70,3 +69,37 @@ review before repository inclusion.
   validated start. Check ending retention separately if a short fixture is needed.
   Force a game-process failure in disposable staging and recover the prefix.
   Exercise each manual discard event and confirm already sealed chunks survive.
+
+## Verification
+
+The initial Windows Debug candidate built from `7f3db72e9` plus the H0 working tree.
+Its executable SHA-256 is `b2c0c63aa3d224bd313f10bf5aa8a84611463556dde5a122ead15587a50b960a`.
+CTest passed 153 enabled tests with two disabled. The profile verifier loaded
+the staged named save in both profiles and read back recording disabled in each.
+The existing Paramonia keyboard fixture also recorded and replayed successfully.
+The staged Exoddus build opened its window and wrote a legacy recording.
+
+On a rendered Oddysee build, a virtual Xbox controller started a new game,
+paused and moved through the menu. The red dot flashed beside `REC PAUSED`.
+The pending file had the same size and SHA-256 before and after pause navigation,
+then resumed growing. The stream included Right plus Run and Right plus Hop.
+A keyboard-only Run probe did not add its action. The candidate recorded its
+first checkpoint and replayed it in 16 steps. Playback rejected a mutated record
+containing a pause action before starting the game.
+
+In the rendered candidate, F5 saved Abe's position, controller movement changed
+the camera and F6 returned to the saved camera. The journal recorded the QuikLoad
+and a subsequent quit to the menu. The sealed checkpoint survived. An abruptly
+terminated disposable run retained complete input lines in its recovery directory
+as an unclassified `.pending` file.
+
+The default-On Windows Debug candidate (`c2d6456f7465e3adc496c1bfdcb3e4420a05d8b6f8adbbc9ce84286d34081170`)
+recorded and replayed its first checkpoint in 16 steps with no recording setting in
+the staged INI. The engine suite passed all 153 enabled tests. Both automated
+profiles reported recording Off through named restore.
+
+Remaining runtime checks cover the Mods toggle across restart, named-save
+controller replay, continuous death and respawn replay through the next
+checkpoint, ending retention and a classified engine crash. The
+[controller recording guide](../../../../harness/oddysee-gameplay/README.md#controller-recordings)
+describes the supported replay starts and retained local evidence.

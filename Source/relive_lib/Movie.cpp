@@ -1,5 +1,6 @@
 #include "data_conversion/guid.hpp"
 #include "stdafx.h"
+#include "../AliveLibAO/ControllerRecording.hpp"
 #include "Movie.hpp"
 #include "MovieFrameSync.hpp"
 #include "Function.hpp"
@@ -1378,7 +1379,9 @@ Movie::~Movie() = default;
 
 void Movie::VUpdate()
 {
-    if (GetGameAutoPlayer().IsPlaying() || GetGameAutoPlayer().IsRecording() || mName.empty())
+    const auto* controller = mResMan.ControllerRecording();
+    if (GetGameAutoPlayer().IsPlaying() || GetGameAutoPlayer().IsRecording() || mName.empty()
+        || (controller && controller->IsReplaying()))
     {
         Finish();
         return;

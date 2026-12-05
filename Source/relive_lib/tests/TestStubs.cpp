@@ -24,6 +24,10 @@ void ALIVE_FATAL(const char_type* fmt, ...)
     abort();
 }
 
+void SetFatalErrorObserver(void (*)(void*, const char*), void*)
+{
+}
+
 namespace
 {
     // Minimal concrete BaseRecorder/BasePlayer/BaseGameAutoPlayer - relive_lib code that isn't

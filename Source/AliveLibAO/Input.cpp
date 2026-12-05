@@ -251,6 +251,26 @@ static BitField32<AO::InputCommands> MakeAOInputBits(u32 bits)
     return r;
 }
 
+static void CopyGameplayPad(AO::PSX_Pad& pad)
+{
+    // Convert from AE bit flags to AO bit flags
+    pad.mRawInput = static_cast<u16>(AEInputCommandsToAOInputCommands(MakeAEInputBits(::Input().mPads[0].mRawInput)).Raw().all);
+
+    // TODO: This one probably needs its own conversion
+    pad.mDir = ::Input().mPads[0].mDir;
+
+    pad.mPreviousInput = static_cast<u16>(AEInputCommandsToAOInputCommands(MakeAEInputBits(::Input().mPads[0].mPreviousInput)).Raw().all);
+    pad.mPressed = static_cast<u16>(AEInputCommandsToAOInputCommands(MakeAEInputBits(::Input().mPads[0].mPressed)).Raw().all);
+    pad.mReleased = static_cast<u16>(AEInputCommandsToAOInputCommands(MakeAEInputBits(::Input().mPads[0].mReleased)).Raw().all);
+
+}
+
+void InputObject::SetGameplayPad(u32 actions, u32 previous)
+{
+    ::Input().SetGameplayPad(actions, previous);
+    CopyGameplayPad(mPads[0]);
+}
+
 void InputObject::Update(BaseGameAutoPlayer& gameAutoPlayer)
 {
     const u8 byte_4BB428[16] = {0u, 64u, 0u, 32u, 192u, 0u, 224u, 0u, 128u, 96u, 0u, 0u, 160u, 0u, 0u, 0u};
@@ -265,15 +285,7 @@ void InputObject::Update(BaseGameAutoPlayer& gameAutoPlayer)
     // Do AE input reading
     ::Input().Update(gameAutoPlayer);
 
-    // Convert from AE bit flags to AO bit flags
-    mPads[0].mRawInput = static_cast<u16>(AEInputCommandsToAOInputCommands(MakeAEInputBits(::Input().mPads[0].mRawInput)).Raw().all);
-
-    // TODO: This one probably needs its own conversion
-    mPads[0].mDir = ::Input().mPads[0].mDir;
-
-    mPads[0].mPreviousInput = static_cast<u16>(AEInputCommandsToAOInputCommands(MakeAEInputBits(::Input().mPads[0].mPreviousInput)).Raw().all);
-    mPads[0].mPressed = static_cast<u16>(AEInputCommandsToAOInputCommands(MakeAEInputBits(::Input().mPads[0].mPressed)).Raw().all);
-    mPads[0].mReleased = static_cast<u16>(AEInputCommandsToAOInputCommands(MakeAEInputBits(::Input().mPads[0].mReleased)).Raw().all);
+    CopyGameplayPad(mPads[0]);
 
     // Handle demo input (AO impl)
     if (mbDemoPlaying & 1)

@@ -1,4 +1,5 @@
 #include "Sys.hpp"
+#include "FatalError.hpp"
 #include "logger.hpp"
 #include <stdarg.h>
 #include <vector>
@@ -9,6 +10,15 @@
     #include <execinfo.h>
     #include <unistd.h>
 #endif
+
+static thread_local void (*sFatalObserver)(void*, const char*) = nullptr;
+static thread_local void* sFatalContext = nullptr;
+
+void SetFatalErrorObserver(void (*observer)(void*, const char*), void* context)
+{
+    sFatalObserver = observer;
+    sFatalContext = context;
+}
 
 // Where the fatal error came from, on stderr
 static void PrintCallStack()
@@ -23,8 +33,25 @@ static void PrintCallStack()
 #endif
 }
 
+void NotifyFatalErrorObserver(const char* diagnostic)
+{
+    if (const auto observer = sFatalObserver)
+    {
+        sFatalObserver = nullptr;
+        try
+        {
+            observer(sFatalContext, diagnostic);
+        }
+        catch (...)
+        {
+            // Continue reporting the original fatal error.
+        }
+    }
+}
+
 [[noreturn]] void ALIVE_FATAL(const char_type* fmt, ...)
 {
+    NotifyFatalErrorObserver(nullptr);
     char_type stackBuf[2048] = {};
 
     va_list args;

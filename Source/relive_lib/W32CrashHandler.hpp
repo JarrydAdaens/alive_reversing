@@ -12,6 +12,7 @@
     #include <SDL3/SDL.h>
     #include "relive_config.h"
     #include "Sys.hpp"
+    #include "FatalError.hpp"
 
     #ifndef __MINGW32__
 
@@ -40,12 +41,18 @@ inline void create_minidump(PEXCEPTION_POINTERS apExceptionInfo)
 
         const s32 flags = MiniDumpWithFullMemory | MiniDumpWithFullMemoryInfo | MiniDumpWithHandleData | MiniDumpWithUnloadedModules | MiniDumpWithThreadInfo;
 
-        ::MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hFile, static_cast<MINIDUMP_TYPE>(flags), &exceptionInfo, nullptr, nullptr);
+        const bool dumpWritten = ::MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hFile,
+            static_cast<MINIDUMP_TYPE>(flags), &exceptionInfo, nullptr, nullptr) != FALSE;
         ::CloseHandle(hFile);
+        NotifyFatalErrorObserver(dumpWritten ? fileNameA : nullptr);
 
         char_type errMsg[1024] = {};
         _snprintf(errMsg, _countof(errMsg), "R.E.L.I.V.E. has crashed, dump written to %s in the game folder", fileNameA);
         Alive_Show_ErrorMsg(errMsg);
+    }
+    else
+    {
+        NotifyFatalErrorObserver(nullptr);
     }
 }
 

@@ -16,6 +16,7 @@ void ExpectPreferences(const AO::ModPreferences& actual, const AO::ModPreference
     EXPECT_EQ(actual.mSpeechCommandHints, expected.mSpeechCommandHints);
     EXPECT_EQ(actual.mMudokonRescueTracker, expected.mMudokonRescueTracker);
     EXPECT_EQ(actual.mControllerRumble, expected.mControllerRumble);
+    EXPECT_EQ(actual.mInputRecording, expected.mInputRecording);
 }
 
 class OddyseeModPreferencesTest : public ::testing::Test
@@ -39,12 +40,12 @@ private:
     const GameType mPreviousGame = GetGameType();
 };
 
-TEST_F(OddyseeModPreferencesTest, LegacySettingsEnableAllOptions)
+TEST_F(OddyseeModPreferencesTest, LegacySettingsDefaultToCapture)
 {
     ASSERT_TRUE(IniFile::Parse("[Keyboard]\nrun = Left Shift\n").Save(mFs, "relive.ini"));
 
     ResourceManagerWrapper resources{mFs, ""};
-    ExpectPreferences(resources.GetOddyseeModPreferences(), {true, true, true});
+    ExpectPreferences(resources.GetOddyseeModPreferences(), {true, true, true, true, true});
     EXPECT_FALSE(resources.LoadSettingsIni().FindSection("OddyseeMods"));
 }
 
@@ -53,15 +54,16 @@ TEST_F(OddyseeModPreferencesTest, ExplicitFalseSurvivesMissingAndInvalidKeys)
     ASSERT_TRUE(IniFile::Parse(
         "[OddyseeMods]\n"
         "sacred_stone_checkpoints = invalid\n"
-        "speech_command_hints = false\n").Save(mFs, "relive.ini"));
+        "speech_command_hints = false\n"
+        "input_recording = false\n").Save(mFs, "relive.ini"));
 
     ResourceManagerWrapper resources{mFs, ""};
-    ExpectPreferences(resources.GetOddyseeModPreferences(), {true, false, true});
+    ExpectPreferences(resources.GetOddyseeModPreferences(), {true, false, true, true, false});
 }
 
 TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
 {
-    for (unsigned int mask = 0; mask < 16; ++mask)
+    for (unsigned int mask = 0; mask < 32; ++mask)
     {
         SCOPED_TRACE(mask);
         const AO::ModPreferences preferences{
@@ -69,6 +71,7 @@ TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
             (mask & 2u) != 0,
             (mask & 4u) != 0,
             (mask & 8u) != 0,
+            (mask & 16u) != 0,
         };
 
         {

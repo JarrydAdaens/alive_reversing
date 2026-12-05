@@ -14,7 +14,7 @@ After a play session or code change, the owner can start a finite Windows campai
 
 | Story | Delivery responsibility | Depends on | Status |
 | --- | --- | --- | --- |
-| [H0 — Record and replay controller gameplay](#h0-input-recording) | Player recorder, playback and UI | Existing H2 replay work | [Not started](../implementation-plans/milestone-2/controller-recording/plan.md) |
+| [H0 — Record and replay controller gameplay](#h0-input-recording) | Player recorder, playback and UI | Existing H2 replay work | [Partial](../implementation-plans/milestone-2/controller-recording/plan.md#verification) |
 | [H1 — Verify one genuine defect](#h1) | Fixture, repair and evidence | Completed profile verification | [Done](../_boss-runs/milestone-2-gameplay-harness/h1.json) |
 | [H2 — Record and replay a segment](#h2) | Input and native recorder | Completed profile verification | [Done](../_boss-runs/milestone-2-gameplay-harness/h2.json) |
 | [H3 — Build the route corpus](#h3) | Route authoring | H2 for existing playback, H0 for owner recordings | [Partial](../implementation-plans/milestone-2/route-corpus/plan.md) |

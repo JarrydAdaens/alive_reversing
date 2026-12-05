@@ -57,7 +57,7 @@ public:
     static bool HasCheckpoint();
     static void ClearSession();
     static void DoQuicksave(BaseMap& map);
-    static void LoadManualSave(BaseMap& map);
+    static void LoadManualSave(BaseMap& map, bool onDeath = false);
     static void SaveWorldInfo(QuicksaveWorldInfoBase& pInfo, BaseMap& map);
     static void RestoreWorldInfo(const QuicksaveWorldInfoBase& pInfo);
 

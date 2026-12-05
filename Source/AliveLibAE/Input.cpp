@@ -846,13 +846,31 @@ static void Input_LoadSettingsIni_492D40(ResourceManagerWrapper& resMan)
     NewParseSettingsIni(resMan);
 }
 
-u32 dword_55EBF8 = 0;
-u8 sFlags_5C9390 = 0;
-u32 sPrevTimeStamp_5C98D8 = 0;
-u32 dword_5C98DC = 0;
-u32 sPrevious_down_keyboard_keys_5C9F74 = 0;
-u32 dword_5C9F78 = 0;
-s32 sKeyboardBindings_5C9794 = 0;
+struct PadMappingState
+{
+    u32 mLastRelease = 0;
+    u32 mLastPress = 0;
+    u32 mPrevious = 0;
+    bool mAutoRun = false;
+    bool mInitialized = false;
+};
+
+static PadMappingState sMixedMapping;
+static PadMappingState sControllerMapping;
+static bool sSampleControllerActions = false;
+static u32 sControllerActions = 0;
+
+void Input_SetControllerSampling(bool enabled)
+{
+    sSampleControllerActions = enabled;
+    sControllerActions = 0;
+    sControllerMapping = {};
+}
+
+u32 Input_ControllerActions()
+{
+    return sControllerActions;
+}
 
 #if ORIGINAL_PS1_BEHAVIOR // OG Change - chant with any shoulder button combo
 static bool IsChantingAnyShoulderButton(s32 shoulderButtonsPressedCount)
@@ -866,269 +884,163 @@ static bool IsChanting(s8 input_command_c_pressed, s8 input_command_delete_press
 }
 #endif
 
-// Temp Hax. Todo: fix up
+// Use the same mapping for the game and the controller-only sample. The
+// latter starts with no keyboard actions and owns its own auto-run history.
+static u32 MapPadActions(u32 actions, bool useGamepad, f32 x, f32 y, u32 buttons, PadMappingState& state)
+{
+    if (useGamepad)
+    {
+        const bool autoRunDisabled = (sGamepadCapFlags_5C2EF8 & eDisableAutoRun) != 0;
+        if (autoRunDisabled && sJoystickNumButtons_5C2EFC <= 4 && std::abs(static_cast<double>(x)) >= 0.75)
+        {
+            actions |= InputCommands::eRun;
+        }
+        if (x < -0.05f)
+            actions |= InputCommands::eLeft;
+        else if (x > 0.05f)
+            actions |= InputCommands::eRight;
+        if (y < -0.05f)
+            actions |= InputCommands::eUp;
+        else if (y > 0.05f)
+            actions |= InputCommands::eDown;
+
+        constexpr u32 directions = InputCommands::eUp | InputCommands::eDown | InputCommands::eLeft | InputCommands::eRight;
+        if (!(actions & directions))
+        {
+            bool leftSpeak = false;
+            bool rightSpeak = false;
+            s32 shoulders = 0;
+            for (s32 i = 0; i < 10; ++i)
+            {
+                if (buttons & (1u << i))
+                {
+                    const u32 binding = sGamePadBindings_5C98E0[i];
+                    leftSpeak |= (binding & InputCommands::eLeftGameSpeak) != 0;
+                    rightSpeak |= (binding & InputCommands::eRightGameSpeak) != 0;
+                    shoulders += (binding & InputCommands::eLeftGameSpeak) != 0;
+                    shoulders += (binding & InputCommands::eRightGameSpeak) != 0;
+                    shoulders += (binding & InputCommands::eRun) != 0;
+                    shoulders += (binding & InputCommands::eSneak) != 0;
+                }
+            }
+
+#if ORIGINAL_PS1_BEHAVIOR
+            const bool chant = IsChantingAnyShoulderButton(shoulders);
+#else
+            const bool chant = IsChanting(leftSpeak, rightSpeak);
+#endif
+            if (chant)
+            {
+                actions |= InputCommands::eChant;
+            }
+            else if (leftSpeak || rightSpeak)
+            {
+                if (buttons & InputCommands::eUp)
+                    actions |= leftSpeak ? InputCommands::eGameSpeak2 : InputCommands::eGameSpeak8;
+                if (buttons & InputCommands::eDown)
+                    actions |= leftSpeak ? InputCommands::eGameSpeak3 : InputCommands::eGameSpeak5;
+                if (buttons & InputCommands::eLeft)
+                    actions |= leftSpeak ? InputCommands::eGameSpeak4 : InputCommands::eGameSpeak7;
+                if (buttons & InputCommands::eRight)
+                    actions |= leftSpeak ? InputCommands::eGameSpeak1 : InputCommands::eGameSpeak6;
+                buttons &= ~directions;
+            }
+        }
+
+        for (s32 i = 0; i < 10; ++i)
+        {
+            if (buttons & (1u << i))
+            {
+                actions |= sGamePadBindings_5C98E0[i];
+            }
+        }
+
+        if (sJoystickNumButtons_5C2EFC <= 6)
+        {
+            constexpr u32 horizontal = InputCommands::eLeft | InputCommands::eRight;
+            if (!autoRunDisabled && ((actions ^ state.mPrevious) & horizontal))
+            {
+                const u32 now = SYS_GetTicks();
+                state.mAutoRun = false;
+                if (!(state.mPrevious & horizontal))
+                {
+                    state.mAutoRun = state.mLastRelease - state.mLastPress <= 220
+                        && now - state.mLastRelease <= 220;
+                    state.mLastPress = now;
+                }
+                if (!(actions & horizontal))
+                {
+                    state.mLastRelease = now;
+                }
+            }
+            if (state.mAutoRun)
+            {
+                actions |= InputCommands::eRun;
+            }
+        }
+    }
+
+    constexpr u32 vertical = InputCommands::eUp | InputCommands::eDown;
+    constexpr u32 horizontal = InputCommands::eLeft | InputCommands::eRight;
+    if ((actions & vertical) == vertical)
+        actions &= ~vertical;
+    if ((actions & horizontal) == horizontal)
+        actions &= ~horizontal;
+    state.mPrevious = actions;
+    return actions;
+}
+
+static void InitializePadMapping(PadMappingState& state)
+{
+    if (!state.mInitialized)
+    {
+        state.mInitialized = true;
+        state.mLastRelease = SYS_GetTicks() - 55;
+        state.mLastPress = state.mLastRelease - 55;
+    }
+}
+
 s32 Input_Convert_KeyboardGamePadInput_To_Internal_Format_492150()
 {
-    u32 timeStamp;                   // eax
-    u32 buttons;                     // edx
-    u32 currentTime;                 // eax
-    s8 input_command_delete_pressed; // [esp+2h] [ebp-1Ah]
-    s8 input_command_c_pressed;      // [esp+3h] [ebp-19h]
-    s32 keys_down;                   // [esp+4h] [ebp-18h]
-    u32 pButtons;                    // [esp+8h] [ebp-14h]
-
+    sControllerActions = 0;
     if (!Input_GetInputEnabled_4EDDE0())
     {
         return 0;
     }
 
-    s32 converted_input = 0;
-    s32 pressed_keyboard_keys = 0;
+    InitializePadMapping(sMixedMapping);
+    u32 keyboardActions = 0;
+    u32 buttons = 0;
+    f32 x = 0.0f;
+    f32 y = 0.0f;
+    bool useGamepad = false;
 
-    if (sFlags_5C9390 & 1)
-    {
-        timeStamp = sPrevTimeStamp_5C98D8;
-    }
-    else
-    {
-        sFlags_5C9390 |= 1u;
-        timeStamp = SYS_GetTicks() - 55;
-        sPrevTimeStamp_5C98D8 = timeStamp;
-    }
-
-    if (!(sFlags_5C9390 & 2))
-    {
-        sFlags_5C9390 |= 2u;
-        dword_5C98DC = timeStamp - 55;
-    }
-
-    f32 pX1 = 0.0f;
-    f32 pY1 = 0.0f;
-    f32 pY2 = 0.0f;
-    f32 pX2 = 0.0f;
-
-    // Ignore the keyboard while the window is unfocused, a key released elsewhere would stay down
+    // Ignore the keyboard while the window is unfocused, a key released elsewhere would stay down.
     if (SDL_GetKeyboardFocus() || GetGameAutoPlayer().UsesScriptedKeyboard())
     {
-        for (s32 i = 0; i < 256; i++)
+        for (s32 i = 0; i < 256; ++i)
         {
-            if (sKeyboardBindings_5C9930[i])
+            if (sKeyboardBindings_5C9930[i] && Input_IsVKPressed_4EDD40(i))
             {
-                if (Input_IsVKPressed_4EDD40(i))
-                {
-                    pressed_keyboard_keys |= sKeyboardBindings_5C9930[i];
-                }
+                keyboardActions |= sKeyboardBindings_5C9930[i];
             }
         }
 
-        keys_down = pressed_keyboard_keys;
-        if (!sJoystickEnabled)
+        useGamepad = sJoystickEnabled;
+        if (useGamepad)
         {
-            goto no_joystick;
+            f32 rightX = 0.0f;
+            f32 rightY = 0.0f;
+            Input_GetJoyState_460280(&x, &y, &rightX, &rightY, &buttons);
         }
-
-        Input_GetJoyState_460280(&pX1, &pY1, &pX2, &pY2, &pButtons);
-
-        if ((sGamepadCapFlags_5C2EF8 & eDisableAutoRun) == 1 && sJoystickNumButtons_5C2EFC <= 4 && fabs(static_cast<double>(pX1)) >= 0.75) // Auto sprint
-        {
-            pressed_keyboard_keys |= InputCommands::eRun;
-            keys_down = pressed_keyboard_keys;
-        }
-
-        if (pX1 >= -0.050000001f)
-        {
-            if (pX1 <= 0.050000001f)
-            {
-                goto LABEL_24;
-            }
-            pressed_keyboard_keys |= InputCommands::eRight;
-        }
-        else
-        {
-            pressed_keyboard_keys |= InputCommands::eLeft;
-        }
-
-        keys_down = pressed_keyboard_keys;
-    LABEL_24:
-        if (pY1 >= -0.050000001f)
-        {
-            if (pY1 <= 0.050000001f)
-            {
-            LABEL_29:
-                input_command_c_pressed = 0;
-                input_command_delete_pressed = 0;
-                if (pressed_keyboard_keys & (InputCommands::eRight | InputCommands::eLeft | InputCommands::eDown | InputCommands::eUp))
-                {
-                    buttons = pButtons;
-                }
-                else
-                {
-                    buttons = pButtons;
-
-                    s32 shoulderButtonsPressedCount = 0;
-
-                    for (s32 i = 0; i < 10; i++)
-                    {
-                        if (sGamePadBindings_5C98E0[i] & InputCommands::eLeftGameSpeak)
-                        {
-                            if ((1 << i) & pButtons)
-                            {
-                                pressed_keyboard_keys = keys_down;
-                                input_command_c_pressed = 1;
-                                ++shoulderButtonsPressedCount;
-                            }
-                        }
-
-                        if (sGamePadBindings_5C98E0[i] & InputCommands::eRightGameSpeak)
-                        {
-                            if ((1 << i) & pButtons)
-                            {
-                                pressed_keyboard_keys = keys_down;
-                                input_command_delete_pressed = 1;
-                                ++shoulderButtonsPressedCount;
-                            }
-                        }
-
-                        if (sGamePadBindings_5C98E0[i] & InputCommands::eRun)
-                        {
-                            if ((1 << i) & pButtons)
-                            {
-                                ++shoulderButtonsPressedCount;
-                            }
-                        }
-
-                        if (sGamePadBindings_5C98E0[i] & InputCommands::eSneak)
-                        {
-                            if ((1 << i) & pButtons)
-                            {
-                                ++shoulderButtonsPressedCount;
-                            }
-                        }
-                    }
-
-#if ORIGINAL_PS1_BEHAVIOR // OG Change - chant with any shoulder button combo
-                    const bool isChanting = IsChantingAnyShoulderButton(shoulderButtonsPressedCount);
-#else
-                    const bool isChanting = IsChanting(input_command_c_pressed, input_command_delete_pressed);
-#endif
-
-                    if (isChanting)
-                    {
-                        pressed_keyboard_keys |= InputCommands::eChant;
-                    }
-                    else if (input_command_c_pressed)
-                    {
-                        if (pButtons & InputCommands::eUp)
-                        {
-                            pressed_keyboard_keys |= InputCommands::eGameSpeak2;
-                        }
-                        if (pButtons & InputCommands::eDown)
-                        {
-                            pressed_keyboard_keys |= InputCommands::eGameSpeak3;
-                        }
-                        if (pButtons & InputCommands::eLeft)
-                        {
-                            pressed_keyboard_keys |= InputCommands::eGameSpeak4;
-                        }
-                        if (pButtons & InputCommands::eRight)
-                        {
-                            pressed_keyboard_keys |= InputCommands::eGameSpeak1;
-                        }
-                        buttons = pButtons & ~(InputCommands::eRight | InputCommands::eLeft | InputCommands::eDown | InputCommands::eUp);
-                        pButtons &= ~(InputCommands::eRight | InputCommands::eLeft | InputCommands::eDown | InputCommands::eUp);
-                    }
-                    else if (input_command_delete_pressed)
-                    {
-                        if (pButtons & InputCommands::eUp)
-                        {
-                            pressed_keyboard_keys |= InputCommands::eGameSpeak8;
-                        }
-                        if (pButtons & InputCommands::eDown)
-                        {
-                            pressed_keyboard_keys |= InputCommands::eGameSpeak5;
-                        }
-                        if (pButtons & InputCommands::eLeft)
-                        {
-                            pressed_keyboard_keys |= InputCommands::eGameSpeak7;
-                        }
-                        if (pButtons & InputCommands::eRight)
-                        {
-                            pressed_keyboard_keys |= InputCommands::eGameSpeak6;
-                        }
-                        buttons = pButtons & ~(InputCommands::eRight | InputCommands::eLeft | InputCommands::eDown | InputCommands::eUp);
-                        pButtons &= ~(InputCommands::eRight | InputCommands::eLeft | InputCommands::eDown | InputCommands::eUp);
-                    }
-                }
-
-                for (s32 i = 0; i < 10; i++)
-                {
-                    if (sGamePadBindings_5C98E0[i])
-                    {
-                        if ((1 << i) & buttons)
-                        {
-                            pressed_keyboard_keys |= sGamePadBindings_5C98E0[i];
-                        }
-                    }
-                }
-
-                if (sJoystickNumButtons_5C2EFC <= 6)
-                {
-                    if (!(sGamepadCapFlags_5C2EF8 & eDisableAutoRun))
-                    {
-                        if ((pressed_keyboard_keys ^ sPrevious_down_keyboard_keys_5C9F74) & (InputCommands::eRight | InputCommands::eLeft))
-                        {
-                            dword_5C9F78 = sGamepadCapFlags_5C2EF8 & eDisableAutoRun;
-                            if (!(sPrevious_down_keyboard_keys_5C9F74 & (InputCommands::eRight | InputCommands::eLeft)))
-                            {
-                                currentTime = SYS_GetTicks();
-                                if ((u32)(sPrevTimeStamp_5C98D8 - dword_5C98DC) <= 220 && currentTime - sPrevTimeStamp_5C98D8 <= 220)
-                                {
-                                    dword_5C9F78 = 1;
-                                }
-                                dword_5C98DC = currentTime;
-                            }
-                            if (!(pressed_keyboard_keys & (InputCommands::eRight | InputCommands::eLeft)))
-                            {
-                                sPrevTimeStamp_5C98D8 = SYS_GetTicks();
-                            }
-                        }
-                    }
-                    if (dword_5C9F78)
-                    {
-                        pressed_keyboard_keys |= InputCommands::eRun;
-                    }
-                }
-            no_joystick:
-
-                // If pressing up and down at same time turn off
-                if ((pressed_keyboard_keys & (InputCommands::eDown | InputCommands::eUp)) == (InputCommands::eDown | InputCommands::eUp))
-                {
-                    pressed_keyboard_keys &= ~(InputCommands::eDown | InputCommands::eUp);
-                }
-
-                // If pressing left and right at same time turn off
-                if ((pressed_keyboard_keys & (InputCommands::eRight | InputCommands::eLeft)) == (InputCommands::eRight | InputCommands::eLeft))
-                {
-                    pressed_keyboard_keys &= ~(InputCommands::eRight | InputCommands::eLeft);
-                }
-
-                converted_input = pressed_keyboard_keys;
-                goto exit_func;
-            }
-            pressed_keyboard_keys |= InputCommands::eDown;
-        }
-        else
-        {
-            pressed_keyboard_keys |= InputCommands::eUp;
-        }
-        keys_down = pressed_keyboard_keys;
-        goto LABEL_29;
     }
-exit_func:
-    dword_55EBF8 = converted_input; // never read ?
-    sKeyboardBindings_5C9794 = converted_input;
-    sPrevious_down_keyboard_keys_5C9F74 = pressed_keyboard_keys;
-    return converted_input;
+
+    if (sSampleControllerActions)
+    {
+        InitializePadMapping(sControllerMapping);
+        sControllerActions = MapPadActions(0, useGamepad, x, y, buttons, sControllerMapping);
+    }
+    return static_cast<s32>(MapPadActions(keyboardActions, useGamepad, x, y, buttons, sMixedMapping));
 }
 
 void Input_SetCallback_4FA910(t_InputCallback pFunc)
@@ -1527,29 +1439,27 @@ void InputObject::InitDemo(const std::string& demoJson)
 #include <assert.h>
 
 // BC break of Update_45F040
+static void SetPadState(PSX_Pad& pad, u32 actions, u32 previous)
+{
+    static constexpr u8 directionTable[] = {
+        0, 64, 192, 0, 128, 96, 160, 128, 0, 32, 224, 0, 0, 64, 192, 0,
+    };
+    pad.mPreviousInput = previous;
+    pad.mRawInput = actions;
+    pad.mReleased = previous & ~actions;
+    pad.mPressed = actions & ~previous;
+    pad.mDir = directionTable[actions & 0xF];
+}
+
+void InputObject::SetGameplayPad(u32 actions, u32 previous)
+{
+    SetPadState(mPads[0], actions, previous);
+    SetPadState(mPads[1], 0, 0);
+}
+
 void InputObject::Update(BaseGameAutoPlayer& autoPlayer)
 {
-    const u8 directionTable_545A4C[20] = {
-        0,
-        64,  // up
-        192, // down
-        0,
-        128, // left
-        96,
-        160,
-        128,
-        0, // right
-        32,
-        224,
-        0,
-        0,
-        64,
-        192,
-        0,
-        0,
-        0,
-        0,
-        0};
+    sControllerActions = 0;
 
     mPads[0].mPreviousInput = mPads[0].mRawInput;
     mPads[0].mRawInput = autoPlayer.GetInput(0);
@@ -1584,15 +1494,8 @@ void InputObject::Update(BaseGameAutoPlayer& autoPlayer)
         }
     }
 
-    mPads[0].mReleased = mPads[0].mPreviousInput & ~mPads[0].mRawInput;
-    mPads[0].mPressed = mPads[0].mRawInput & ~mPads[0].mPreviousInput;
-    mPads[0].mDir = directionTable_545A4C[mPads[0].mRawInput & 0xF];
-
-    mPads[1].mPreviousInput = mPads[1].mRawInput;
-    mPads[1].mRawInput = autoPlayer.GetInput(1);
-    mPads[1].mReleased = mPads[1].mPreviousInput & ~mPads[1].mRawInput;
-    mPads[1].mPressed = mPads[1].mRawInput & ~mPads[1].mPreviousInput;
-    mPads[1].mDir = directionTable_545A4C[mPads[1].mRawInput & 0xF];
+    SetPadState(mPads[0], mPads[0].mRawInput, mPads[0].mPreviousInput);
+    SetPadState(mPads[1], autoPlayer.GetInput(1), mPads[1].mRawInput);
 }
 
 u32 InputObject::PsxButtonsToKeyboardInput(u32 cmd)

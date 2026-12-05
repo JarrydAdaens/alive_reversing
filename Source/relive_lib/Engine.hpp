@@ -28,7 +28,8 @@ public:
     ~Engine();
     // Loads the active mod and creates the resource manager and map. Call before Run().
     void Init();
-    void Run();
+    void Run(const char* executable);
+    bool ControllerReplayPassed() const;
     static void Init_GameStates();
 
     BaseMap& GetMap()

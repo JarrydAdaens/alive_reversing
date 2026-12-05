@@ -25,6 +25,7 @@
 #include "../relive_lib/Camera.hpp"
 #include "../relive_lib/data_conversion/file_system.hpp"
 #include "Input.hpp"
+#include "ControllerRecording.hpp"
 #include "Path.hpp"
 #include "../relive_lib/Psx.hpp"
 #include "MainMenuTransition.hpp"
@@ -121,11 +122,12 @@ struct ModOption final
     bool ModPreferences::*mField;
 };
 
-constexpr std::array<ModOption, 4> kModOptions{{
+constexpr std::array<ModOption, 5> kModOptions{{
     {"Sacred Stone Checkpoints", &ModPreferences::mSacredStoneCheckpoints},
     {"Speech Command Hints", &ModPreferences::mSpeechCommandHints},
     {"Mudokon Rescue Tracker", &ModPreferences::mMudokonRescueTracker},
     {"Controller Rumble", &ModPreferences::mControllerRumble},
+    {"Input Recording", &ModPreferences::mInputRecording},
 }};
 
 static void DrawOptionsRect(OrderingTable& ot, Poly_G4& rect, s32 left, s32 top, s32 right, s32 bottom, Prim_RGB color)
@@ -576,6 +578,13 @@ Menu::AfterMovieResult Menu::UpdateAfterMovie()
 
 void Menu::VUpdate()
 {
+    const auto* controller = mResMan.ControllerRecording();
+    if (controller && controller->ShouldStartReplay(ControllerRecording::Start::NewGame))
+    {
+        mFnRender = &Menu::Empty_Render;
+        NewGameStart();
+        return;
+    }
     if (UpdateAfterMovie() == AfterMovieResult::eBusy)
     {
         return;
@@ -1740,6 +1749,11 @@ void Menu::NewGameStart()
             mAbeAnimsPended = true;
             return;
         }
+        if (auto* controller = mResMan.ControllerRecording(); controller && !gAttract)
+        {
+            controller->PrepareStart(mUsingLvlSelectCheat
+                ? ControllerRecording::Start::LevelSelect : ControllerRecording::Start::NewGame);
+        }
         gAbe = relive_new Abe(mResMan, mMap);
     }
 
@@ -2050,11 +2064,11 @@ void Menu::Options_Mods_Render(OrderingTable& ot)
     }
     if (mModOptionsSaveFailed)
     {
-        drawText("Could not save settings", 134, 171, {252, 140, 104}, FP_FromDouble(0.7));
+        drawText("Could not save settings", 134, 203, {252, 140, 104}, FP_FromDouble(0.7));
     }
     gFontDrawScreenSpace = oldScreenSpace;
 
-    DrawOptionsRect(ot, mModOptionsBackdrop, 18, 13, 622, 191, {36, 27, 24});
+    DrawOptionsRect(ot, mModOptionsBackdrop, 18, 13, 622, 218, {36, 27, 24});
     for (const auto& element : sOptionsInputs)
     {
         RenderElement(element.xpos, element.ypos, element.inputCommand, ot, &mFont, &polyOffset);

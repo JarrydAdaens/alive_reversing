@@ -2,6 +2,8 @@
 #include "Input.hpp"
 #include "Midi.hpp"
 #include "PauseMenu.hpp"
+#include "ControllerRecording.hpp"
+#include "Sys.hpp"
 #include "../relive_lib/Primitives.hpp"
 #include "../relive_lib/PsxDisplay.hpp"
 #include "SaveGame.hpp"
@@ -44,6 +46,7 @@ PauseMenu::PauseMenu(ResourceManagerWrapper& resMan, BaseMap& map)
     mPal = resMan.LoadPal(PalId::MainMenuFont_PauseMenu);
     mFontContext.LoadFontType(FontType::PauseMenu, mResMan);
     field_E4_font.Load(175, mPal, &mFontContext);
+    mRecordingFont.Load(12, mPal, &mFontContext);
     field_11C = 0;
     gDisableFontFlicker = false;
 }
@@ -233,6 +236,11 @@ void PauseMenu::VUpdate()
         field_120_selected_glow_counter = 8;
 
         // The pause menu runs in VModalUpdate until it's closed
+        if (auto* controller = mResMan.ControllerRecording(); controller && controller->IsRecording())
+        {
+            controller->SuspendInput();
+            mRecordingPauseTicks = SYS_GetTicks();
+        }
         StartModal();
     }
 }
@@ -621,6 +629,10 @@ ModalState PauseMenu::VModalUpdate()
 
             if (Input().IsAnyPressed(InputCommands::eThrowItem | InputCommands::eUnPause_OrConfirm | InputCommands::eDoAction))
             {
+                if (auto* controller = mResMan.ControllerRecording())
+                {
+                    controller->Discard("quit_to_menu");
+                }
                 field_11C = 0;
                 SFX_Play_Pitch(relive::SoundEffects::PossessEffect, 40, 2400);
                 if (gPauseMenu && gPauseMenu == this)
@@ -841,8 +853,44 @@ void PauseMenu::RenderGamepadSave(OrderingTable& ot)
     DrawEntries(ot, entries, -1);
 }
 
+void PauseMenu::RenderRecordingIndicator(OrderingTable& ot)
+{
+    constexpr auto layer = Layer::eLayer_Menu_41;
+    const bool oldScreenSpace = gFontDrawScreenSpace;
+    gFontDrawScreenSpace = true;
+    mRecordingFont.DrawString(ot, "REC PAUSED", 498, 16, relive::TBlendModes::eBlend_0,
+        0, 0, layer, 255, 225, 211, 0, FP_FromDouble(0.75), 640, 0);
+    gFontDrawScreenSpace = oldScreenSpace;
+
+    if (((SYS_GetTicks() - mRecordingPauseTicks) / 500) % 2 == 0)
+    {
+        // Three horizontal bands form a small red dot in screen space.
+        constexpr s16 widths[] = {5, 9, 5};
+        constexpr s16 tops[] = {19, 21, 26};
+        constexpr s16 heights[] = {2, 5, 2};
+        for (std::size_t i = 0; i < mRecordingDot.size(); ++i)
+        {
+            auto& dot = mRecordingDot[i];
+            const s16 x = 484 - widths[i] / 2;
+            dot.SetXY0(x, tops[i]);
+            dot.SetXY1(x + widths[i], tops[i]);
+            dot.SetXY2(x, tops[i] + heights[i]);
+            dot.SetXY3(x + widths[i], tops[i] + heights[i]);
+            dot.SetRGB0(255, 30, 30);
+            dot.SetRGB1(255, 30, 30);
+            dot.SetRGB2(255, 30, 30);
+            dot.SetRGB3(255, 30, 30);
+            ot.Add(layer, &dot);
+        }
+    }
+}
+
 void PauseMenu::VRender(OrderingTable& ot)
 {
+    if (const auto* controller = mResMan.ControllerRecording(); controller && controller->IsRecording())
+    {
+        RenderRecordingIndicator(ot);
+    }
     switch (field_126_page)
     {
         case PauseMenuPages::ePause_0:

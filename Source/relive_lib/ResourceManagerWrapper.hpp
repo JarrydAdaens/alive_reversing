@@ -2,6 +2,8 @@
 
 #include "AnimResources.hpp"
 #include "../AliveLibAO/ModPreferences.hpp"
+
+namespace AO { class ControllerRecording; }
 #include <optional>
 #include <mutex>
 #include <condition_variable>
@@ -244,6 +246,8 @@ public:
 
     // Merge into the latest ini and update the live values once saved.
     bool SaveOddyseeModPreferences(const AO::ModPreferences& preferences);
+    void StartControllerRecording(bool capture, const char* executable, const std::string& mod);
+    AO::ControllerRecording* ControllerRecording() const { return mControllerRecording.get(); }
 
     // Demo input or starting save. Oddysee looks in its converted data first,
     // with a fallback to the game directory for existing installations.
@@ -428,6 +432,7 @@ private:
 
     static constexpr const char* kSettingsIniPath = "relive.ini";
     AO::ModPreferences mOddyseeModPreferences;
+    std::unique_ptr<AO::ControllerRecording> mControllerRecording;
     const std::optional<bool> mOddyseeTestModsEnabled;
 
     struct MissingResourceReport final

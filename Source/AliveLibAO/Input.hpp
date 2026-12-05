@@ -131,6 +131,7 @@ public:
     void InitPad(u32 padCount);
 
     void Update(BaseGameAutoPlayer& gameAutoPlayer);
+    void SetGameplayPad(u32 actions, u32 previous);
 
     static void Shutdown();
 

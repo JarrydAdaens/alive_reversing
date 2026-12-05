@@ -19,6 +19,7 @@ REQUIRED_MODS = {
     "speech_command_hints",
     "mudokon_rescue_tracker",
     "controller_rumble",
+    "input_recording",
     "manual_quiksave",
 }
 
@@ -59,7 +60,8 @@ def verify_event_profiles(events, profile):
     for event in events:
         mods = event["mods"]
         if (event["schema"] != 1 or event["profile"] != profile or not REQUIRED_MODS <= mods.keys()
-                or any(value is not PROFILES[profile] for value in mods.values())):
+                or any(value is not (False if key == "input_recording" else PROFILES[profile])
+                       for key, value in mods.items())):
             raise CheckFailed(f"{profile} settings differ from requested profile")
     return events_by_type
 

@@ -106,6 +106,8 @@ enum InputCommands : u32
 s32 Input_Remap_492680(InputCommands inputCmd);
 void Input_ResetBinding_4925A0(s32 input_command, s32 bIsGamePad);
 s32 Input_Read_Pad(s32 padNum);
+void Input_SetControllerSampling(bool enabled);
+u32 Input_ControllerActions();
 
 
 enum PsxButtonBits : u32
@@ -151,6 +153,7 @@ public:
     // demoJson is the demo input file (PLAYBK*.JOY.json), see ResourceManagerWrapper::LoadDemoFile
     void InitDemo(const std::string& demoJson);
     void Update(BaseGameAutoPlayer& gameAutoPlayer);
+    void SetGameplayPad(u32 actions, u32 previous);
     static u32 PsxButtonsToKeyboardInput(u32 cmd);
     static s8 KeyboardInputToPsxButtons_45EF70(s32 cmd);
     void ShutDown_45F020();

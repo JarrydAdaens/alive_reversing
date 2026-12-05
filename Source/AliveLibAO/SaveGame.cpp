@@ -7,6 +7,7 @@
 #include "../relive_lib/GameObjects/Grenade.hpp"
 #include "Input.hpp"
 #include "SaveGame.hpp"
+#include "ControllerRecording.hpp"
 #include "MusicController.hpp"
 #include "Mudokon.hpp"
 #include "ResourceManagerWrapper.hpp"
@@ -671,6 +672,15 @@ s16 SaveGame::LoadFromFile(const char_type* name, BaseMap& map)
     if (!save)
     {
         return 0;
+    }
+
+    if (auto* controller = map.GetResourceManager().ControllerRecording(); controller && controller->WantsNamedSaveIdentity())
+    {
+        controller->PrepareStart(ControllerRecording::Start::NamedSave, nlohmann::json(*save).dump());
+        if (controller->ReplayDone())
+        {
+            return 0;
+        }
     }
 
     sCheckpointUsesStockPaths = false;

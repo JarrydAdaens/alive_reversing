@@ -10,6 +10,7 @@ struct ModPreferences final
     bool mSpeechCommandHints = true;
     bool mMudokonRescueTracker = true;
     bool mControllerRumble = true;
+    bool mInputRecording = true;
 
     static constexpr const char* kIniSection = "OddyseeMods";
     static ModPreferences ForTestProfile(bool enabled);

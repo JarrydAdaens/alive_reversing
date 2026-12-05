@@ -1,6 +1,7 @@
 #include "stdafx_ao.h"
 #include "../relive_lib/Function.hpp"
 #include "GameEnderController.hpp"
+#include "ControllerRecording.hpp"
 #include "../AliveLibAE/stdlib.hpp"
 #include "Map.hpp"
 #include "../relive_lib/Events.hpp"
@@ -64,6 +65,10 @@ void GameEnderController::VUpdate()
                 // Wait for murdering everyone to finish
                 if (gAbe->mCurrentMotion != eAbeMotions::Motion_162_ToShrykull && gAbe->mCurrentMotion != eAbeMotions::Motion_163_ShrykullEnd)
                 {
+                    if (auto* controller = mResMan.ControllerRecording())
+                    {
+                        controller->MarkOutcome(ControllerRecording::Outcome::Ending);
+                    }
                     // Kill certain types of objects to prevent them appearing on the ending screen or crashing the game
                     // by trying to use the sControlledCharacter pointer.
                     for (s32 i = 0; i < gBaseGameObjects->Size(); i++)

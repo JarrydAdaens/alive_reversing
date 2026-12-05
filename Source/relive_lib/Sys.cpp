@@ -762,7 +762,7 @@ Sys::PumpResult Sys::PumpEvents(BaseMap* pMap)
 
     SDL_Event event = {};
     const bool isRecording = autoPlayer.IsRecording();
-    const bool isPlaying = autoPlayer.IsPlaybackSession();
+    const bool isPlaying = autoPlayer.IsPlaybackSession() || mControllerReplay;
     const bool isScripted = mReplayStopStep != 0;
     const bool isRecorderDisabled = autoPlayer.IsRecorderDisabled();
 

@@ -44,6 +44,8 @@ struct CommandLineOptions final
     bool mOddyseeTestRestore = false;
     std::optional<std::string> mOddyseeTestInputFile;
     bool mInvalidOddyseeTestOptions = false;
+    std::optional<std::string> mOddyseeControllerReplay;
+    std::optional<std::string> mOddyseeControllerStartSave;
 
     // Display settings, named after their relive.ini keys. nullopt if not given (invalid
     // values are logged and treated as not given). See DisplaySettings::ApplyCommandLine.

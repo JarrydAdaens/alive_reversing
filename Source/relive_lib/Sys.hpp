@@ -44,6 +44,7 @@ public:
     // the F9-F12 hotkeys then change.
     void SetDisplaySettings(const DisplaySettings& settings);
     void SetReplayInput(const std::string& path);
+    void IsolateControllerReplay() { mControllerReplay = true; }
 
     enum class PumpResult
     {
@@ -75,6 +76,7 @@ private:
     const u32 mPathReloadEventType;
     DisplaySettings mDisplaySettings;
     bool mQuitConfirmed = false;
+    bool mControllerReplay = false;
     struct ReplayKey
     {
         u64 mStep;

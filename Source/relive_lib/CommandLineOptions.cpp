@@ -108,6 +108,18 @@ CommandLineOptions CommandLineOptions::Parse(const CommandLineParser& clp)
             || (options.mRecordFile && options.mPlayFile);
     }
 
+    options.mOddyseeControllerReplay = clp.GetValue("-ao_controller_replay");
+    options.mOddyseeControllerStartSave = clp.GetValue("-ao_controller_start_save");
+    if (clp.Has("-ao_controller_replay") || clp.Has("-ao_controller_start_save"))
+    {
+        options.mInvalidOddyseeTestOptions |= options.mGame != GameType::eAo
+            || !options.mOddyseeControllerReplay || options.mOddyseeControllerReplay->empty()
+            || (clp.Has("-ao_controller_start_save")
+                && (!options.mOddyseeControllerStartSave || options.mOddyseeControllerStartSave->empty()))
+            || options.mOddyseeTestModsEnabled.has_value() || clp.Has("-record") || clp.Has("-play")
+            || options.mDdCheat || options.mIgnoreDesyncs;
+    }
+
     if (const auto name = clp.GetValue("-renderer"))
     {
         options.mRenderer = DisplaySettings::RendererFromString(*name);
@@ -158,5 +170,7 @@ const char* CommandLineOptions::Usage()
            "Oddysee gameplay harness (use a staged data directory):\n"
            "  -ao_test_profile=<profile>  Lock built-in mods to vanilla or all-mods\n"
            "  -ao_test_restore            Load the named save harness-fixture in fixture mode\n"
-           "  -ao_test_input=<file>        Record a bounded keyboard fixture in an AO test profile\n";
+           "  -ao_test_input=<file>        Record a bounded keyboard fixture in an AO test profile\n"
+           "  -ao_controller_replay=<file> Replay a sealed Oddysee controller chunk and its prefix\n"
+           "  -ao_controller_start_save=<name> Supply the staged save for a named-save replay\n";
 }

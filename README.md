@@ -87,6 +87,11 @@ played back with the same game, data and settings (key bindings are saved in the
 | `-play=<file>` | Play back a recording. Playback stops with an error if the game stops matching the recording (a desync). |
 | `-ignore_desyncs` | With `-play`, keep going after a desync instead of stopping (it logs one warning). |
 
+Oddysee records controller gameplay by default. Change the setting under **Options → Mods → Input Recording**.
+Use `AO "-ao_controller_replay=<chunk.jsonl>"` to replay a completed controller chunk.
+For a named-save start, add `"-ao_controller_start_save=<save name>"` in a staged game-data directory.
+See the [controller recording guide](harness/oddysee-gameplay/README.md#controller-recordings) for file locations and replay setup.
+
 ## Contributing
 
 Anyone who wishes to contribute is encouraged to join the project's [Discord](

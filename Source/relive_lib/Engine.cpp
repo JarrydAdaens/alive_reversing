@@ -6,6 +6,7 @@
 #include "BaseGameAutoPlayer.hpp"
 #include "Sys.hpp"
 #include "Window.hpp"
+#include "../AliveLibAO/ControllerRecording.hpp"
 #include "GameObjects/Particle.hpp"
 #include "../AliveLibAE/PsxRender.hpp"
 
@@ -102,7 +103,7 @@ Engine::Engine(GameType gameType, FileSystem& fs, const CommandLineOptions& opti
 
     // The editor uses one global endpoint. Test games must not compete for it or
     // accept live edits to the staged paths.
-    if (mOptions.mOddyseeTestModsEnabled)
+    if (mOptions.mOddyseeTestModsEnabled || mOptions.mOddyseeControllerReplay)
     {
         return;
     }
@@ -216,6 +217,10 @@ void Engine::CmdLineRenderInit(const std::string& activeModName)
     if (mOptions.mOddyseeTestInputFile)
     {
         mSys->SetReplayInput(*mOptions.mOddyseeTestInputFile);
+    }
+    if (mOptions.mOddyseeControllerReplay)
+    {
+        mSys->IsolateControllerReplay();
     }
     PresentBlackFrame();
     mSys->SetDisplaySettings(displaySettings);
@@ -405,11 +410,18 @@ static Sys::PumpResult LoadingTick(Sys& sys, ResourceManagerWrapper& resMan, Bas
 
 void Engine::Game_Loop(BaseMap& map)
 {
+    auto* controller = mResMan->ControllerRecording();
+    if (controller)
+    {
+        SetFatalErrorObserver([](void* context, const char* diagnostic) {
+            static_cast<AO::ControllerRecording*>(context)->Crash(diagnostic);
+        }, controller);
+    }
     bool fixtureLoadFailed = false;
     mFrameStage = FrameStage::eBegin;
     mPauseMenuObjectFound = false;
     bool reportOddyseeStartup = mOptions.mOddyseeTestModsEnabled.has_value();
-    while (!gBaseGameObjects->IsEmpty())
+    while (!gBaseGameObjects->IsEmpty() && !(controller && controller->ReplayDone()))
     {
         // Anything the resource manager loads can load in the background, and this is the only
         // place that waits for it: whatever needs it asks for a wait (RequestLoadingWait) and
@@ -487,6 +499,18 @@ void Engine::Game_Loop(BaseMap& map)
         // Only between frames, so a reload can't pull objects out from under one
         if (mFrameStage == FrameStage::eBegin && !map.DirectCameraChangePending())
         {
+            if (controller && controller->ShouldStartReplay(AO::ControllerRecording::Start::NamedSave)
+                && map.mCurrentLevel == EReliveLevelIds::eMenu && map.mCamState == BaseMap::CamChangeStates::eInactive_0)
+            {
+                if (!AO::gPauseMenu)
+                    AO::gPauseMenu = relive_new AO::PauseMenu(*mResMan, map);
+                if (!AO::gAbe)
+                    AO::gAbe = relive_new AO::Abe(*mResMan, map);
+                if (!AO::SaveGame::LoadFromFile(mOptions.mOddyseeControllerStartSave->c_str(), map))
+                    controller->FailReplay("could not load the staged named save");
+                if (controller->ReplayDone())
+                    break;
+            }
             if (reportOddyseeStartup && map.mCamState == BaseMap::CamChangeStates::eInactive_0)
             {
                 reportOddyseeStartup = false;
@@ -515,6 +539,14 @@ void Engine::Game_Loop(BaseMap& map)
 
         RunFrame(map);
     } // Main loop end
+
+    if (controller)
+    {
+        SetFatalErrorObserver(nullptr, nullptr);
+        controller->Discard("quit");
+        if (controller->IsReplaying() && !controller->ReplayDone())
+            controller->FailReplay("game closed before the recorded outcome");
+    }
 
     if (!fixtureLoadFailed)
     {
@@ -557,6 +589,12 @@ void Engine::RunFrame(BaseMap& map)
 
     if (mFrameStage == FrameStage::eBegin)
     {
+        if (auto* controller = mResMan->ControllerRecording(); controller && !gAttract && AO::gAbe
+            && map.mCurrentLevel != EReliveLevelIds::eMenu && map.mCurrentLevel != EReliveLevelIds::eCredits
+            && map.mCurrentLevel != EReliveLevelIds::eNone && !controller->BeginFrame(map))
+        {
+            return;
+        }
         GetGameAutoPlayer().SyncPoint(SyncPoints::MainLoopStart);
 
         EventsResetActive();
@@ -728,6 +766,11 @@ void Engine::RunFrame(BaseMap& map)
 
     mFrameStage = FrameStage::eBegin;
 
+    if (auto* controller = mResMan->ControllerRecording())
+    {
+        controller->EndFrame(map);
+    }
+
     if (GetGameType() == GameType::eAe)
     {
         Input().Update(GetGameAutoPlayer());
@@ -788,7 +831,7 @@ void Engine::Game_Run(EReliveLevelIds startLevel, s32 startPath, s32 startCamera
     else
     {
         AO::Input_Init(*mResMan);
-        if (GetGameAutoPlayer().IsHarnessReplay())
+        if (GetGameAutoPlayer().IsHarnessReplay() || mOptions.mOddyseeControllerReplay)
         {
             Input().SetJoyStickEnabled(false);
         }
@@ -912,9 +955,26 @@ void Engine::Init()
     }
 }
 
-void Engine::Run()
+bool Engine::ControllerReplayPassed() const
+{
+    const auto* controller = mResMan->ControllerRecording();
+    return controller && controller->ReplayPassed();
+}
+
+void Engine::Run(const char* executable)
 {
     GetGameAutoPlayer().ProcessCommandLine(mFs, mOptions);
+
+    if (mGameType == GameType::eAo && !mOptions.mOddyseeTestModsEnabled
+        && !mOptions.mRecordFile && !mOptions.mPlayFile)
+    {
+        mResMan->StartControllerRecording(!mOptions.mOddyseeControllerReplay, executable, mOptions.mModName);
+        if (mOptions.mOddyseeControllerReplay && !mResMan->ControllerRecording()->LoadReplay(
+                *mOptions.mOddyseeControllerReplay, mOptions.mOddyseeControllerStartSave))
+        {
+            return;
+        }
+    }
 
     gCommandLine_NoFrameSkip = mOptions.mNoFrameSkip;
     if (mOptions.mMaxFps)

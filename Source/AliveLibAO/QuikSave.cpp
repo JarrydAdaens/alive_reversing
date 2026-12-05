@@ -1,5 +1,6 @@
 #include "stdafx_ao.h"
 #include "QuikSave.hpp"
+#include "ControllerRecording.hpp"
 #include "Map.hpp"
 #include "Abe.hpp"
 #include "Slig.hpp"
@@ -146,11 +147,19 @@ void QuikSave::DoQuicksave(BaseMap& map)
     gActiveQuicksaveData.mManualSaveIsDeathTarget = true;
 }
 
-void QuikSave::LoadManualSave(BaseMap& map)
+void QuikSave::LoadManualSave(BaseMap& map, bool onDeath)
 {
     if (!map.GetResourceManager().AllowsOddyseeManualQuikSave() || !HasManualSave())
     {
         return;
+    }
+
+    if (auto* controller = map.GetResourceManager().ControllerRecording())
+    {
+        if (onDeath)
+            controller->MarkOutcome(ControllerRecording::Outcome::Death);
+        else
+            controller->PrepareStart(ControllerRecording::Start::QuikLoad);
     }
 
     map.GetResourceManager().RequestLoadingWait(LoadingIcon::eNow);
@@ -469,6 +478,10 @@ void QuikSave::RestartPath(BaseMap& map)
     if (!HasCheckpoint())
     {
         return;
+    }
+    if (auto* controller = map.GetResourceManager().ControllerRecording())
+    {
+        controller->PrepareStart(ControllerRecording::Start::RestartPath);
     }
     ClearManualSave();
     map.GetResourceManager().RequestLoadingWait(LoadingIcon::eNow);

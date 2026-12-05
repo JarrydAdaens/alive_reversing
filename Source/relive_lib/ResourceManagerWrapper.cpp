@@ -23,6 +23,7 @@
 #include <thread>
 #include "IniFile.hpp"
 #include "../AliveLibAO/SacredStoneArt.hpp"
+#include "../AliveLibAO/ControllerRecording.hpp"
 
 std::atomic<u32> UniqueResId::mGlobalId{1};
 
@@ -105,7 +106,16 @@ bool ResourceManagerWrapper::SaveOddyseeModPreferences(const AO::ModPreferences&
     }
 
     mOddyseeModPreferences = preferences;
+    if (mControllerRecording)
+    {
+        mControllerRecording->SetPreferences(preferences);
+    }
     return true;
+}
+
+void ResourceManagerWrapper::StartControllerRecording(bool capture, const char* executable, const std::string& mod)
+{
+    mControllerRecording = std::make_unique<AO::ControllerRecording>(capture, executable, mod, mOddyseeModPreferences);
 }
 
 std::string ResourceManagerWrapper::LoadDemoFile(const std::string& fileName)

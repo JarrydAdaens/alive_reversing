@@ -2,6 +2,7 @@
 #include "stdafx_ao.h"
 #include "../relive_lib/Function.hpp"
 #include "Abe.hpp"
+#include "ControllerRecording.hpp"
 #include "BellSong.hpp"
 #include "../relive_lib/GameObjects/Blood.hpp"
 #include "../relive_lib/GameObjects/BoomMachine.hpp"
@@ -2398,6 +2399,10 @@ void Abe::ActivateContinuePoint(const relive::Path_ContinuePoint& point, bool cl
         }
         SaveGame::CaptureCheckpoint(mMap);
         QuikSave::SaveCheckpoint(mMap);
+        if (auto* controller = mResMan.ControllerRecording())
+        {
+            controller->MarkOutcome(ControllerRecording::Outcome::Checkpoint);
+        }
 
         if (!classicIndicator)
         {
@@ -6490,7 +6495,7 @@ void Abe::Motion_60_Dead()
             {
                 if (!gAttract && QuikSave::ShouldLoadManualSaveOnDeath())
                 {
-                    QuikSave::LoadManualSave(mMap);
+                    QuikSave::LoadManualSave(mMap, true);
                     return;
                 }
 
@@ -6581,6 +6586,10 @@ void Abe::Motion_61_Respawn()
                     pDeathFade->SetSurviveDeathReset(true);
                 }
 
+                if (auto* controller = mResMan.ControllerRecording())
+                {
+                    controller->MarkOutcome(ControllerRecording::Outcome::Death);
+                }
                 QuikSave::RestoreCheckpoint(mResMan, mMap);
 
                 if (pDeathFade)
