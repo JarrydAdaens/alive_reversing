@@ -39,11 +39,14 @@ Guid PlatformBase::GetRiderPlatformTlvId(const BaseAliveGameObject& rider)
     return platform ? platform->mBaseGameObjectTlvInfo : Guid{};
 }
 
-void PlatformBase::RestoreRiderPlatform(BaseAliveGameObject& rider)
+void PlatformBase::RestoreRiderPlatform(BaseAliveGameObject& rider, bool recoverFromPosition)
 {
     const Guid platformTlvId = rider.BaseAliveGameObject_PlatformId;
     rider.BaseAliveGameObject_PlatformId = Guid{};
-    if (!platformTlvId.IsValid())
+    const bool hasPlatformId = platformTlvId.IsValid();
+    const auto lineType = static_cast<eLineTypes>(rider.BaseAliveGameObjectCollisionLineType);
+    const bool hasDynamicFloor = lineType == eLineTypes::eDynamicCollision_32 || lineType == eLineTypes::eBackgroundDynamicCollision_36;
+    if (!hasPlatformId && !(recoverFromPosition && hasDynamicFloor))
     {
         return;
     }
@@ -52,13 +55,23 @@ void PlatformBase::RestoreRiderPlatform(BaseAliveGameObject& rider)
     for (s32 index = 0; index < platforms.Size(); ++index)
     {
         auto* platform = static_cast<PlatformBase*>(platforms.ItemAt(index));
-        if (platform && !platform->GetDead() && platform->mBaseGameObjectTlvInfo == platformTlvId
-            && platform->mCurrentLevel == rider.mCurrentLevel && platform->mCurrentPath == rider.mCurrentPath
-            && platform->mPlatformBaseCollisionLine)
+        if (!platform || platform->GetDead() || platform->mCurrentLevel != rider.mCurrentLevel
+            || platform->mCurrentPath != rider.mCurrentPath || !platform->mPlatformBaseCollisionLine)
+        {
+            continue;
+        }
+
+        auto* line = platform->mPlatformBaseCollisionLine;
+        const auto& rect = line->mRect;
+        const bool matches = hasPlatformId
+            ? platform->mBaseGameObjectTlvInfo == platformTlvId
+            : line->mLineType == lineType && FP_GetExponent(rider.mYPos) == rect.y
+                && rider.mXPos >= FP_FromInteger(rect.x) && rider.mXPos <= FP_FromInteger(rect.w);
+        if (matches)
         {
             platform->VAdd(&rider);
             rider.BaseAliveGameObject_PlatformId = platform->mBaseGameObjectId;
-            rider.BaseAliveGameObjectCollisionLine = platform->mPlatformBaseCollisionLine;
+            rider.BaseAliveGameObjectCollisionLine = line;
             rider.BaseAliveGameObjectCollisionLineType = -1;
             return;
         }

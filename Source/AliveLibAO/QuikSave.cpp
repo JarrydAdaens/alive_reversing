@@ -419,6 +419,10 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
             case ReliveTypes::eSlig:
                 PlatformBase::RestoreRiderPlatform(*rider);
                 break;
+            case ReliveTypes::eScrab:
+                // Older Scrab snapshots recorded only the collision line and position.
+                PlatformBase::RestoreRiderPlatform(*rider, true);
+                break;
             default:
                 break;
         }

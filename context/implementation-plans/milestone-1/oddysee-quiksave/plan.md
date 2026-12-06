@@ -206,6 +206,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-07, Scrabanian Temple Scrab fight restore.** The crash dump from path 8, camera 6 contained both Scrabs, with their opponent fields holding old runtime IDs. Each Scrab now exposes its map placement ID so snapshots can resolve the opponent and restore its reference count. A staged QuickLoad of the original dump snapshot let both Scrabs restart the fight. A second run with stable opponent IDs preserved their saved fight states, and a finishing-fight fixture verified that a missing opponent still allowed the winner's celebration and loser's death animation.
 
+- **2026-12-07, Scrabanian Temple Scrab lift attachment.** The live game was paused in path 8, camera 6. The earlier snapshot of that room reproduced the lift rising and leaving a Scrab behind. Oddysee now saves the Scrab's platform placement ID and restores its rider registration before object updates. Older snapshots can recover the attachment when the saved feet and dynamic floor match. The staged run carried the Scrab to the top from the original snapshot, preserved the attachment through a second QuickLoad, and kept the other Scrab off the lift. The Windows Debug engine tests passed. The staged run resumed the lift while it was already moving.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,

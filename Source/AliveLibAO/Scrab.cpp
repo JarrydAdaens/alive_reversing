@@ -3763,18 +3763,34 @@ void Scrab::VGetSaveState(SerializedObjectData& pSaveBuffer)
         idx++;
     }
 
+    const Guid platformId = PlatformBase::GetRiderPlatformTlvId(*this);
+    data.mSize += sizeof(platformId);
     pSaveBuffer.Write(data);
+    pSaveBuffer.Write(platformId);
 }
 
 void Scrab::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map)
 {
     const auto pState = pBuffer.ReadTmpPtr<ScrabSaveState>();
+    Guid platformId;
+    if (pState->mSize == sizeof(ScrabSaveState) + sizeof(Guid))
+    {
+        platformId = *pBuffer.ReadTmpPtr<Guid>();
+    }
+    else if (pState->mSize != sizeof(ScrabSaveState))
+    {
+        ALIVE_FATAL("Unexpected Oddysee Scrab record size %u", pState->mSize);
+    }
+
     auto tlvIterator = map.TLV_From_Offset_Lvl_Cam(pState->mTlvInfo);
     auto pTlv = tlvIterator.GetTlvChecked<relive::Path_Scrab>(ReliveTypes::eScrab);
 
     auto pScrab = relive_new Scrab(pTlv, pState->mTlvInfo, resMan, map);
     if (pScrab)
     {
+        // Release any platform registered at the spawn position before applying the snapshot.
+        pScrab->VOnTrapDoorOpen();
+        pScrab->BaseAliveGameObject_PlatformId = platformId;
         pScrab->BaseAliveGameObjectPathTLV = TlvIterator::Invalid();
         pScrab->BaseAliveGameObjectCollisionLine = nullptr;
         pScrab->mXPos = pState->mXPos;

@@ -15,7 +15,7 @@ public:
     static void FreeArray();
     static DynamicArrayT<BaseGameObject>& Platforms();
     static Guid GetRiderPlatformTlvId(const BaseAliveGameObject& rider);
-    static void RestoreRiderPlatform(BaseAliveGameObject& rider);
+    static void RestoreRiderPlatform(BaseAliveGameObject& rider, bool recoverFromPosition = false);
 
     PlatformBase(ResourceManagerWrapper& resMan, BaseMap& map);
     ~PlatformBase();
