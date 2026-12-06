@@ -39,6 +39,7 @@ Scrab::Scrab(relive::Path_Scrab* pTlv, const Guid& tlvId, ResourceManagerWrapper
     : ::BaseAliveGameObject(0, resMan, map)
 {
     SetType(ReliveTypes::eScrab);
+    mBaseGameObjectTlvInfo = tlvId;
 
     for (const auto& animId : sScrabMotionAnimIds)
     {
@@ -169,7 +170,9 @@ void Scrab::VUpdate()
             BaseAliveGameObjectCollisionLineType = -1;
         }
 
-        mScrabTargetId = BaseGameObject::RefreshId(mScrabTargetId);
+        const Guid restoredFightTargetId = BaseGameObject::RefreshId(mScrabTargetId);
+        mScrabTargetId = Guid{};
+        SetFightTarget(sObjectIds.Find<Scrab>(restoredFightTargetId, ReliveTypes::eScrab));
         mAbeOrMudTargetId = BaseGameObject::RefreshId(mAbeOrMudTargetId);
         SetRestoredFromQuickSave(false);
     }
@@ -1953,13 +1956,16 @@ void Scrab::Motion_29_DeathBegin()
 
 s16 Scrab::Brain_Fighting()
 {
+    constexpr s16 kBattleAnimation = 12;
+
     if (EventGet(Event::kEventDeathReset))
     {
         SetDead(true);
     }
 
     auto pFighter = sObjectIds.Find<Scrab>(mScrabTargetId, ReliveTypes::eScrab);
-    if (pFighter && (pFighter->GetDead() || !VOnSameYLevel(pFighter)))
+    if ((!pFighter && mBrainSubState < kBattleAnimation)
+        || (pFighter && (pFighter->GetDead() || !VOnSameYLevel(pFighter))))
     {
         SetFightTarget(nullptr);
         field_188_flags &= ~1u;
@@ -2202,9 +2208,9 @@ s16 Scrab::Brain_Fighting()
             mCurrentMotion = eScrabMotions::Motion_23_ScrabBattleAnim;
             field_188_flags &= ~1u;
             field_118_timer = MakeTimer(40);
-            return 12;
+            return kBattleAnimation;
 
-        case 12:
+        case kBattleAnimation:
             if (field_118_timer > static_cast<s32>(sGnFrame))
             {
                 return mBrainSubState;
@@ -2227,7 +2233,10 @@ s16 Scrab::Brain_Fighting()
             else
             {
                 GetAnimation().SetRender(true);
-                mXPos = pFighter->mXPos;
+                if (pFighter)
+                {
+                    mXPos = pFighter->mXPos;
+                }
                 SetFightTarget(nullptr);
                 SetBrain(&Scrab::Brain_Death);
                 mCurrentMotion = eScrabMotions::Motion_29_DeathBegin;
@@ -3832,27 +3841,19 @@ void Scrab::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWr
 
 void Scrab::SetFightTarget(Scrab* pTarget)
 {
-    auto pScrab = sObjectIds.Find(mScrabTargetId, ReliveTypes::eScrab);
-    if (!pTarget)
+    auto* previousTarget = sObjectIds.Find(mScrabTargetId, ReliveTypes::eScrab);
+    if (previousTarget != pTarget)
     {
-        if (pScrab)
+        if (previousTarget)
         {
-            pScrab->mChaseCounter--;
-            mScrabTargetId = Guid{};
+            previousTarget->mChaseCounter--;
         }
-    }
-    else
-    {
-        if (pScrab != pTarget)
+        if (pTarget)
         {
-            mScrabTargetId = pTarget->mBaseGameObjectId;
             pTarget->mChaseCounter++;
         }
-        else
-        {
-            LOG_INFO("Trying to set the same target - ignore");
-        }
     }
+    mScrabTargetId = pTarget ? pTarget->mBaseGameObjectId : Guid{};
 }
 
 void Scrab::SetTarget(BaseAliveGameObject* pTarget)

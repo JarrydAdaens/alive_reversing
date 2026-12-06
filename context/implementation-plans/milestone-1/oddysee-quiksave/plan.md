@@ -204,6 +204,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-05, Scrabania mine track restore.** A vertical ray missed the left mine's vertical track in path 2, camera 6. Oddysee now probes both axes around the saved position and can recover a nearby track from a snapshot that already lost it. A standalone Windows check used the room's collision data and engine collision routines to reproduce the original miss and verify movement for both mines after restore, including repeated restore and missing-track recovery. The Debug build and `relive_lib_tests` passed. A full in-game password and QuickLoad replay remains unverified.
 
+- **2026-12-07, Scrabanian Temple Scrab fight restore.** The crash dump from path 8, camera 6 contained both Scrabs, with their opponent fields holding old runtime IDs. Each Scrab now exposes its map placement ID so snapshots can resolve the opponent and restore its reference count. A staged QuickLoad of the original dump snapshot let both Scrabs restart the fight. A second run with stable opponent IDs preserved their saved fight states, and a finishing-fight fixture verified that a missing opponent still allowed the winner's celebration and loser's death animation.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,
