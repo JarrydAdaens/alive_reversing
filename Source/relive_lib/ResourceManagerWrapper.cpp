@@ -184,6 +184,49 @@ static FileSystem::Path PerLvlBasePath(const std::string& basePath, EReliveLevel
     return filePath;
 }
 
+bool ResourceManagerWrapper::HasCameraInPath(EReliveLevelIds level, u16 path, s16 camera)
+{
+    const auto pathId = std::to_string(path);
+    const auto cameraName = std::to_string(camera);
+    for (const auto& basePath : mSearchPaths)
+    {
+        const auto pathDir = PerLvlBasePath(basePath, level);
+        auto levelInfoFile = pathDir;
+        levelInfoFile.Append("level_info.json");
+        const auto levelInfo = mFs.LoadToString(levelInfoFile);
+        if (levelInfo.empty())
+        {
+            continue;
+        }
+
+        // The path loader uses the first manifest it finds for this level.
+        const auto manifest = nlohmann::json::parse(levelInfo);
+        const auto& paths = manifest.at("paths");
+        const auto pathEntry = std::find_if(paths.begin(), paths.end(), [&](const auto& entry) {
+            return entry.at("path_id") == pathId;
+        });
+        if (pathEntry == paths.end())
+        {
+            return false;
+        }
+
+        auto pathFile = pathDir;
+        pathFile.Append(pathId).Append("path.json");
+        const auto pathData = nlohmann::json::parse(mFs.LoadToString(pathFile));
+        const auto& map = pathData.at("map");
+        if (map.at("path_id") != path)
+        {
+            return false;
+        }
+        const auto& cameras = map.at("cameras");
+        return std::any_of(cameras.begin(), cameras.end(), [&](const auto& entry) {
+            const auto& name = entry.at("name");
+            return name == cameraName || (camera < 10 && name == "0" + cameraName);
+        });
+    }
+    return false;
+}
+
 class AnimationLoaderJob final : public IJob
 {
 private:

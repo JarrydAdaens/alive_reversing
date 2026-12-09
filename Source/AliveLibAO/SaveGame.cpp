@@ -600,6 +600,27 @@ bool IsNamedSaveStem(const std::string& stem)
         && stem.find_first_of("\\/:") == std::string::npos;
 }
 
+bool IsNamedSaveDestinationAvailable(const SaveData& save, BaseMap& map)
+{
+    // Gameplay levels in Oddysee occupy this range in the engine's level IDs.
+    if (save.mCurrentLevel < EReliveLevelIds::eRuptureFarms || save.mCurrentLevel > EReliveLevelIds::eDesertEscape
+        || save.mCurrentPath == 0 || save.mCurrentPath >= AO::Path_Get_Num_Paths(save.mCurrentLevel)
+        || save.mCurrentCamera < 0 || save.mCurrentCamera > 99
+        || !AO::Path_Get_Bly_Record(save.mCurrentLevel, save.mCurrentPath)->mPathData)
+    {
+        return false;
+    }
+
+    try
+    {
+        return map.GetResourceManager().HasCameraInPath(save.mCurrentLevel, save.mCurrentPath, save.mCurrentCamera);
+    }
+    catch (const nlohmann::json::exception&)
+    {
+        return false;
+    }
+}
+
 bool WriteNamedFile(const std::string& filename, const void* bytes, size_t size,
                     const std::optional<std::filesystem::file_time_type>& timestamp = std::nullopt)
 {
@@ -656,9 +677,10 @@ s16 SaveGame::LoadFromFile(const char_type* name, BaseMap& map)
         if (file.GetFile() && file.FileSize() == static_cast<long>(bytes.size())
             && file.Read(bytes.data(), static_cast<u32>(bytes.size())))
         {
-            save = DecodeRetailSave(bytes);
-            if (save)
+            auto decoded = DecodeRetailSave(bytes);
+            if (decoded && IsNamedSaveDestinationAvailable(*decoded, map))
             {
+                save = std::move(decoded);
                 retailBytes = bytes;
             }
         }
@@ -673,7 +695,18 @@ s16 SaveGame::LoadFromFile(const char_type* name, BaseMap& map)
         try
         {
             const auto data = fs.LoadToString(jsonPath.c_str());
-            save = nlohmann::json::parse(data).get<SaveData>();
+            const auto json = nlohmann::json::parse(data);
+            const auto& path = json.at("current_path");
+            const auto& camera = json.at("current_camera");
+            if (path.is_number_integer() && path.get<s64>() > 0 && path.get<s64>() <= UINT16_MAX
+                && camera.is_number_integer() && camera.get<s64>() >= 0 && camera.get<s64>() <= 99)
+            {
+                auto decoded = json.get<SaveData>();
+                if (IsNamedSaveDestinationAvailable(decoded, map))
+                {
+                    save = std::move(decoded);
+                }
+            }
         }
         catch (const nlohmann::json::exception&)
         {

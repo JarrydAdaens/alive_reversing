@@ -323,6 +323,7 @@ public:
 
     // Starts loading a level's paths on a worker thread, like PendAnimation
     void PendPaths(EReliveLevelIds lvlId);
+    bool HasCameraInPath(EReliveLevelIds level, u16 path, s16 camera);
     // Waits for the level's paths if PendPaths is still loading them, or loads them right now if
     // nothing pended them. The caller owns them from then on, so they're only cached until this.
     // Doesn't flush missing resource reports, callers on the main thread do that.
