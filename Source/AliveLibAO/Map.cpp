@@ -449,10 +449,10 @@ void Map::ContinueLoadCamera()
 
         relive_new BackgroundMusic(AO::Path_Get_BackGroundMusicId(mNextLevel), mResourceManager, *this); // TODO: Remove hard coded data
 
-        // TODO: Re-add function
-        for (s32 i = 0; i < 236; i++)
+        // QuikLoad and checkpoint recovery have already installed the destination's switches.
+        if (!mPendingSaveRestore)
         {
-            gSwitchStates.mData[i] = 0;
+            SwitchStates_ClearRange(0, 235);
         }
 
         if (mFreeAllAnimAndPalts)
