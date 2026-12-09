@@ -5,6 +5,7 @@
 #include "PullRingRope.hpp"
 #include "Map.hpp"
 #include "Abe.hpp"
+#include "SaveGame.hpp"
 #include "Slig.hpp"
 #include "SligSpawner.hpp"
 #include "Scrab.hpp"
@@ -75,7 +76,7 @@ bool QuikSave::HasManualSave()
 
 bool QuikSave::HasCheckpoint()
 {
-    return gActiveQuicksaveData.mRestartPathWorldInfo.mLevel != EReliveLevelIds::eNone;
+    return gActiveQuicksaveData.mCheckpoint != nullptr;
 }
 
 void QuikSave::ClearSession()
@@ -88,6 +89,8 @@ void QuikSave::ClearManualSave()
     gActiveQuicksaveData.mWorldInfo = {};
     gActiveQuicksaveData.mManualSaveIsDeathTarget = false;
     gActiveQuicksaveData.mModTimeline = {};
+    gActiveQuicksaveData.mCheckpointAtManualSave.reset();
+    gActiveQuicksaveData.mNamedCheckpointAtManualSave.reset();
     gActiveQuicksaveData.mObjectsStateData.WriteRewind();
     gActiveQuicksaveData.mObjectBlyData.WriteRewind();
 }
@@ -146,6 +149,8 @@ void QuikSave::DoQuicksave(BaseMap& map)
 
     map.SaveQuicksaveBlyData(gActiveQuicksaveData.mObjectBlyData);
     gActiveQuicksaveData.mModTimeline = static_cast<const Map&>(map).CaptureModTimeline();
+    gActiveQuicksaveData.mCheckpointAtManualSave = gActiveQuicksaveData.mCheckpoint;
+    gActiveQuicksaveData.mNamedCheckpointAtManualSave = SaveGame::CaptureNamedCheckpoint();
     gActiveQuicksaveData.mManualSaveIsDeathTarget = true;
 }
 
@@ -173,6 +178,9 @@ void QuikSave::LoadManualSave(BaseMap& map, bool onDeath)
     RestoreWorldInfo(gActiveQuicksaveData.mWorldInfo);
     gSwitchStates = gActiveQuicksaveData.mSwitchStates;
     static_cast<Map&>(map).RestoreModTimeline(gActiveQuicksaveData.mModTimeline);
+    gActiveQuicksaveData.mCheckpoint = gActiveQuicksaveData.mCheckpointAtManualSave;
+    SaveGame::RestoreNamedCheckpoint(*gActiveQuicksaveData.mNamedCheckpointAtManualSave);
+    gActiveQuicksaveData.mManualSaveIsDeathTarget = true;
 
     map.mPendingSaveRestore = &gActiveQuicksaveData;
     map.SetActiveCam(
@@ -405,6 +413,7 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
         }
     }
 
+    looseThrowableCount += gAbe->RestorePreparedThrowable();
     RestoreThrowableInventory(map, looseThrowableCount);
     map.RestoreQuicksaveBlyData(pSaveData.mObjectBlyData);
     // The timed mine's BLY flags are cleared on save. Keep the restored live object
@@ -459,13 +468,12 @@ void QuikSave::RestoreThrowableInventory(BaseMap& map, s16 looseCount)
 
 void QuikSave::SaveCheckpoint(BaseMap& map)
 {
-    SaveWorldInfo(gActiveQuicksaveData.mRestartPathWorldInfo, map);
-    gAbe->GetSaveState(gActiveQuicksaveData.mRestartPathAbeState);
-    gActiveQuicksaveData.mRestartPathSwitchStates = gSwitchStates;
+    auto checkpoint = std::make_shared<RestartPathSnapshot>();
+    SaveWorldInfo(checkpoint->mWorldInfo, map);
+    gAbe->GetSaveState(checkpoint->mAbeState);
+    checkpoint->mSwitchStates = gSwitchStates;
 
-    // Same generic per-object snapshot DoQuicksave uses, minus Abe (who is
-    // captured above via mRestartPathAbeState instead - see RestoreCheckpoint).
-    gActiveQuicksaveData.mRestartPathObjectData.mObjectsStateData.WriteRewind();
+    // Abe is restored synchronously during respawn.
     for (s32 idx = 0; idx < gBaseGameObjects->Size(); idx++)
     {
         BaseGameObject* pObj = gBaseGameObjects->ItemAt(idx);
@@ -476,12 +484,13 @@ void QuikSave::SaveCheckpoint(BaseMap& map)
 
         if (!pObj->GetDead() && pObj != gAbe)
         {
-            pObj->VGetSaveState(gActiveQuicksaveData.mRestartPathObjectData.mObjectsStateData);
+            pObj->VGetSaveState(checkpoint->mObjectData.mObjectsStateData);
         }
     }
 
-    map.SaveQuicksaveBlyData(gActiveQuicksaveData.mRestartPathObjectData.mObjectBlyData);
-    gActiveQuicksaveData.mRestartPathModTimeline = static_cast<const Map&>(map).CaptureModTimeline();
+    map.SaveQuicksaveBlyData(checkpoint->mObjectData.mObjectBlyData);
+    checkpoint->mModTimeline = static_cast<const Map&>(map).CaptureModTimeline();
+    gActiveQuicksaveData.mCheckpoint = std::move(checkpoint);
     // The latest checkpoint becomes the death target while F6 can still
     // return to the position explicitly saved by the player.
     gActiveQuicksaveData.mManualSaveIsDeathTarget = false;
@@ -517,16 +526,17 @@ void QuikSave::RestoreCheckpoint(ResourceManagerWrapper& resMan, BaseMap& map)
     DestroyObjects();
     gSkipGameObjectUpdates = true;
 
-    gSwitchStates = gActiveQuicksaveData.mRestartPathSwitchStates;
-    Abe::CreateFromSaveState(gActiveQuicksaveData.mRestartPathAbeState, resMan, map);
-    RestoreWorldInfo(gActiveQuicksaveData.mRestartPathWorldInfo);
-    static_cast<Map&>(map).RestoreModTimeline(gActiveQuicksaveData.mRestartPathModTimeline);
+    auto& checkpoint = *gActiveQuicksaveData.mCheckpoint;
+    gSwitchStates = checkpoint.mSwitchStates;
+    Abe::CreateFromSaveState(checkpoint.mAbeState, resMan, map);
+    RestoreWorldInfo(checkpoint.mWorldInfo);
+    static_cast<Map&>(map).RestoreModTimeline(checkpoint.mModTimeline);
 
-    map.mPendingSaveRestore = &gActiveQuicksaveData.mRestartPathObjectData;
+    map.mPendingSaveRestore = &checkpoint.mObjectData;
     map.SetActiveCam(
-        gActiveQuicksaveData.mRestartPathWorldInfo.mLevel,
-        gActiveQuicksaveData.mRestartPathWorldInfo.mPath,
-        gActiveQuicksaveData.mRestartPathWorldInfo.mCam,
+        checkpoint.mWorldInfo.mLevel,
+        checkpoint.mWorldInfo.mPath,
+        checkpoint.mWorldInfo.mCam,
         CameraSwapEffects::eInstantChange_0,{},
         1);
     map.mForceLoad = 1;

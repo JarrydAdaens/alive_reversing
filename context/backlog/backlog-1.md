@@ -34,7 +34,9 @@ build and engine tests passed.
 
 ## Oddysee save and load audit
 
-Five open defects reproduced on `4f1c5716a` in staged copies on 2026-12-09.
+Five defects reproduced in staged stock Oddysee on 2026-12-09. All five
+were fixed and verified against the pushed baseline `43583a622`. The final
+Windows Debug replays also included `727c6c22c`.
 
 ### QuikLoad can crash while Abe is aiming a rock
 
@@ -43,7 +45,12 @@ press F5 and F6 while still holding it, then release Throw. The crash dump
 places the fault in `Motion_142_RockThrowStandingHold`. QuikLoad restores
 the aiming motion without the rock it references. The crouching throw also
 assumes that the held object exists.
-[Abe.cpp](../../Source/AliveLibAO/Abe.cpp#L8648)
+[Abe.cpp](../../Source/AliveLibAO/Abe.cpp#L8649)
+
+The baseline produced null-read access violations with both standing and
+crouching throws after F6. Both replays finished on the fixed build. Other
+replays launched the restored rock and grenade. Re-aiming after cancel
+verified that the rock returned to inventory.
 
 ### Save and Restart Path can use a checkpoint from after the QuikSave
 
@@ -51,7 +58,11 @@ In `D2P09C01`, press F5 before the Sacred Stone, activate it, then press F6.
 Abe returns to the earlier position. A named save still writes the later
 checkpoint, and Restart Path sends Abe to that checkpoint. QuikLoad rewinds
 live progress while retaining the later recovery snapshots.
-[QuikSave.cpp](../../Source/AliveLibAO/QuikSave.cpp#L152)
+[QuikSave.cpp](../../Source/AliveLibAO/QuikSave.cpp#L157)
+
+The baseline's named save recorded x=1455 and zone 89, and Restart Path
+returned Abe to the later stone. After the fix, both routes returned to the
+earlier x=1427 checkpoint in zone 13.
 
 ### An invalid native save can take precedence over a valid retail save
 
@@ -59,7 +70,10 @@ Give paired `.json` and `.sav` files the same stem and make the JSON newer.
 In the staged pair, the JSON pointed to a nonexistent camera 99 while the
 retail file loaded camera 6 correctly on its own. The loader accepted the
 JSON destination and skipped the retail fallback because parsing succeeded.
-[SaveGame.cpp](../../Source/AliveLibAO/SaveGame.cpp#L655)
+[SaveGame.cpp](../../Source/AliveLibAO/SaveGame.cpp#L605)
+
+The same pair now loads the valid retail save into camera 6. The invalid
+JSON alone is rejected before loading the destination.
 
 ### Legacy JSON can lose saved switch progress
 
@@ -67,11 +81,20 @@ Load a legacy-format save at the completed Scrabanian Temple hub with all
 eight trial switches in `save_buffer` and no `world` entry. The exit remains
 closed. The same switches in `world` let Abe enter the chase. The named
 world restore only reads the current representation.
-[SaveGame.cpp](../../Source/AliveLibAO/SaveGame.cpp#L380)
+[SaveGame.cpp](../../Source/AliveLibAO/SaveGame.cpp#L395)
+
+The same legacy JSON now opens the exit and enters Scrabania Chase path 11,
+camera 1, matching the current-format control.
 
 ### Keyboard Save can close the menu after a failed write
 
 Block the intended save filename in a disposable game directory and confirm
 the keyboard Save dialog. Gameplay resumes as on a successful save, but no
 file is written. The keyboard handler discards the write result.
-[PauseMenu.cpp](../../Source/AliveLibAO/PauseMenu.cpp#L479)
+[PauseMenu.cpp](../../Source/AliveLibAO/PauseMenu.cpp#L481)
+
+With the same filename blocked, the dialog stays open and reports the write
+failure. Editing the filename and confirming writes a valid named save.
+
+The Exoddus stock Mines replay also completed 24 mine-car QuikLoads. The
+restored car accepted movement on every cycle.

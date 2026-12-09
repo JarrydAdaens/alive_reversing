@@ -10,6 +10,17 @@ class ResourceManagerWrapper;
 
 namespace AO {
 
+struct NamedCheckpoint;
+
+struct RestartPathSnapshot final
+{
+    QuicksaveWorldInfoBase mWorldInfo;
+    AbeSaveState mAbeState;
+    SwitchStates mSwitchStates;
+    PendingObjectRestoreData mObjectData;
+    ModTimeline mModTimeline;
+};
+
 // AO's quicksave format, sharing PendingObjectRestoreData (TLV bly flags,
 // via relive::QuiksaveAttribute) and QuicksaveWorldInfoBase (player position
 // and progress counters) with AE - see relive_lib/QuikSaveTypes.hpp. AO has
@@ -34,18 +45,11 @@ struct Quicksave final : PendingObjectRestoreData
     ModTimeline mModTimeline;
     bool mManualSaveIsDeathTarget = false;
 
-    // The "continue at last checkpoint" snapshot Abe takes when he passes a
-    // continue point TLV. Abe's own state is restored synchronously via
-    // mRestartPathAbeState (RestoreCheckpoint needs gAbe's fields updated
-    // immediately, mid-respawn-motion, rather than deferred like everything
-    // else - see RestoreCheckpoint). Every other live object gets the same
-    // generic per-object snapshot/restore as the quicksave slot above, via
-    // mRestartPathObjectData.
-    QuicksaveWorldInfoBase mRestartPathWorldInfo;
-    AbeSaveState mRestartPathAbeState;
-    SwitchStates mRestartPathSwitchStates;
-    PendingObjectRestoreData mRestartPathObjectData;
-    ModTimeline mRestartPathModTimeline;
+    // Each checkpoint is captured once. A manual save keeps its original
+    // checkpoint alive while subsequent continue points replace the active one.
+    std::shared_ptr<RestartPathSnapshot> mCheckpoint;
+    std::shared_ptr<RestartPathSnapshot> mCheckpointAtManualSave;
+    std::shared_ptr<const NamedCheckpoint> mNamedCheckpointAtManualSave;
 };
 
 class QuikSave final
@@ -68,7 +72,7 @@ public:
     static void RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManagerWrapper& resMan, BaseMap& map);
     static void RestoreThrowableInventory(BaseMap& map, s16 looseCount = 0);
 
-    // Checkpoint snapshot/respawn - see mRestartPath* fields above.
+    // Checkpoint snapshot and respawn.
     static void SaveCheckpoint(BaseMap& map);
     static void RestoreCheckpoint(ResourceManagerWrapper& resMan, BaseMap& map);
     static void RestartPath(BaseMap& map);

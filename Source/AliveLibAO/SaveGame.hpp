@@ -18,6 +18,7 @@ class FileSystem;
 namespace AO {
 
 class Map;
+struct NamedCheckpoint;
 
 struct NamedSaveWorld final
 {
@@ -113,6 +114,8 @@ public:
     static void LoadFromMemory(SaveData* pData, s32 bKillObjects, BaseMap& map);
     static void SaveToMemory(SaveData* pSaveData, BaseMap& map);
     static void CaptureCheckpoint(BaseMap& map);
+    static std::shared_ptr<const NamedCheckpoint> CaptureNamedCheckpoint();
+    static void RestoreNamedCheckpoint(const NamedCheckpoint& checkpoint);
     static void RestoreNamedWorld(const SaveData& save, BaseMap& map);
     static void RestoreNamedTimeline(const SaveData& save, Map& map);
     static void RestoreNamedElum(const SaveData& save, BaseMap& map);
