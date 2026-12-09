@@ -40,6 +40,7 @@ Mod Options for both features and the existing hints.
 1Done2
 
 - [Story 15 - Enable or disable controller rumble](#story-15)
+- [Story 16 — Let Abe slap Mudokons in Oddysee](#story-16) · Planned
 
 ## Stories
 
@@ -416,6 +417,32 @@ Debug and Release builds passed. The stock Oddysee fixture verified motor comman
 
 [Implementation and evidence](../implementation-plans/oddysee-gameplay-fixes/plan.md)
 
+<a id="story-16"></a>
+
+### Story 16 — Let Abe slap Mudokons in Oddysee (AO-SLAP-01)
+
+As an Oddysee player, I want Abe to slap a nearby Mudokon so that I can use
+that interaction when I enable it in Mod Options.
+
+#### Acceptance
+
+- With **Mudokon Slap** enabled, a standing, player-controlled Abe can use the
+  mapped Action input to slap one ordinary Mudokon in front of him and within reach.
+  The target visibly reacts, keeps its health and rescue eligibility, and can
+  still follow, wait and enter a portal. Holding the input produces one slap.
+- Action prioritizes existing interactions. A target behind Abe, out of reach,
+  behind a barrier, at a different scale or occupied by a scripted task cannot
+  be hit. If the target moves out of reach during the swing, Abe misses.
+- The option defaults off for new and existing settings, persists across
+  launches and applies independently of saves. The `all-mods` profile enables
+  it, and the `vanilla` profile retains stock Action behavior.
+- QuikSave, QuikLoad, named saves and checkpoint recovery leave Abe and the
+  Mudokon playable. A load during a slap cannot repeat the hit or change
+  saved, dead or remaining rescue counts. Existing mine, lever, GameSpeak and
+  Exoddus behavior is preserved.
+
+[Backlog source](../backlog/backlog-1.md#ao-slap-01--let-abe-slap-mudokons-in-oddysee) · [Implementation plan](../implementation-plans/milestone-1/16-abe-mudokon-slap/plan.md)
+
 ## Dependencies
 
 Use the verified Windows beta-based build with staged Steam data. Milestone 1
@@ -437,6 +464,7 @@ owns story status. Upstream issues provide the source reports.
 | 12 | After Story 11 exposes the anchor and logical state. |
 | 13 | After Stories 8 and 11 expose their timeline state. Use Story 1’s existing save routes. |
 | 14 | After Stories 7, 9, 11 and 12. Reuse the hints from Stories 5 and 6. |
+| 16 | Reuse the preferences and menu from Stories 7 and 14, the save routes from Story 1 and the Milestone 2 gameplay harness. |
 
 The Oddysee cases can be reproduced independently on the current build. The
 scope of each fix depends on the reproduction and which behavior the reference

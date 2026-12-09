@@ -11,6 +11,15 @@ metadata:
 
 # Backlog 1
 
+## AO-SLAP-01 — Let Abe slap Mudokons in Oddysee
+
+The player requested an Abe slap ability on 2026-12-09. The gameplay harness
+intake already identifies Mudokon slapping as a feature to exercise with
+`all-mods` and exclude from `vanilla`. [Harness intake](../dictations-tier-0/2026-12-03_oddworld-testing-harness.md#65-new-mods-must-actually-be-exercised)
+
+[Milestone 1, Story 16](../milestones/milestone-1.md#story-16) owns the scope,
+acceptance and delivery status.
+
 ## AO-D2P09C01 — Scrabanian Temple tube ejects Abe into a fatal loop
 
 Reported by the player on 2026-12-09. In Scrabanian Temple, pause-screen code
