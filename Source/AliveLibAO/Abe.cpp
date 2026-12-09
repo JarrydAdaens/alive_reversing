@@ -2734,6 +2734,7 @@ void Abe::GetSaveState(AbeSaveState& pSaveState)
     pSaveState.mDstWellPath = field_192_path;
     pSaveState.mDstWellCamera = field_194_camera;
     pSaveState.mDoorId = field_196_door_id;
+    pSaveState.mWellExitId = mWellExitId;
 
     pSaveState.mThrowableCount = field_19C_throwable_count;
     pSaveState.mThrowDirection = mThrowDirection;
@@ -2871,6 +2872,7 @@ void Abe::CreateFromSaveState(const AbeSaveState& pData, ResourceManagerWrapper&
     gAbe->field_192_path = pData.mDstWellPath;
     gAbe->field_194_camera = pData.mDstWellCamera;
     gAbe->field_196_door_id = pData.mDoorId;
+    gAbe->mWellExitId = pData.mWellExitId;
 
     gAbe->field_19C_throwable_count = pData.mThrowableCount;
     gAbe->mThrowDirection = pData.mThrowDirection;
@@ -4041,6 +4043,11 @@ static bool isEdgeGrabbable(relive::Path_Edge* pEdge, ::BaseAliveGameObject* pOb
 
 void Abe::Motion_3_Fall()
 {
+    Fall(nullptr);
+}
+
+void Abe::Fall(const Guid* wellExitId)
+{
     if (mVelX > FP_FromInteger(0))
     {
         mVelX -= (GetSpriteScale() * field_120_x_vel_slow_by);
@@ -4077,10 +4084,11 @@ void Abe::Motion_3_Fall()
         {
             if (BaseAliveGameObjectPathTLV.GetTlv()->mTlvType == ReliveTypes::eWellLocal || BaseAliveGameObjectPathTLV.GetTlv()->mTlvType == ReliveTypes::eWellExpress)
             {
-                // The well must be on the same scale/layer
-                relive::Path_WellBase* pWellBase = BaseAliveGameObjectPathTLV.GetTlv<relive::Path_WellBase>();
-                if ((pWellBase->mScale == relive::reliveScale::eFull && GetSpriteScale() == FP_FromInteger(1)) ||
-                    (pWellBase->mScale == relive::reliveScale::eHalf && GetSpriteScale() == FP_FromDouble(0.5)))
+                const auto* well = BaseAliveGameObjectPathTLV.GetTlv<relive::Path_WellBase>();
+                const bool sameScale = (well->mScale == relive::reliveScale::eFull && GetSpriteScale() == FP_FromInteger(1))
+                    || (well->mScale == relive::reliveScale::eHalf && GetSpriteScale() == FP_FromDouble(0.5));
+                // A shallow ejection can descend through the outlet's entry trigger.
+                if (sameScale && (!wellExitId || well->mId != *wellExitId))
                 {
                     mSnapAbe = true;
                     mCurrentMotion = eAbeMotions::Motion_74_JumpIntoWell;
@@ -7209,6 +7217,7 @@ void Abe::Motion_78_InsideWellLocal()
 
         auto pWellBase = BaseAliveGameObjectPathTLV.GetTlv<relive::Path_WellBase>();
 
+        mWellExitId = pWellBase->mId;
         field_120_x_vel_slow_by = FP_FromInteger(0);
 
         if (mSnapAbe)
@@ -7271,7 +7280,7 @@ void Abe::Motion_79_WellShotOut()
 {
     if (mVelY >= FP_FromInteger(0))
     {
-        Motion_3_Fall();
+        Fall(mWellExitId.IsValid() ? &mWellExitId : nullptr);
     }
     else
     {
@@ -7289,10 +7298,14 @@ void Abe::Motion_79_WellShotOut()
             mYPos);
     }
 
-    if (GetAnimation().GetForwardLoopCompleted()
-        || (mCurrentMotion != eAbeMotions::Motion_79_WellShotOut
-            && mCurrentMotion != eAbeMotions::Motion_85_ToWellShotOut
-            && mCurrentMotion != eAbeMotions::Motion_76_ToWellShotOut))
+    const bool stillShotOut = mCurrentMotion == eAbeMotions::Motion_79_WellShotOut
+        || mCurrentMotion == eAbeMotions::Motion_85_ToWellShotOut
+        || mCurrentMotion == eAbeMotions::Motion_76_ToWellShotOut;
+    if (!stillShotOut)
+    {
+        mWellExitId = {};
+    }
+    if (GetAnimation().GetForwardLoopCompleted() || !stillShotOut)
     {
         if (GetSpriteScale() == FP_FromDouble(0.5))
         {

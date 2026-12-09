@@ -401,6 +401,7 @@ struct AbeSaveState final : public SaveStateBase
     s16 mDstWellPath = {};              // field_192_path
     s16 mDstWellCamera = {};            // field_194_camera
     s16 mDoorId = {};                   // field_196_door_id
+    Guid mWellExitId = {};
 
     s8 mThrowableCount = {}; // field_19C_throwable_count
     s8 mThrowDirection = {};
@@ -671,6 +672,7 @@ public:
     bool NearDoorIsOpen();
     void IntoPortalStates();
     void TryHoist();
+    void Fall(const Guid* wellExitId);
     eAbeMotions HandleDoAction();
 
     // Motions
@@ -882,6 +884,7 @@ public:
     s16 field_192_path = 0;
     s16 field_194_camera = 0;
     s16 field_196_door_id = 0;
+    Guid mWellExitId = {};
     Guid mThrowable = {};
     s8 field_19C_throwable_count = 0;
     s8 mThrowDirection = 0;
