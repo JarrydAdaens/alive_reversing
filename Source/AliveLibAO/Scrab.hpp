@@ -243,6 +243,7 @@ public:
     s32 field_118_timer = 0;
     Guid mScrabTargetId = {};
     Guid mAbeOrMudTargetId = {};
+    Guid mSavedChaseTargetId = {};
     FP field_128 = {};
     FP field_12C = {};
     Guid field_134_tlvInfo;

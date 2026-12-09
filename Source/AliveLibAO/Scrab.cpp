@@ -173,7 +173,13 @@ void Scrab::VUpdate()
         const Guid restoredFightTargetId = BaseGameObject::RefreshId(mScrabTargetId);
         mScrabTargetId = Guid{};
         SetFightTarget(sObjectIds.Find<Scrab>(restoredFightTargetId, ReliveTypes::eScrab));
-        mAbeOrMudTargetId = BaseGameObject::RefreshId(mAbeOrMudTargetId);
+        const Guid restoredChaseTargetId = BaseGameObject::RefreshId(mSavedChaseTargetId);
+        auto* chaseTarget = sObjectIds.Find_Impl(restoredChaseTargetId);
+        if (chaseTarget && chaseTarget->GetIsBaseAliveGameObject() && !chaseTarget->GetDead())
+        {
+            SetTarget(static_cast<BaseAliveGameObject*>(chaseTarget));
+        }
+        mSavedChaseTargetId = Guid{};
         SetRestoredFromQuickSave(false);
     }
 
@@ -3728,7 +3734,7 @@ void Scrab::VGetSaveState(SerializedObjectData& pSaveBuffer)
         }
     }
 
-    data.mAbeOrMudTargetId = Guid{};
+    data.mAbeOrMudTargetId = mSavedChaseTargetId;
     if (mAbeOrMudTargetId != Guid{})
     {
         BaseGameObject* pObj = sObjectIds.Find_Impl(mAbeOrMudTargetId);
@@ -3831,7 +3837,7 @@ void Scrab::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWr
         pScrab->mPatrolType = pState->mPatrolType;
         pScrab->field_118_timer = pState->mTimer118;
         pScrab->mScrabTargetId = pState->mScrabTargetId;
-        pScrab->mAbeOrMudTargetId = pState->mAbeOrMudTargetId;
+        pScrab->mSavedChaseTargetId = pState->mAbeOrMudTargetId;
         pScrab->field_128 = pState->mKnockbackVelXScale;
         pScrab->field_12C = pState->mStuckCheckXPos;
         pScrab->field_134_tlvInfo = pState->mTlvInfo;
@@ -3847,10 +3853,8 @@ void Scrab::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWr
 
         pScrab->SetBrain(sScrabBrainTable[pState->mBrainStateIdx]);
 
-        // mScrabTargetId/mAbeOrMudTargetId above are still the saved
-        // tlv-info Guids at this point, not live runtime ids - VUpdate()
-        // resolves them via BaseGameObject::RefreshId() once every object
-        // has been recreated (see GetRestoredFromQuickSave() below).
+        // VUpdate resolves the saved target GUIDs once every object has
+        // been recreated. The chase target holds no reference until then.
         pScrab->SetRestoredFromQuickSave(true);
     }
 }
@@ -3874,27 +3878,19 @@ void Scrab::SetFightTarget(Scrab* pTarget)
 
 void Scrab::SetTarget(BaseAliveGameObject* pTarget)
 {
-    auto pAbeOrMudTarget = sObjectIds.Find_Impl(mAbeOrMudTargetId);
-    if (!pTarget)
+    auto* previousTarget = sObjectIds.Find_Impl(mAbeOrMudTargetId);
+    if (previousTarget != pTarget)
     {
-        if (pAbeOrMudTarget)
+        if (previousTarget)
         {
-            pAbeOrMudTarget->mChaseCounter--;
-            mAbeOrMudTargetId = Guid{};
+            previousTarget->mChaseCounter--;
         }
-    }
-    else
-    {
-        if (pAbeOrMudTarget != pTarget)
+        if (pTarget)
         {
-            mAbeOrMudTargetId = pTarget->mBaseGameObjectId;
             pTarget->mChaseCounter++;
         }
-        else
-        {
-            LOG_INFO("Trying to set the same target - ignore");
-        }
     }
+    mAbeOrMudTargetId = pTarget ? pTarget->mBaseGameObjectId : Guid{};
 }
 
 s16 Scrab::HandleRunning()

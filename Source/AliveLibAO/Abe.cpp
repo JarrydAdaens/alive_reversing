@@ -2788,6 +2788,8 @@ void Abe::CreateFromSaveState(const AbeSaveState& pData, ResourceManagerWrapper&
         sControlledCharacter = pAbe;
     }
 
+    // A chase reference can keep Abe allocated after a return to the menu.
+    gAbe->SetDead(false);
     gAbe->BaseAliveGameObjectPathTLV = TlvIterator::Invalid();
     gAbe->BaseAliveGameObjectCollisionLine = nullptr;
     gAbe->mXPos = pData.mXPos;

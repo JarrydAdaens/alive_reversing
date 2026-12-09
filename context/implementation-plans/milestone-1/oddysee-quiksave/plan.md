@@ -210,6 +210,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-09, late-game QuikLoad blockers.** Level changes during QuikLoad and checkpoint recovery now preserve the restored switches. In D2P10C01, the completed hub exit opened again after returning from the Scrabanian chase via F6 and via Restart Path. A same-level load also passed. Boardroom snapshots now keep the ending controller and its countdown. Loading after the final lever resumed the good, bad, and perfect ending transitions at the same world frame as the control. The harness skipped the movies. Active pull rings now restore their animation, travel, and attachment to Abe. In RuptureFarms Return path 15, camera 6, two loads from the same mid-pull save matched the control's descent and landing, and Abe walked away. The Windows Debug build and all 153 enabled engine tests passed.
 
+- **2026-12-09, Abe missing after a named load.** The live Scrabanian Temple session held a dead Abe object at full health with rendering enabled and a wrapped enemy chase counter. Oddysee restores Abe's live state even when a chase reference kept the old object allocated. Restored Scrabs now register their chase targets before releasing those references. In a staged copy of the reported temple save, the debugger reproduced the dead flag and counter immediately before restoration. The same Abe instance reached the gameplay render call with the dead flag cleared in path 1, camera 1. The Windows Debug build and all 153 enabled engine tests passed. The full sequence that first wrapped the chase counter was outside this check.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,
