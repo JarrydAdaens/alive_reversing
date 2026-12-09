@@ -9,6 +9,8 @@
 #include "Input.hpp"
 #include "../relive_lib/GameObjects/ThrowableArray.hpp"
 #include "../relive_lib/SwitchStates.hpp"
+#include "../relive_lib/SaveStateBase.hpp"
+#include "../relive_lib/SerializedObjectData.hpp"
 #include "Input.hpp"
 #include "DDCheat.hpp"
 #include "PauseMenu.hpp"
@@ -18,6 +20,14 @@
 #include "PathDataExtensions.hpp"
 
 namespace AO {
+
+struct GameEnderSaveState final : SaveStateBase
+{
+    GameEnderSaveState() : SaveStateBase(ReliveTypes::eGameEnderController, sizeof(*this)) {}
+
+    GameEnderControllerStates mState = GameEnderControllerStates::eInit_0;
+    s32 mTimer = 0;
+};
 
 s16 GameEnderController::gRestartRuptureFarmsKilledMuds = 0;
 s16 GameEnderController::gRestartRuptureFarmsSavedMuds = 0;
@@ -32,6 +42,24 @@ GameEnderController::GameEnderController(ResourceManagerWrapper& resMan, BaseMap
 {
     SetType(ReliveTypes::eGameEnderController);
     mState = GameEnderControllerStates::eInit_0;
+}
+
+void GameEnderController::VGetSaveState(SerializedObjectData& save)
+{
+    GameEnderSaveState state{};
+    state.mState = mState;
+    state.mTimer = mTimer;
+    save.Write(state);
+}
+
+void GameEnderController::CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = save.ReadTmpPtr<GameEnderSaveState>();
+    if (auto* controller = relive_new GameEnderController(resMan, map))
+    {
+        controller->mState = state->mState;
+        controller->mTimer = state->mTimer;
+    }
 }
 
 void GameEnderController::VScreenChanged()

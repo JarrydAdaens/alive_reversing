@@ -17,11 +17,13 @@ class GameEnderController final : public ::BaseGameObject
 {
 public:
     static void CreateGameEnderController(ResourceManagerWrapper& resMan, BaseMap& map);
+    static void CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map);
 
     GameEnderController(ResourceManagerWrapper& resMan, BaseMap& map);
 
     virtual void VScreenChanged() override;
     virtual void VUpdate() override;
+    virtual void VGetSaveState(SerializedObjectData& save) override;
 
     s32 mTimer = 0;
     GameEnderControllerStates mState = GameEnderControllerStates::eInit_0;

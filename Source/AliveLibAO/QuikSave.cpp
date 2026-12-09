@@ -1,6 +1,7 @@
 #include "stdafx_ao.h"
 #include "QuikSave.hpp"
 #include "ControllerRecording.hpp"
+#include "GameEnderController.hpp"
 #include "Map.hpp"
 #include "Abe.hpp"
 #include "Slig.hpp"
@@ -205,6 +206,10 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
         {
             case ReliveTypes::eAbe:
                 Abe::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eGameEnderController:
+                GameEnderController::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
                 break;
 
             case ReliveTypes::eSlig:
