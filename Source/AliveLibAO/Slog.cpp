@@ -2185,7 +2185,6 @@ s16 Slog::Brain_1_Idle()
 
 s16 Slog::Brain_2_ChasingAbe()
 {
-    auto pTarget = static_cast<BaseAliveGameObject*>(sObjectIds.Find_Impl(mTargetId));
     if (mListenToSligs)
     {
         if (mListener.LastEventChanged(*gEventSystem))
@@ -2203,9 +2202,19 @@ s16 Slog::Brain_2_ChasingAbe()
         }
     }
 
-    if (pTarget && pTarget->GetDead())
+    auto* targetObject = sObjectIds.Find_Impl(mTargetId);
+    auto* pTarget = targetObject && targetObject->GetIsBaseAliveGameObject()
+        ? static_cast<BaseAliveGameObject*>(targetObject)
+        : nullptr;
+    if (!pTarget && mBrainSubState == 0)
     {
-        mTargetId = Guid {};
+        pTarget = gAbe;
+    }
+
+    if (!pTarget || pTarget->GetDead())
+    {
+        mTargetId = Guid{};
+        mBitingTarget = false;
         mAngerLevel = 0;
         mBrainState = 1; // Brain_1_Idle ?
         mNextMotion = eSlogMotions::Motion_0_Idle;
@@ -2215,11 +2224,7 @@ s16 Slog::Brain_2_ChasingAbe()
     switch (mBrainSubState)
     {
         case 0:
-            if (!pTarget)
-            {
-                mTargetId = gAbe->mBaseGameObjectId;
-            }
-
+            mTargetId = pTarget->mBaseGameObjectId;
             mBitingTarget = 0;
             mJumpCounter = 0;
             mNextMotion = eSlogMotions::Motion_2_Run;

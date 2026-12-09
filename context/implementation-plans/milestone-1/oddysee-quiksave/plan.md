@@ -214,6 +214,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-09, Stockyard Return scanners outlive their Security Claw.** The live session in path 4, camera 3 had three running scanners and no claw. Camera loading now links recreated scanners to a living claw before updates and uses the claw's placement state to decide whether to spawn its scanners. A staged Save 47 fixture entered camera 3 directly. QuikLoad reconnected three scanners even when the snapshot held unusable detector IDs. Destroying the claw removed all three beams. Loading the pre-destruction snapshot restored the set, and loading the post-destruction snapshot kept all four objects gone. A named save marked with a destroyed claw and three intact scanners also loaded without beams.
 
+- **2026-12-10, Slog chase crashes after the target disappears.** A live dump from RuptureFarms Return path 18, camera 2 showed `Brain_2_ChasingAbe` comparing the sprite scale of a null target while Abe was chanting. The chase now returns to idle when its target disappears, and initial chase entry can still select Abe. A staged Save 50 fixture in path 18, camera 4 exercised the dump's missing-target chase state and a fresh chase entry. The Windows Debug engine tests passed. The staged check injected the Slog state directly.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,
