@@ -16,6 +16,7 @@
 #include "LiftPoint.hpp"
 #include "Engine.hpp"
 #include "../relive_lib/GameObjects/Gibs.hpp"
+#include "../relive_lib/GameObjects/ScreenShake.hpp"
 #include "Midi.hpp"
 #include "../relive_lib/SwitchStates.hpp"
 #include "../relive_lib/Grid.hpp"
@@ -355,6 +356,8 @@ void Scrab::VOnTlvCollision(TlvIterator tlvIterator)
         if (tlvIterator.GetTlv()->mTlvType == ReliveTypes::eDeathDrop)
         {
             Scrab_SFX(ScrabSounds::eYell_8, 127, -1000, 0);
+            SND_SEQ_Play(SeqId::eHitBottomOfDeathPit_10, 1, 65, 65);
+            relive_new ScreenShake(false, false, mResMan, mMap);
             SetDead(true);
             mHealth = FP_FromInteger(0);
             break;
