@@ -112,6 +112,8 @@ InputBinding sDefaultKeyboardBindings_55EAD8[36] = {
     {VK_DELETE, static_cast<InputCommands>(0x10000000)},
     {0, static_cast<InputCommands>(0)}};
 
+constexpr s32 kGamepadWestButtonIndex = 0;
+
 const u32 sDefaultGamepadBindings_55EA2C[10] = {
     InputCommands::eDoAction,                                             // Square / X
     InputCommands::eFartOrRoll | InputCommands::eUnPause_OrConfirm, // Cross / A
@@ -243,7 +245,7 @@ void Input_GetJoyState_SDL(f32* pX1, f32* pY1, f32* pX2, f32* pY2, u32* pButtons
         }
 
 
-        M_SDLGAMEPAD_BIND(0, SDL_GAMEPAD_BUTTON_WEST);
+        M_SDLGAMEPAD_BIND(kGamepadWestButtonIndex, SDL_GAMEPAD_BUTTON_WEST);
         M_SDLGAMEPAD_BIND(1, SDL_GAMEPAD_BUTTON_SOUTH);
         M_SDLGAMEPAD_BIND(2, SDL_GAMEPAD_BUTTON_EAST);
         M_SDLGAMEPAD_BIND(3, SDL_GAMEPAD_BUTTON_NORTH);
@@ -859,6 +861,7 @@ static PadMappingState sMixedMapping;
 static PadMappingState sControllerMapping;
 static bool sSampleControllerActions = false;
 static u32 sControllerActions = 0;
+static OddyseeLoadSortButtons sOddyseeLoadSortButtons;
 
 void Input_SetControllerSampling(bool enabled)
 {
@@ -1033,6 +1036,10 @@ s32 Input_Convert_KeyboardGamePadInput_To_Internal_Format_492150()
             f32 rightY = 0.0f;
             Input_GetJoyState_460280(&x, &y, &rightX, &rightY, &buttons);
         }
+
+        // Sample Sort with the mapped actions so its edge can consume the same menu update.
+        sOddyseeLoadSortButtons.mKeyboardS = (sInputKeyStates_BD2F60['S'] & 0x80) != 0;
+        sOddyseeLoadSortButtons.mGamepadWest = useGamepad && (buttons & (1u << kGamepadWestButtonIndex)) != 0;
     }
 
     if (sSampleControllerActions)
@@ -1364,6 +1371,11 @@ bool Input_IsVKPressed_4EDD40(s32 key)
     return true;
 }
 
+OddyseeLoadSortButtons Input_ReadOddyseeLoadSortButtons()
+{
+    return sOddyseeLoadSortButtons;
+}
+
 s32 Input_Read_Pad(s32 padNum)
 {
     if (!sReadPadEnable_BD1874 || (padNum != 0) != (Input_GetKeyState_4EDD20(VK_F2) != 0))
@@ -1460,6 +1472,7 @@ void InputObject::SetGameplayPad(u32 actions, u32 previous)
 void InputObject::Update(BaseGameAutoPlayer& autoPlayer)
 {
     sControllerActions = 0;
+    sOddyseeLoadSortButtons = {};
 
     mPads[0].mPreviousInput = mPads[0].mRawInput;
     mPads[0].mRawInput = autoPlayer.GetInput(0);

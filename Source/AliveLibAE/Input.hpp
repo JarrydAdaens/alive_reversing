@@ -15,6 +15,14 @@ void Input_DisableInputForPauseMenuAndDebug_4EDDC0();
 void Input_Init(ResourceManagerWrapper& resMan);
 void Input_SetKeyState(s32 key, s8 bIsDown);
 bool Input_IsVKPressed_4EDD40(s32 key);
+
+struct OddyseeLoadSortButtons final
+{
+    bool mKeyboardS = false;
+    bool mGamepadWest = false;
+};
+OddyseeLoadSortButtons Input_ReadOddyseeLoadSortButtons();
+
 u32 Input_GetLastPressedKey_492610();
 void Input_Reset_492660();
 u32 Input_IsChanting();

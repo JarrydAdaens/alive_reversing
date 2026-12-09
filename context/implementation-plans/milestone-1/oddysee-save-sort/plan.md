@@ -49,8 +49,9 @@ and restore the preference on the next visit or launch.
    face button through the existing input sampling. The current mixed
    `eDoAction` also includes keyboard Ctrl and can be remapped. Distinguish
    keyboard and physical controller input for this menu action. Route X
-   exclusively to Sort on this screen, even with gameplay bindings remapped. Consume a
-   fresh Sort press before the Load branch and let Back take precedence.
+   exclusively to Sort on this screen, even with gameplay bindings remapped.
+   Sample the physical controls alongside mapped actions so the Sort edge
+   consumes the same menu update. Let the explicit Back input take precedence.
    Preserve A and Enter for Load and the existing Exit inputs. Draw the hint
    for the active input device. [Load input handling](../../../../Source/AliveLibAO/MainMenu.cpp#L3263) ·
    [SDL controller sampling](../../../../Source/AliveLibAE/Input.cpp#L194)
@@ -81,7 +82,24 @@ and restore the preference on the next visit or launch.
 - Run the Windows Debug build, engine tests and whitespace check. Use the
   normal input paths for the staged menu checks. [Project commands](../../../../AGENTS.md#commands-and-constraints)
 
-The existing Load screen was captured with staged saves. The exact label
-spacing and lettering match will be verified on the implemented screen.
-Start with the menu's current renderer and row data, then verify the sort
-cycle with keyboard input before testing the physical controller.
+## Verification record
+
+- Seven keyboard replays with the regular Windows Debug executable checked
+  the missing preference, held S, selection and Enter, reopening with Escape,
+  restarting, an invalid setting, a read-only settings file, and empty and
+  single-save lists. The read-only case kept the new order live and preserved
+  the existing file. The selected save loaded Paramonia path 1, camera 5 after
+  sorting. After restart, the oldest row loaded Scrabania path 9, camera 1.
+- Two SDL virtual Xbox controller replays checked the complete cycle using
+  default controls and with both Jump and Throw mapped to X. The initial
+  replay reproduced a second-frame Load while holding X. Sampling Sort with
+  mapped actions fixed it. The replays confirmed one change per press during
+  scrolling, stable selection, Y to exit, and A to load the same save.
+- Verified the full row order at each step. Alpha and Delta shared the same
+  displayed timestamp and stayed alphabetical on the tie. Delta appeared once
+  and took its timestamp from the newer retail file.
+- The 640×240 framebuffer captures confirmed the S and X hints align with the
+  Load hint and that all three labels fit before the center arrow. Staged
+  replay scripts, row logs, and captures are under `build/playtests/oddysee-save-sort`.
+- The Windows Debug game and engine tests built successfully, all 154 enabled
+  engine tests passed, and the Oddysee gameplay harness self-test passed.

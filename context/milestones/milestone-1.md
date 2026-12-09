@@ -41,7 +41,7 @@ Mod Options for both features and the existing hints.
 
 - [Story 15 - Enable or disable controller rumble](#story-15)
 - [Story 16 — Let Abe slap Mudokons in Oddysee](#story-16) · Verified
-- [Story 17 — Sort named saves on the Oddysee Load screen](#story-17) (Not started)
+- [Story 17 — Sort named saves on the Oddysee Load screen](#story-17) · Verified
 
 ## Stories
 
@@ -451,8 +451,8 @@ that interaction when I enable it in Mod Options.
 As an Oddysee player, I want to cycle the sort order of my named saves so I
 can quickly find a save by name or by when I last saved.
 
-The existing Load screen shows save names and modification times in
-alphabetical order, with **Load** and **Exit** along the bottom.
+The Load screen shows save names and modification times, with **Load** and
+**Exit** along the bottom and **Sort** on the upper-left rim.
 [Load menu](../../Source/AliveLibAO/MainMenu.cpp#L1443) · [Named save list](../../Source/AliveLibAO/SaveGame.cpp#L748)
 
 [Implementation plan](../implementation-plans/milestone-1/oddysee-save-sort/plan.md)

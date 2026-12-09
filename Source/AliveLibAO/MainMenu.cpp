@@ -2,6 +2,7 @@
 #include "../relive_lib/Function.hpp"
 #include "../relive_lib/MenuFmv.hpp"
 #include "MainMenu.hpp"
+#include "../AliveLibAE/Input.hpp"
 #include "../AliveLibAE/stdlib.hpp"
 #include "../relive_lib/GameObjects/ScreenManager.hpp"
 #include "Map.hpp"
@@ -33,6 +34,7 @@
 #include "../relive_lib/Engine.hpp"
 #include "GameEnderController.hpp"
 #include "../relive_lib/GameObjects/QuitGame.hpp"
+#include "../relive_lib/IniFile.hpp"
 #include <algorithm>
 #include <ctime>
 #include <string_view>
@@ -254,10 +256,14 @@ static const MenuButtonInputInfo sLoadInputs[2] = {
     {62, 204, InputCommands::eUnPause_OrConfirm},
     {293, 205, InputCommands::eBack}};
 
+constexpr char kLoadSettingsSection[] = "OddyseeLoad";
+constexpr char kLoadSortSetting[] = "sort_order";
+
 struct SaveName final
 {
     char_type field_0_mName[32];
     char_type mModifiedLabel[24];
+    u32 mLastWriteTime;
 };
 
 static std::vector<SaveName> sSaveNames_9F1DD8;
@@ -1462,6 +1468,7 @@ void Menu::To_Load_Update()
                 auto& save = sSaveNames_9F1DD8[i];
                 const auto& namedSave = saves[i];
                 std::memcpy(save.field_0_mName, namedSave.mName.c_str(), namedSave.mName.size() + 1);
+                save.mLastWriteTime = namedSave.mLastWriteTime;
                 const auto modified = static_cast<std::time_t>(namedSave.mLastWriteTime);
                 const auto* localTime = std::localtime(&modified);
                 if (!localTime || !std::strftime(save.mModifiedLabel, sizeof(save.mModifiedLabel), "%Y-%m-%d %H:%M:%S", localTime))
@@ -1470,10 +1477,129 @@ void Menu::To_Load_Update()
                 }
             }
 
+            ReadLoadSortOrder();
+            SortLoadEntries();
+            const auto buttons = Input_ReadOddyseeLoadSortButtons();
+            mLoadSortKeyboardHeld = buttons.mKeyboardS;
+            mLoadSortPadHeld = buttons.mGamepadWest;
+            mLoadSortKeyboardHint = false;
             mIdleInputCounter = 0;
             mFnUpdate = &Menu::Load_Update;
         }
     }
+}
+
+void Menu::ReadLoadSortOrder()
+{
+    const auto value = mResMan.LoadSettingsIni().GetValue(kLoadSettingsSection, kLoadSortSetting);
+    mLoadSortOrder = value == "newest" ? LoadSortOrder::Newest
+        : value == "oldest" ? LoadSortOrder::Oldest
+        : LoadSortOrder::Alphabetical;
+}
+
+void Menu::SortLoadEntries()
+{
+    const auto order = mLoadSortOrder;
+    std::stable_sort(sSaveNames_9F1DD8.begin(), sSaveNames_9F1DD8.end(), [order](const SaveName& left, const SaveName& right) {
+        if (order != LoadSortOrder::Alphabetical && left.mLastWriteTime != right.mLastWriteTime)
+        {
+            return order == LoadSortOrder::Newest ? left.mLastWriteTime > right.mLastWriteTime
+                                                 : left.mLastWriteTime < right.mLastWriteTime;
+        }
+        return _strcmpi(left.field_0_mName, right.field_0_mName) < 0;
+    });
+}
+
+void Menu::CycleLoadSortOrder()
+{
+    std::string selectedName;
+    if (sSelectedSaveIdx >= 0 && sSelectedSaveIdx < sSaveIdx)
+    {
+        selectedName = sSaveNames_9F1DD8[sSelectedSaveIdx].field_0_mName;
+    }
+
+    const char* value = "alphabetical";
+    switch (mLoadSortOrder)
+    {
+        case LoadSortOrder::Alphabetical:
+            mLoadSortOrder = LoadSortOrder::Newest;
+            value = "newest";
+            break;
+        case LoadSortOrder::Newest:
+            mLoadSortOrder = LoadSortOrder::Oldest;
+            value = "oldest";
+            break;
+        case LoadSortOrder::Oldest:
+            mLoadSortOrder = LoadSortOrder::Alphabetical;
+            break;
+    }
+
+    SortLoadEntries();
+    const auto selected = std::find_if(sSaveNames_9F1DD8.begin(), sSaveNames_9F1DD8.end(), [&](const SaveName& save) {
+        return selectedName == save.field_0_mName;
+    });
+    sSelectedSaveIdx = selected == sSaveNames_9F1DD8.end() ? 0 : static_cast<s32>(selected - sSaveNames_9F1DD8.begin());
+    mSelectedButtonIndex.raw = static_cast<s16>(sSelectedSaveIdx);
+    field_228 = FP_FromInteger(0);
+    field_22C = FP_FromInteger(0);
+
+    auto ini = mResMan.LoadSettingsIni();
+    ini.SetValue(kLoadSettingsSection, kLoadSortSetting, value);
+    if (!mResMan.SaveSettingsIni(ini))
+    {
+        LOG_WARNING("Could not save the Oddysee Load screen sort order");
+    }
+}
+
+void Menu::RenderLoadSort(OrderingTable& ot, s32& polyOffset)
+{
+    constexpr s16 y = 34;
+    const auto x = sLoadInputs[0].xpos;
+    const auto center = static_cast<s16>(PsxToPCX(x, 11));
+    const bool showGamepad = Input().IsJoyStickEnabled() && !mLoadSortKeyboardHint;
+    RenderInputHint(x, y, showGamepad ? "X" : "S", ot, &mFont, &polyOffset);
+
+    constexpr s16 heights[] = {-10, -7, 0, 7, 10};
+    constexpr s16 widths[] = {9, 17, 20, 17, 9};
+    constexpr u8 shade[] = {135, 123, 98, 77, 58};
+    for (std::size_t index = 0; index < mLoadSortKeyPlate.size(); ++index)
+    {
+        auto& band = mLoadSortKeyPlate[index];
+        band.SetXY0(center - widths[index], y + heights[index]);
+        band.SetXY1(center + widths[index], y + heights[index]);
+        band.SetXY2(center - widths[index + 1], y + heights[index + 1]);
+        band.SetXY3(center + widths[index + 1], y + heights[index + 1]);
+        const auto top = shade[index];
+        const auto bottom = shade[index + 1];
+        band.SetRGB0(top, top - 11, top - 13);
+        band.SetRGB1(top, top - 11, top - 13);
+        band.SetRGB2(bottom, bottom - 11, bottom - 13);
+        band.SetRGB3(bottom, bottom - 11, bottom - 13);
+        band.SetShadeTex(false);
+        band.SetSemiTransparent(false);
+        ot.Add(Layer::eLayer_Above_FG1_39, &band);
+    }
+
+    const char* mode = mLoadSortOrder == LoadSortOrder::Newest ? "Newest first"
+        : mLoadSortOrder == LoadSortOrder::Oldest ? "Oldest first"
+        : "A-Z";
+
+    const bool oldScreenSpace = gFontDrawScreenSpace;
+    gFontDrawScreenSpace = true;
+    const auto drawLettering = [&](const char* label, s16 atX, s16 atY, FP scale)
+    {
+        polyOffset = mFont.DrawString(ot, label, atX, atY, relive::TBlendModes::eBlend_0,
+            0, 0, Layer::eLayer_Above_FG1_39, 24, 14, 9, polyOffset, scale, 640, 0);
+        polyOffset = mFont.DrawString(ot, label, atX + 1, atY + 1, relive::TBlendModes::eBlend_0,
+            0, 0, Layer::eLayer_Above_FG1_39, 139, 91, 53, polyOffset, scale, 640, 0);
+    };
+    constexpr char title[] = "SORT";
+    const auto titleScale = FP_FromDouble(0.9);
+    const s16 titleX = center + 29;
+    drawLettering(title, titleX, y - 9, titleScale);
+    const auto modeX = static_cast<s16>(titleX + mFont.MeasureScaledTextWidth(title, titleScale) + 8);
+    drawLettering(mode, modeX, y - 6, FP_FromDouble(0.56));
+    gFontDrawScreenSpace = oldScreenSpace;
 }
 
 
@@ -1628,6 +1754,11 @@ void Menu::Load_Render(OrderingTable& ot)
             ot,
             &mFont,
             &polyOffset);
+    }
+
+    if (mFnUpdate != &Menu::To_Load_Update)
+    {
+        RenderLoadSort(ot, polyOffset);
     }
 }
 
@@ -3263,7 +3394,15 @@ void Menu::CreditsEnd_BackTo_FMV_Or_Level_List_Update()
 
 void Menu::Load_Update()
 {
-    if (Input().GetHeld(InputObject::PadIndex::First))
+    const auto buttons = Input_ReadOddyseeLoadSortButtons();
+    const bool sortKeyboard = buttons.mKeyboardS && !mLoadSortKeyboardHeld;
+    const bool sortGamepad = buttons.mGamepadWest && !mLoadSortPadHeld;
+    const bool sortPressed = sortKeyboard || sortGamepad;
+    mLoadSortKeyboardHeld = buttons.mKeyboardS;
+    mLoadSortPadHeld = buttons.mGamepadWest;
+
+    constexpr auto pad = InputObject::PadIndex::First;
+    if (sortPressed || Input().GetHeld(pad))
     {
         mIdleInputCounter = 0;
     }
@@ -3273,8 +3412,9 @@ void Menu::Load_Update()
     }
 
     auto pMenuTrans = static_cast<MainMenuTransition*>(sObjectIds.Find_Impl(mMenuTransId));
-    if ((Input().IsAnyPressed(InputObject::PadIndex::First, InputCommands::eBack | InputCommands::eHop))
-        || mIdleInputCounter > 1000)
+    const bool backPressed = Input().IsAnyPressed(pad, InputCommands::eBack)
+        || (!sortPressed && Input().IsAnyPressed(pad, InputCommands::eHop));
+    if (backPressed || mIdleInputCounter > 1000)
     {
 #if !MISC_PC_MENU_FIXES // OG Change - Fixes automatic scroll when exiting Load Menu
         field_1E0_selected_index.raw = 1; // This line causes the issue
@@ -3283,6 +3423,16 @@ void Menu::Load_Update()
         pMenuTrans->StartTrans_436560(Layer::eLayer_FadeFlash_40, 1, 0, 16);
         mFnUpdate = &Menu::Load_BackToMainScreen_Update;
         mLoadSave = false;
+        field_230_bGoBack = 1;
+        return;
+    }
+
+    if (sortPressed)
+    {
+        mLoadSortKeyboardHint = !sortGamepad;
+        CycleLoadSortOrder();
+        SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
+        return;
     }
 
     if (Input().IsAnyHeld(InputObject::PadIndex::First, InputCommands::eUp))
@@ -3292,15 +3442,6 @@ void Menu::Load_Update()
             mSelectedButtonIndex.raw--;
 
             SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
-
-            if (Input().IsAnyPressed(InputObject::PadIndex::First, InputCommands::eBack | InputCommands::eHop))
-            {
-                field_230_bGoBack = 1;
-                pMenuTrans->StartTrans_436560(Layer::eLayer_FadeFlash_40, 1, 0, 16);
-                mFnUpdate = &Menu::Load_BackToMainScreen_Update;
-                mLoadSave = false;
-                return;
-            }
         }
     }
     else
@@ -3312,15 +3453,6 @@ void Menu::Load_Update()
                 mSelectedButtonIndex.raw++;
 
                 SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
-
-                if (Input().IsAnyPressed(InputObject::PadIndex::First, InputCommands::eBack | InputCommands::eHop))
-                {
-                    field_230_bGoBack = 1;
-                    pMenuTrans->StartTrans_436560(Layer::eLayer_FadeFlash_40, 1, 0, 16);
-                    mFnUpdate = &Menu::Load_BackToMainScreen_Update;
-                    mLoadSave = false;
-                    return;
-                }
             }
         }
     }
@@ -3589,8 +3721,14 @@ void Menu::OnResourceLoaded(Menu* /*pMenu*/)
 
 void Menu::RenderElement(s32 xpos, s32 ypos, s32 input_command, OrderingTable& ot, AliveFont* pFont, s32* pPolyOffset)
 {
+    RenderInputHint(xpos, ypos, Input_GetButtonString(static_cast<InputCommands>(input_command), false),
+                    ot, pFont, pPolyOffset);
+}
+
+void Menu::RenderInputHint(s32 xpos, s32 ypos, const char_type* hint, OrderingTable& ot, AliveFont* pFont, s32* pPolyOffset)
+{
     char_type text[32] = {};
-    strcpy(text, Input_GetButtonString(static_cast<InputCommands>(input_command), false)); // TODO: Strongly type all the way back to the button structure
+    strcpy(text, hint);
     const FP scale_fp = strlen(text) > 1 ? FP_FromDouble(0.64) : FP_FromDouble(0.84);
 
     if (text[0])
