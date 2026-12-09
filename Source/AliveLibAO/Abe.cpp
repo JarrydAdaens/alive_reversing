@@ -6944,8 +6944,8 @@ void Abe::Motion_68_LedgeHangWobble()
 
 void Abe::Motion_69_RingRopePullHang()
 {
-    auto pPullRingRope = static_cast<PullRingRope*>(sObjectIds.Find_Impl(mPullRingRope));
-    if (pPullRingRope->vIsNotBeingPulled())
+    const auto pPullRingRope = sObjectIds.Find<PullRingRope>(mPullRingRope, ReliveTypes::ePullRingRope);
+    if (!pPullRingRope || pPullRingRope->GetDead() || pPullRingRope->vIsNotBeingPulled())
     {
         mCurrentMotion = eAbeMotions::Motion_91_FallingFromGrab;
         mPullRingRope = Guid{};

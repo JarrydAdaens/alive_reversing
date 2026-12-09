@@ -18,10 +18,13 @@ public:
 
     virtual void VUpdate() override;
     virtual void VScreenChanged() override;
+    virtual void VGetSaveState(SerializedObjectData& save) override;
+    static void CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map);
     s16 Pull(::BaseAliveGameObject* pFrom);
     bool vIsNotBeingPulled();
 
 private:
+    struct SaveState;
     s32 mStayInStateTicks = 0;
     Guid mRopeId;
     Guid mRingPullerId;

@@ -1,8 +1,11 @@
 #include "stdafx_ao.h"
 #include "../relive_lib/Function.hpp"
 #include "PullRingRope.hpp"
+#include "Abe.hpp"
 #include "../AliveLibAE/stdlib.hpp"
 #include "../relive_lib/ObjectIds.hpp"
+#include "../relive_lib/SaveStateBase.hpp"
+#include "../relive_lib/SerializedObjectData.hpp"
 #include "Sfx.hpp"
 #include "../relive_lib/GameObjects/BaseAliveGameObject.hpp"
 #include "../relive_lib/GameObjects/Rope.hpp"
@@ -12,6 +15,21 @@
 #include "Map.hpp"
 
 namespace AO {
+
+struct PullRingRope::SaveState final : SaveStateBase
+{
+    SaveState() : SaveStateBase(ReliveTypes::ePullRingRope, sizeof(*this)) {}
+
+    Guid mTlvId;
+    States mState = States::eIdle_0;
+    FP mYPos = {};
+    FP mVelY = {};
+    s32 mStayInStateTicks = 0;
+    AnimId mAnimId = AnimId::None;
+    s32 mAnimFrame = 0;
+    u32 mFrameChangeCounter = 0;
+    bool mHasPuller = false;
+};
 
 void PullRingRope::LoadAnimations()
 {
@@ -44,6 +62,7 @@ PullRingRope::PullRingRope(relive::Path_PullRingRope* pTlv, const Guid& tlvId, R
     : BaseAnimatedWithPhysicsGameObject(0, resMan, map)
 {
     SetType(ReliveTypes::ePullRingRope);
+    mBaseGameObjectTlvInfo = tlvId;
 
     LoadAnimations();
 
@@ -104,7 +123,7 @@ PullRingRope::PullRingRope(relive::Path_PullRingRope* pTlv, const Guid& tlvId, R
     mOnSound = pTlv->mOnSound;
     mOffSound = pTlv->mOffSound;
 
-    auto pRope = relive_new Rope(
+    auto pRope = relive_new ::Rope(
         FP_GetExponent(mXPos + FP_FromInteger((lvl_x_off + 1))),
         FP_GetExponent(mYPos) - pTlv->mRopeLength,
         FP_GetExponent(mYPos + (FP_FromInteger(mYOffset))),
@@ -129,17 +148,17 @@ PullRingRope::~PullRingRope()
 void PullRingRope::VUpdate()
 {
     auto pRingPuller = static_cast<BaseAliveGameObject*>(sObjectIds.Find_Impl(mRingPullerId));
-    auto pRope = sObjectIds.Find<Rope>(mRopeId, ReliveTypes::eRope);
+    auto pRope = sObjectIds.Find<::Rope>(mRopeId, ReliveTypes::eRope);
 
     if (EventGet(Event::kEventDeathReset))
     {
         SetDead(true);
     }
 
-    // Invalidate ring puller if they've died
-    if (pRingPuller && pRingPuller->GetDead())
+    if (!pRingPuller || pRingPuller->GetDead())
     {
         mRingPullerId = Guid{};
+        pRingPuller = nullptr;
     }
 
     switch (mState)
@@ -151,7 +170,10 @@ void PullRingRope::VUpdate()
             }
 
             mYPos += mVelY;
-            pRingPuller->mYPos += mVelY;
+            if (pRingPuller)
+            {
+                pRingPuller->mYPos += mVelY;
+            }
             mStayInStateTicks--;
 
             if (mStayInStateTicks == 0)
@@ -308,6 +330,56 @@ s16 PullRingRope::Pull(BaseAliveGameObject* pFrom)
 bool PullRingRope::vIsNotBeingPulled()
 {
     return mState != States::eBeingPulled_1;
+}
+
+void PullRingRope::VGetSaveState(SerializedObjectData& save)
+{
+    // Idle rings are recreated from their map placement.
+    if (mState == States::eIdle_0)
+    {
+        return;
+    }
+
+    const auto& anim = GetAnimation();
+    SaveState state{};
+    state.mTlvId = mTlvId;
+    state.mState = mState;
+    state.mYPos = mYPos;
+    state.mVelY = mVelY;
+    state.mStayInStateTicks = mStayInStateTicks;
+    state.mAnimId = anim.mAnimRes.mId;
+    state.mAnimFrame = anim.GetCurrentFrame();
+    state.mFrameChangeCounter = anim.GetFrameChangeCounter();
+    state.mHasPuller = mRingPullerId.IsValid();
+    save.Write(state);
+}
+
+void PullRingRope::CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = save.ReadTmpPtr<SaveState>();
+    auto tlv = map.TLV_From_Offset_Lvl_Cam(state->mTlvId);
+    if (!tlv.GetTlv() || tlv.GetTlv()->mTlvType != ReliveTypes::ePullRingRope)
+    {
+        return;
+    }
+
+    if (auto* ring = relive_new PullRingRope(tlv.GetTlv<relive::Path_PullRingRope>(), state->mTlvId, resMan, map))
+    {
+        ring->mState = state->mState;
+        ring->mYPos = state->mYPos;
+        ring->mVelY = state->mVelY;
+        ring->mStayInStateTicks = state->mStayInStateTicks;
+        if (state->mHasPuller && gAbe)
+        {
+            ring->mRingPullerId = gAbe->mBaseGameObjectId;
+        }
+
+        auto& anim = ring->GetAnimation();
+        anim.Set_Animation_Data(ring->GetAnimRes(state->mAnimId));
+        anim.SetCurrentFrame(state->mAnimFrame);
+        anim.SetFrameChangeCounter(state->mFrameChangeCounter);
+        map.TLV_Persist(state->mTlvId);
+    }
 }
 
 } // namespace AO

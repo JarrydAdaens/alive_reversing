@@ -208,6 +208,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-07, Scrabanian Temple Scrab lift attachment.** The live game was paused in path 8, camera 6. The earlier snapshot of that room reproduced the lift rising and leaving a Scrab behind. Oddysee now saves the Scrab's platform placement ID and restores its rider registration before object updates. Older snapshots can recover the attachment when the saved feet and dynamic floor match. The staged run carried the Scrab to the top from the original snapshot, preserved the attachment through a second QuickLoad, and kept the other Scrab off the lift. The Windows Debug engine tests passed. The staged run resumed the lift while it was already moving.
 
+- **2026-12-09, late-game QuikLoad blockers.** Level changes during QuikLoad and checkpoint recovery now preserve the restored switches. In D2P10C01, the completed hub exit opened again after returning from the Scrabanian chase via F6 and via Restart Path. A same-level load also passed. Boardroom snapshots now keep the ending controller and its countdown. Loading after the final lever resumed the good, bad, and perfect ending transitions at the same world frame as the control. The harness skipped the movies. Active pull rings now restore their animation, travel, and attachment to Abe. In RuptureFarms Return path 15, camera 6, two loads from the same mid-pull save matched the control's descent and landing, and Abe walked away. The Windows Debug build and all 153 enabled engine tests passed.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,
