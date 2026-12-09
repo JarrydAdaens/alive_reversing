@@ -28,6 +28,47 @@
 
 namespace AO {
 
+namespace {
+
+class ScrabPitImpact final : public BaseGameObject
+{
+public:
+    ScrabPitImpact(ResourceManagerWrapper& resMan, BaseMap& map)
+        : BaseGameObject(true, 0, resMan, map)
+    {
+    }
+
+    void VUpdate() override
+    {
+        if (EventGet(Event::kEventDeathReset))
+        {
+            SetDead(true);
+            return;
+        }
+
+        constexpr u32 kImpactDelayFrames = 90; // Three seconds at the standard 30 FPS.
+        constexpr u32 kSoundLeadFrames = 6; // Match the Abe and Slig pit sequences.
+        const u32 elapsed = sGnFrame - mFallFrame;
+        if (!mSoundPlayed && elapsed >= kImpactDelayFrames - kSoundLeadFrames)
+        {
+            SND_SEQ_Play(SeqId::eHitBottomOfDeathPit_10, 1, 65, 65);
+            mSoundPlayed = true;
+        }
+
+        if (elapsed >= kImpactDelayFrames)
+        {
+            relive_new ScreenShake(false, false, mResMan, mMap);
+            SetDead(true);
+        }
+    }
+
+private:
+    const u32 mFallFrame = sGnFrame;
+    bool mSoundPlayed = false;
+};
+
+} // namespace
+
 using TScrabMotionFunction = decltype(&Scrab::Motion_0_Empty);
 
 const TScrabMotionFunction sScrabMotionTable[30] = {
@@ -356,8 +397,7 @@ void Scrab::VOnTlvCollision(TlvIterator tlvIterator)
         if (tlvIterator.GetTlv()->mTlvType == ReliveTypes::eDeathDrop)
         {
             Scrab_SFX(ScrabSounds::eYell_8, 127, -1000, 0);
-            SND_SEQ_Play(SeqId::eHitBottomOfDeathPit_10, 1, 65, 65);
-            relive_new ScreenShake(false, false, mResMan, mMap);
+            relive_new ScrabPitImpact(mResMan, mMap);
             SetDead(true);
             mHealth = FP_FromInteger(0);
             break;
