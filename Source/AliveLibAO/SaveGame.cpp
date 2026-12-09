@@ -28,10 +28,15 @@ extern s16 gRescuedMudokons;
 extern s16 gKilledMudokons;
 
 static SaveData sSaveToLoadBuffer = {};
-static bool sCheckpointUsesStockPaths = false;
-static std::optional<RetailSaveBytes> sImportedRetailBytes;
 
-SaveData gSaveBuffer = {};
+struct NamedCheckpoint final
+{
+    SaveData mSave = {};
+    bool mUsesStockPaths = false;
+    std::optional<RetailSaveBytes> mImportedRetailBytes;
+};
+
+static NamedCheckpoint sNamedCheckpoint;
 
 void Kill_Objects()
 {
@@ -327,12 +332,12 @@ bool HasStockPathSources(BaseMap& map)
 
 void SaveGame::CaptureCheckpoint(BaseMap& map)
 {
-    gSaveBuffer = {};
-    sImportedRetailBytes.reset();
-    sCheckpointUsesStockPaths = HasStockPathSources(map);
-    SaveToMemory(&gSaveBuffer, map);
-    gSaveBuffer.mModTimeline = static_cast<const Map&>(map).CaptureModTimeline();
-    auto& world = gSaveBuffer.mNamedSaveWorld.emplace();
+    sNamedCheckpoint = {};
+    sNamedCheckpoint.mUsesStockPaths = HasStockPathSources(map);
+    auto& save = sNamedCheckpoint.mSave;
+    SaveToMemory(&save, map);
+    save.mModTimeline = static_cast<const Map&>(map).CaptureModTimeline();
+    auto& world = save.mNamedSaveWorld.emplace();
     world.mSwitchStates = gSwitchStates;
     for (const auto& path : map.GetLoadedPaths())
     {
@@ -372,9 +377,19 @@ void SaveGame::CaptureCheckpoint(BaseMap& map)
         {
             // The original campaign counter advances at teardown. This save skips
             // that teardown on load because it has already omitted the worker.
-            ++gSaveBuffer.mKilledMudokons;
+            ++save.mKilledMudokons;
         }
     }
+}
+
+std::shared_ptr<const NamedCheckpoint> SaveGame::CaptureNamedCheckpoint()
+{
+    return std::make_shared<const NamedCheckpoint>(sNamedCheckpoint);
+}
+
+void SaveGame::RestoreNamedCheckpoint(const NamedCheckpoint& checkpoint)
+{
+    sNamedCheckpoint = checkpoint;
 }
 
 void SaveGame::RestoreNamedWorld(const SaveData& save, BaseMap& map)
@@ -411,7 +426,7 @@ void SaveGame::RestoreNamedWorld(const SaveData& save, BaseMap& map)
     }
     // A native Save As can now export the original named snapshot. The
     // encoder independently validates its ordered stock layout before writing.
-    sCheckpointUsesStockPaths = matchesLoadedWorld && restoredIds.size() == world.mTlvs.size();
+    sNamedCheckpoint.mUsesStockPaths = matchesLoadedWorld && restoredIds.size() == world.mTlvs.size();
 }
 
 namespace {
@@ -526,7 +541,7 @@ void SaveGame::RestoreNamedTimeline(const SaveData& save, Map& map)
         timeline.mSacredStones.mActive = FindLegacyCheckpoint(save, map);
     }
 
-    if (sCheckpointUsesStockPaths && save.mNamedSaveWorld)
+    if (sNamedCheckpoint.mUsesStockPaths && save.mNamedSaveWorld)
     {
         auto& progress = timeline.mRescueProgress;
         // Also repair saves already migrated by a build that treated approach levels as visited temples.
@@ -542,7 +557,7 @@ void SaveGame::RestoreNamedTimeline(const SaveData& save, Map& map)
                                                 static_cast<s16>(save.mRescuedMudokons), static_cast<s16>(save.mKilledMudokons));
     }
     map.RestoreModTimeline(timeline);
-    gSaveBuffer.mModTimeline = std::move(timeline);
+    sNamedCheckpoint.mSave.mModTimeline = std::move(timeline);
 }
 
 void SaveGame::RestoreNamedElum(const SaveData& save, BaseMap& map)
@@ -683,10 +698,10 @@ s16 SaveGame::LoadFromFile(const char_type* name, BaseMap& map)
         }
     }
 
-    sCheckpointUsesStockPaths = false;
-    sImportedRetailBytes = std::move(retailBytes);
+    sNamedCheckpoint.mUsesStockPaths = false;
+    sNamedCheckpoint.mImportedRetailBytes = std::move(retailBytes);
     sSaveToLoadBuffer = std::move(*save);
-    gSaveBuffer = sSaveToLoadBuffer;
+    sNamedCheckpoint.mSave = sSaveToLoadBuffer;
 
     static_cast<Map&>(map).SetPendingNamedSave(sSaveToLoadBuffer);
     LoadFromMemory(&sSaveToLoadBuffer, 1, map);
@@ -754,7 +769,7 @@ bool SaveGame::SaveToFile(const char_type* name)
         return false;
     }
 
-    const nlohmann::json json = gSaveBuffer;
+    const nlohmann::json json = sNamedCheckpoint.mSave;
     const auto jsonText = json.dump(4);
     const auto jsonPath = stem + ".json";
     if (!WriteNamedFile(jsonPath, jsonText.data(), jsonText.size()))
@@ -762,8 +777,8 @@ bool SaveGame::SaveToFile(const char_type* name)
         return false;
     }
 
-    const auto retailBytes = sImportedRetailBytes ? sImportedRetailBytes
-        : sCheckpointUsesStockPaths ? EncodeRetailSave(gSaveBuffer) : std::nullopt;
+    const auto retailBytes = sNamedCheckpoint.mImportedRetailBytes ? sNamedCheckpoint.mImportedRetailBytes
+        : sNamedCheckpoint.mUsesStockPaths ? EncodeRetailSave(sNamedCheckpoint.mSave) : std::nullopt;
     if (retailBytes)
     {
         // Equal timestamps prefer the native file and its complete timeline.
