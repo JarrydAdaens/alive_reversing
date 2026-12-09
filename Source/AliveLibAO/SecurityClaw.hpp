@@ -60,6 +60,7 @@ public:
     ~SecurityClaw();
 
     void LoadAnimations();
+    void LinkMotionDetectors();
 
     virtual void VScreenChanged() override;
     virtual bool VTakeDamage(BaseGameObject* pFrom) override;
@@ -82,8 +83,6 @@ public:
     PSX_Point mTlvTopLeft = {};
     PSX_Point mTlvBottomRight = {};
 
-    // TODO: Refactor this
-    bool mAnimLoaded = false;
     u32 mMotionDetectorArrayCount = 0;
     Guid mMotionDetectorArray[10] = {};
 };

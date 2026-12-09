@@ -212,6 +212,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-09, Abe missing after a named load.** The live Scrabanian Temple session held a dead Abe object at full health with rendering enabled and a wrapped enemy chase counter. Oddysee restores Abe's live state even when a chase reference kept the old object allocated. Restored Scrabs now register their chase targets before releasing those references. In a staged copy of the reported temple save, the debugger reproduced the dead flag and counter immediately before restoration. The same Abe instance reached the gameplay render call with the dead flag cleared in path 1, camera 1. The Windows Debug build and all 153 enabled engine tests passed. The full sequence that first wrapped the chase counter was outside this check.
 
+- **2026-12-09, Stockyard Return scanners outlive their Security Claw.** The live session in path 4, camera 3 had three running scanners and no claw. Camera loading now links recreated scanners to a living claw before updates and uses the claw's placement state to decide whether to spawn its scanners. A staged Save 47 fixture entered camera 3 directly. QuikLoad reconnected three scanners even when the snapshot held unusable detector IDs. Destroying the claw removed all three beams. Loading the pre-destruction snapshot restored the set, and loading the post-destruction snapshot kept all four objects gone. A named save marked with a destroyed claw and three intact scanners also loaded without beams.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,

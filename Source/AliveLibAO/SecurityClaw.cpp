@@ -60,6 +60,30 @@ void SecurityClaw::LoadAnimations()
     mLoadedAnims.push_back(mResMan.LoadAnimation(AnimId::Security_Claw_Lower_Close));
 }
 
+void SecurityClaw::LinkMotionDetectors()
+{
+    mMotionDetectorArrayCount = 0;
+    for (s32 i = 0; i < gBaseGameObjects->Size(); ++i)
+    {
+        auto* object = gBaseGameObjects->ItemAt(i);
+        if (!object || object->GetDead() || object->Type() != ReliveTypes::eMotionDetector)
+        {
+            continue;
+        }
+
+        if (mMotionDetectorArrayCount >= ALIVE_COUNTOF(mMotionDetectorArray))
+        {
+            ALIVE_FATAL("No more space for motion detectors");
+        }
+        mMotionDetectorArray[mMotionDetectorArrayCount++] = object->mBaseGameObjectId;
+    }
+
+    if (mMotionDetectorArrayCount != 0)
+    {
+        GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::Security_Claw_Upper_NoRotation));
+    }
+}
+
 SecurityClaw::SecurityClaw(relive::Path_SecurityClaw* pTlv, const Guid& tlvId, ResourceManagerWrapper& resMan, BaseMap& map)
     : ::BaseAliveGameObject(0, resMan, map)
 {
@@ -215,15 +239,6 @@ bool SecurityClaw::VTakeDamage(BaseGameObject* pFrom)
 
 void SecurityClaw::VUpdate()
 {
-    if (GetRestoredFromQuickSave())
-    {
-        for (u32 i = 0; i < mMotionDetectorArrayCount; i++)
-        {
-            mMotionDetectorArray[i] = BaseGameObject::RefreshId(mMotionDetectorArray[i]);
-        }
-        SetRestoredFromQuickSave(false);
-    }
-
     auto pClaw = static_cast<Claw*>(sObjectIds.Find_Impl(mClawId));
 
     if (EventGet(Event::kEventDeathReset))
@@ -284,33 +299,6 @@ void SecurityClaw::VUpdate()
     switch (mState)
     {
         case SecurityClawStates::eInit_0:
-            for (s32 i = 0; i < gBaseGameObjects->Size(); i++)
-            {
-                BaseGameObject* pObjIter = gBaseGameObjects->ItemAt(i);
-                if (!pObjIter)
-                {
-                    break;
-                }
-
-                if (pObjIter->Type() == ReliveTypes::eMotionDetector)
-                {
-                    auto pDetector = static_cast<MotionDetector*>(pObjIter);
-                    if (!mAnimLoaded)
-                    {
-                        GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::Security_Claw_Upper_NoRotation));
-                        mAnimLoaded = true;
-                    }
-
-                    pDetector->mXPos = mXPos - FP_FromInteger(1);
-                    pDetector->mYPos = mYPos - FP_FromInteger(11);
-                    mMotionDetectorArray[mMotionDetectorArrayCount] = pDetector->mBaseGameObjectId;
-                    mMotionDetectorArrayCount++;
-                    if (mMotionDetectorArrayCount > ALIVE_COUNTOF(mMotionDetectorArray))
-                    {
-                        ALIVE_FATAL("No more space for motion detectors");
-                    }
-                }
-            }
             mState = SecurityClawStates::eIdle_1;
             SetUpdateDuringCamSwap(false);
             break;
@@ -449,7 +437,7 @@ void SecurityClaw::VGetSaveState(SerializedObjectData& pSaveBuffer)
     data.mDetectorComeBack = mDetectorComeBack;
     data.mTlvTopLeft = mTlvTopLeft;
     data.mTlvBottomRight = mTlvBottomRight;
-    data.mAnimLoaded = mAnimLoaded;
+    data.mAnimLoaded = mMotionDetectorArrayCount != 0;
 
     data.mMotionDetectorArrayCount = mMotionDetectorArrayCount;
     for (u32 i = 0; i < mMotionDetectorArrayCount; i++)
@@ -488,18 +476,9 @@ void SecurityClaw::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceMa
         pSecClaw->mDetectorComeBack = pState->mDetectorComeBack;
         pSecClaw->mTlvTopLeft = pState->mTlvTopLeft;
         pSecClaw->mTlvBottomRight = pState->mTlvBottomRight;
-        pSecClaw->mAnimLoaded = pState->mAnimLoaded;
-
-        pSecClaw->mMotionDetectorArrayCount = pState->mMotionDetectorArrayCount;
-        for (u32 i = 0; i < pState->mMotionDetectorArrayCount; i++)
-        {
-            pSecClaw->mMotionDetectorArray[i] = pState->mMotionDetectorArray[i];
-        }
-
-        // mMotionDetectorArray above still holds saved tlv-info Guids at
-        // this point, not live runtime ids - VUpdate() resolves them via
-        // BaseGameObject::RefreshId() once every object has been recreated.
-        pSecClaw->SetRestoredFromQuickSave(true);
+        // Map::FinishLoadCamera reconnects the recreated detectors, including
+        // when an older snapshot contains detector IDs that no longer resolve.
+        pSecClaw->SetUpdateDuringCamSwap(pSecClaw->mState == SecurityClawStates::eInit_0);
     }
 }
 

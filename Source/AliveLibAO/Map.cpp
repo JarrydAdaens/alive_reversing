@@ -11,6 +11,7 @@
 #include "Abe.hpp"
 #include "QuikSave.hpp"
 #include "SaveGame.hpp"
+#include "SecurityClaw.hpp"
 #include "../relive_lib/PsxDisplay.hpp"
 #include "AmbientSound.hpp"
 #include "../relive_lib/GameObjects/BackgroundMusic.hpp"
@@ -641,6 +642,15 @@ void Map::FinishLoadCamera()
     }
 
     mPath.Loader(mCamIdxOnX, mCamIdxOnY, relive::Factory::LoadMode::ConstructObject_0, ReliveTypes::eNone); // none = load all
+
+    for (s32 i = 0; i < gBaseGameObjects->Size(); ++i)
+    {
+        auto* object = gBaseGameObjects->ItemAt(i);
+        if (object && !object->GetDead() && object->Type() == ReliveTypes::eSecurityClaw)
+        {
+            static_cast<SecurityClaw*>(object)->LinkMotionDetectors();
+        }
+    }
 
     if (old_current_path != mCurrentPath || old_current_level != mCurrentLevel)
     {

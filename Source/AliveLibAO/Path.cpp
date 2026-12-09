@@ -169,17 +169,39 @@ void Path::Loader(s16 camX, s16 camY, relive::Factory::LoadMode loadMode, Relive
     // Get TLVs for this cam
     BinaryPath* pPathRes = mMap.GetPathResourceBlockPtr(mMap.mCurrentPath);
     TlvIterator tlvIterator = pPathRes->TlvsForCamera(camX, camY);
+    const bool constructing = loadMode == relive::Factory::LoadMode::ConstructObject_0;
+    const relive::Path_TLV* securityClaw = nullptr;
+    if (constructing)
+    {
+        for (auto placement = tlvIterator; const auto* tlv = placement.GetTlv(); placement = placement.Next_TLV())
+        {
+            if (tlv->mTlvType == ReliveTypes::eSecurityClaw)
+            {
+                securityClaw = tlv;
+                break;
+            }
+        }
+    }
+    // Oddysee snapshots track the claw's placement flags. Its scanners are
+    // recreated from the camera and inherit the claw's permanent removal.
+    const bool clawDestroyed = securityClaw && securityClaw->mTlvFlags.Get(relive::eBit2_Destroyed)
+        && !securityClaw->mTlvFlags.Get(relive::eBit1_Created);
     while(tlvIterator.GetTlv())
     {
         auto pTlv = tlvIterator.GetTlv();
+        if (securityClaw && pTlv->mTlvType == ReliveTypes::eMotionDetector
+            && !pTlv->mTlvFlags.Get(relive::eBit1_Created))
+        {
+            pTlv->mTlvFlags.Set(relive::eBit2_Destroyed, clawDestroyed);
+        }
         if (typeToLoad == ReliveTypes::eNone || typeToLoad == pTlv->mTlvType)
         {
-            if (loadMode != relive::Factory::LoadMode::ConstructObject_0 || !(pTlv->mTlvFlags.Get(relive::TlvFlags::eBit1_Created) || pTlv->mTlvFlags.Get(relive::TlvFlags::eBit2_Destroyed)))
+            if (!constructing || !(pTlv->mTlvFlags.Get(relive::TlvFlags::eBit1_Created) || pTlv->mTlvFlags.Get(relive::TlvFlags::eBit2_Destroyed)))
             {
                 // Call the factory to construct the item
                 mFactory.ConstructTLVObject(pTlv, pTlv->mId, loadMode, mMap.GetResourceManager(), mMap);
 
-                if (loadMode == relive::Factory::LoadMode::ConstructObject_0)
+                if (constructing)
                 {
                     pTlv->mTlvFlags.Set(relive::TlvFlags::eBit1_Created);
                     pTlv->mTlvFlags.Set(relive::TlvFlags::eBit2_Destroyed);

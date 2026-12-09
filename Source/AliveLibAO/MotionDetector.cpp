@@ -38,6 +38,7 @@ MotionDetector::MotionDetector(relive::Path_MotionDetector* pTlv, const Guid& tl
     mObjectInLaser = false;
     mDontComeBack = true;
     mTlvId = tlvId;
+    mBaseGameObjectTlvInfo = tlvId;
 
     if (pTlv->mScale == relive::reliveScale::eHalf)
     {
