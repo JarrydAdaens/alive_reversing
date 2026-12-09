@@ -58,10 +58,26 @@ Quicksave QuikSave::gActiveQuicksaveData;
 
 bool QuikSave::CanUseQuikSave(const BaseMap& map)
 {
-    return map.GetResourceManager().AllowsOddyseeManualQuikSave()
+    const bool canSave = map.GetResourceManager().AllowsOddyseeManualQuikSave()
         && !gAttract && gNumCamSwappers == 0
         && map.mCamState == BaseMap::CamChangeStates::eInactive_0
         && gAbe && sControlledCharacter && gAbe->CanUseQuikSave();
+
+    if (!canSave || !map.GetResourceManager().GetOddyseeModPreferences().mMudokonSlap)
+    {
+        return canSave;
+    }
+
+    for (s32 index = 0; index < gBaseAliveGameObjects->Size(); ++index)
+    {
+        const auto* actor = gBaseAliveGameObjects->ItemAt(index);
+        if (actor && actor->Type() == ReliveTypes::eMudokon && !actor->GetDead()
+            && static_cast<const Mudokon&>(*actor).IsReactingToSlap())
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 bool QuikSave::ShouldLoadManualSaveOnDeath()

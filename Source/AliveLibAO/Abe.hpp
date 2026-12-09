@@ -188,7 +188,8 @@ namespace AO {
     ENTRY(Motion_161_Idle_Yawn)               \
     ENTRY(Motion_162_ToShrykull)              \
     ENTRY(Motion_163_ShrykullEnd)             \
-    ENTRY(Motion_164_PoisonGasDeath)
+    ENTRY(Motion_164_PoisonGasDeath)         \
+    ENTRY(Motion_165_SlapMudokon)
 
 #define MAKE_ENUM(VAR) VAR,
 enum class eAbeMotions
@@ -199,6 +200,7 @@ enum class eAbeMotions
 
 class BirdPortal;
 class PullRingRope;
+class Mudokon;
 class BaseThrowable;
 class Rope;
 class Bullet;
@@ -438,7 +440,7 @@ struct AbeSaveState final : public SaveStateBase
 class Abe final : public BaseAbe
 {
 public:
-    static constexpr AnimId sAbeMotionAnimIds[166] = {
+    static constexpr AnimId sAbeMotionAnimIds[167] = {
         AnimId::Mudokon_Idle,
         AnimId::Mudokon_Walk,
         AnimId::Mudokon_StandingTurn,
@@ -604,6 +606,7 @@ public:
         AnimId::Mudokon_ToShrykull,
         AnimId::Mudokon_EndShrykull,
         AnimId::Mudokon_PoisonGasDeath,
+        AnimId::Mudokon_RockThrowStandingThrow,
         AnimId::None};
 
     bool Is_Celling_Above();
@@ -646,6 +649,8 @@ public:
     void ToDeathDropFall();
     bool IsStanding();
     bool CanUseQuikSave() const;
+    bool CanSlapMudokon(Mudokon& mudokon);
+    bool HasGroundForSlap();
     s16 RestorePreparedThrowable();
     void FollowLift();
     void ExitShrykull(s16 bResetRingTimer);
@@ -807,6 +812,7 @@ public:
     void Motion_125_ElumMidWalkEnd();
     void Motion_126_ElumBeesStruggling();
     void Motion_127_SlapBomb();
+    void Motion_165_SlapMudokon();
     void Motion_128_KnockForward();
     void Motion_129_RollingKnockForward();
     void Motion_130_KnockForwardGetUp();
@@ -889,6 +895,7 @@ public:
     s16 field_196_door_id = 0;
     Guid mWellExitId = {};
     Guid mThrowable = {};
+    Guid mSlapTarget = {};
     bool mRecreatePreparedThrowable = false;
     bool PrepareThrowable();
     ::BaseThrowable* UpdateThrowableAim();

@@ -19,6 +19,7 @@ REQUIRED_MODS = {
     "speech_command_hints",
     "mudokon_rescue_tracker",
     "controller_rumble",
+    "mudokon_slap",
     "input_recording",
     "manual_quiksave",
 }

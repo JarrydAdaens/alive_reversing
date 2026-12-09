@@ -17,6 +17,7 @@ void ExpectPreferences(const AO::ModPreferences& actual, const AO::ModPreference
     EXPECT_EQ(actual.mMudokonRescueTracker, expected.mMudokonRescueTracker);
     EXPECT_EQ(actual.mControllerRumble, expected.mControllerRumble);
     EXPECT_EQ(actual.mInputRecording, expected.mInputRecording);
+    EXPECT_EQ(actual.mMudokonSlap, expected.mMudokonSlap);
 }
 
 class OddyseeModPreferencesTest : public ::testing::Test
@@ -61,9 +62,20 @@ TEST_F(OddyseeModPreferencesTest, ExplicitFalseSurvivesMissingAndInvalidKeys)
     ExpectPreferences(resources.GetOddyseeModPreferences(), {true, false, true, true, false});
 }
 
+TEST_F(OddyseeModPreferencesTest, SlapFollowsTheEffectiveTestProfile)
+{
+    ASSERT_TRUE(IniFile::Parse("[OddyseeMods]\nmudokon_slap = true\n").Save(mFs, "relive.ini"));
+    const ResourceManagerWrapper vanilla{mFs, "", false};
+    EXPECT_FALSE(vanilla.GetOddyseeModPreferences().mMudokonSlap);
+
+    ASSERT_TRUE(IniFile::Parse("[OddyseeMods]\nmudokon_slap = false\n").Save(mFs, "relive.ini"));
+    const ResourceManagerWrapper allMods{mFs, "", true};
+    EXPECT_TRUE(allMods.GetOddyseeModPreferences().mMudokonSlap);
+}
+
 TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
 {
-    for (unsigned int mask = 0; mask < 32; ++mask)
+    for (unsigned int mask = 0; mask < 64; ++mask)
     {
         SCOPED_TRACE(mask);
         const AO::ModPreferences preferences{
@@ -72,6 +84,7 @@ TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
             (mask & 4u) != 0,
             (mask & 8u) != 0,
             (mask & 16u) != 0,
+            (mask & 32u) != 0,
         };
 
         {

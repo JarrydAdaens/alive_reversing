@@ -122,12 +122,13 @@ struct ModOption final
     bool ModPreferences::*mField;
 };
 
-constexpr std::array<ModOption, 5> kModOptions{{
+constexpr std::array<ModOption, 6> kModOptions{{
     {"Sacred Stone Checkpoints", &ModPreferences::mSacredStoneCheckpoints},
     {"Speech Command Hints", &ModPreferences::mSpeechCommandHints},
     {"Mudokon Rescue Tracker", &ModPreferences::mMudokonRescueTracker},
     {"Controller Rumble", &ModPreferences::mControllerRumble},
     {"Input Recording", &ModPreferences::mInputRecording},
+    {"Mudokon Slap", &ModPreferences::mMudokonSlap},
 }};
 
 static void DrawOptionsRect(OrderingTable& ot, Poly_G4& rect, s32 left, s32 top, s32 right, s32 bottom, Prim_RGB color)
@@ -2023,7 +2024,7 @@ void Menu::Options_Mods_Render(OrderingTable& ot)
 {
     constexpr s16 checkboxX = 135;
     constexpr s16 rowTop = 61;
-    constexpr s16 rowSpacing = 27;
+    constexpr s16 rowSpacing = 23;
     constexpr s16 boxWidth = 21;
     constexpr s16 boxHeight = 12;
     s32 polyOffset = 0;

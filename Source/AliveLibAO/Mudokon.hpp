@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "../relive_lib/GameObjects/BaseAliveGameObject.hpp"
 #include "../relive_lib/FatalError.hpp"
 #include "../relive_lib/SaveStateBase.hpp"
@@ -249,6 +251,9 @@ public:
     virtual void VGetSaveState(SerializedObjectData& pSaveBuffer) override;
     static void CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
     bool IsFleeingTo(const BirdPortal& portal) const;
+    bool CanReactToSlap();
+    bool IsReactingToSlap() const { return mSlapRecovery.has_value(); }
+    void ReactToSlap();
 
     virtual void VUpdateResBlock();
     virtual s16 VGetMotion(eMotionType motionType) override
@@ -421,6 +426,15 @@ public:
     eMudMotions mCurrentMotion = eMudMotions::Motion_0_Idle;
     eMudMotions mNextMotion = eMudMotions::Motion_0_Idle;
     bool mbMotionChanged = false;
+
+private:
+    struct SlapRecovery
+    {
+        eMudMotions mMotion;
+        s32 mFrame;
+        u16 mFrameCounter;
+    };
+    std::optional<SlapRecovery> mSlapRecovery;
 };
 
 } // namespace AO

@@ -442,6 +442,24 @@ void Mudokon::VUpdate()
         field_1C4_bDoPathTrans = false;
     }
 
+    if (mSlapRecovery)
+    {
+        const bool canFinish = mCurrentMotion == mSlapRecovery->mMotion && !mbMotionChanged
+            && mHealth > FP_FromInteger(0) && BaseAliveGameObjectCollisionLine && !GetElectrocuted();
+        // Use the first part of the existing flinch as a stationary reaction.
+        if (canFinish && GetAnimation().GetCurrentFrame() < 3 && !GetAnimation().GetIsLastFrame())
+        {
+            return;
+        }
+        VUpdateResBlock();
+        if (canFinish)
+        {
+            GetAnimation().SetFrame(mSlapRecovery->mFrame);
+            GetAnimation().SetFrameChangeCounter(mSlapRecovery->mFrameCounter);
+        }
+        mSlapRecovery.reset();
+    }
+
     const auto old_motion = mCurrentMotion;
     const auto old_brain = field_1B8_brain_state;
     const auto old_brain_sub_state = field_1BA_brain_sub_state;
@@ -510,6 +528,45 @@ void Mudokon::LoadAnimations()
 void Mudokon::VUpdateResBlock()
 {
     GetAnimation().Set_Animation_Data(GetAnimRes(sMudMotionAnimIds[static_cast<u32>(mCurrentMotion)]));
+}
+
+bool Mudokon::CanReactToSlap()
+{
+    // Only ordinary standing scrubbers and workers listening to Abe are eligible.
+    if (Type() != ReliveTypes::eMudokon || GetDead() || mHealth <= FP_FromInteger(0)
+        || GetElectrocuted() || GetElectrocuting() || !GetDrawable() || !GetAnimation().GetRender()
+        || !BaseAliveGameObjectCollisionLine || BaseAliveGameObject_PlatformId.IsValid()
+        || mBirdPortalId.IsValid() || field_1C4_bDoPathTrans || mbMotionChanged
+        || mSlapRecovery || (field_1B8_brain_state != 8 && field_1B8_brain_state != 10))
+    {
+        return false;
+    }
+
+    switch (mCurrentMotion)
+    {
+        case eMudMotions::Motion_0_Idle:
+        case eMudMotions::Motion_1_WalkLoop:
+        case eMudMotions::Motion_16_StandScrubLoop:
+        case eMudMotions::Motion_17_StandScrubLoopToPause:
+        case eMudMotions::Motion_18_StandScrubPauseToLoop:
+        case eMudMotions::Motion_19_StandScrubPause:
+        case eMudMotions::Motion_20_IdleToStandScrub:
+        case eMudMotions::Motion_21_StandScrubToIdle:
+            return true;
+        default:
+            return false;
+    }
+}
+
+void Mudokon::ReactToSlap()
+{
+    mSlapRecovery = SlapRecovery{
+        mCurrentMotion,
+        GetAnimation().GetCurrentFrame(),
+        static_cast<u16>(GetAnimation().GetFrameChangeCounter()),
+    };
+    GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::Mudokon_Knockback));
+    Mudokon_SFX(MudSounds::eKnockbackOuch_10, 0, field_124_voice_pitch, this, mMap);
 }
 
 void Mudokon::VScreenChanged()
@@ -4291,6 +4348,11 @@ void Mudokon::VGetSaveState(SerializedObjectData& pSaveBuffer)
     data.mCurrentMotion = mCurrentMotion;
     data.mCurrentFrame = static_cast<s32>(GetAnimation().GetCurrentFrame());
     data.mFrameChangeCounter = static_cast<u16>(GetAnimation().GetFrameChangeCounter());
+    if (mSlapRecovery && mCurrentMotion == mSlapRecovery->mMotion)
+    {
+        data.mCurrentFrame = mSlapRecovery->mFrame;
+        data.mFrameChangeCounter = mSlapRecovery->mFrameCounter;
+    }
     data.mRender = GetAnimation().GetRender();
     data.mDrawable = GetDrawable();
     data.mHealth = mHealth;

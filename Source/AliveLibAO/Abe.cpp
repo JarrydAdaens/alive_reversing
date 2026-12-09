@@ -40,6 +40,7 @@
 #include "MusicController.hpp"
 #include "../relive_lib/GameObjects/AbilityRing.hpp"
 #include "MusicTrigger.hpp"
+#include "Mudokon.hpp"
 #include "Math.hpp"
 #include "Input.hpp"
 #include "../relive_lib/GameObjects/Grenade.hpp"
@@ -241,7 +242,8 @@ const TAbeMotionFunction sAbeMotionMachineTable_4C5F08[] = {
     &Abe::Motion_161_Idle_Yawn,
     &Abe::Motion_162_ToShrykull,
     &Abe::Motion_163_ShrykullEnd,
-    &Abe::Motion_164_PoisonGasDeath};
+    &Abe::Motion_164_PoisonGasDeath,
+    &Abe::Motion_165_SlapMudokon};
 
 
 Abe* gAbe = nullptr;
@@ -2455,6 +2457,33 @@ void Abe::VOnTlvCollision(TlvIterator tlvIterator)
     }
 }
 
+bool Abe::HasGroundForSlap()
+{
+    if (BaseAliveGameObjectCollisionLine)
+    {
+        return true;
+    }
+
+    // A named restore can place idle Abe on a floor before his line is acquired.
+    PathLine* line = nullptr;
+    FP hitX = {};
+    FP hitY = {};
+    const auto mask = PerGameScale() == Scale::Fg ? kFgFloor : kBgFloor;
+    return gCollisions->Raycast(mXPos, mYPos - FP_FromInteger(5), mXPos, mYPos + FP_FromInteger(5),
+                                &line, &hitX, &hitY, mask) != 0;
+}
+
+bool Abe::CanSlapMudokon(Mudokon& mudokon)
+{
+    const auto distance = mudokon.mXPos - mXPos;
+    return mudokon.CanReactToSlap() && mudokon.GetSpriteScale() == GetSpriteScale()
+        && (GetAnimation().GetFlipX() ? distance < FP_FromInteger(0) : distance > FP_FromInteger(0))
+        && FP_Abs(distance) <= ScaleToGridSize(GetSpriteScale())
+        && FP_Abs(mudokon.mYPos - mYPos) <= FP_FromInteger(10) * GetSpriteScale()
+        && mMap.Is_Point_In_Current_Camera(mudokon.mCurrentLevel, mudokon.mCurrentPath, mudokon.mXPos, mudokon.mYPos, 0)
+        && !WallHit(FP_FromInteger(30) * GetSpriteScale(), distance);
+}
+
 eAbeMotions Abe::HandleDoAction()
 {
     eAbeMotions mountMotion = TryMountElum();
@@ -2553,6 +2582,34 @@ eAbeMotions Abe::HandleDoAction()
             mXPos,
             mYPos);
     }
+    if (mResMan.GetOddyseeModPreferences().mMudokonSlap && sControlledCharacter == this
+        && mCurrentMotion == eAbeMotions::Motion_0_Idle && HasGroundForSlap()
+        && mHealth > FP_FromInteger(0) && !GetElectrocuted())
+    {
+        const Mudokon* nearest = nullptr;
+        FP nearestDistance = ScaleToGridSize(GetSpriteScale());
+        for (s32 index = 0; index < gBaseAliveGameObjects->Size(); ++index)
+        {
+            auto* actor = gBaseAliveGameObjects->ItemAt(index);
+            if (!actor || actor->Type() != ReliveTypes::eMudokon)
+            {
+                continue;
+            }
+            auto& mudokon = static_cast<Mudokon&>(*actor);
+            const auto distance = FP_Abs(mudokon.mXPos - mXPos);
+            if (distance <= nearestDistance && CanSlapMudokon(mudokon)
+                && (!nearest || distance < nearestDistance || mudokon.TlvId() < nearest->TlvId()))
+            {
+                nearest = &mudokon;
+                nearestDistance = distance;
+            }
+        }
+        if (nearest)
+        {
+            mSlapTarget = nearest->mBaseGameObjectId;
+            return eAbeMotions::Motion_165_SlapMudokon;
+        }
+    }
     return eAbeMotions::Motion_36_DunnoBegin;
 }
 
@@ -2609,9 +2666,23 @@ void Abe::GetSaveState(AbeSaveState& pSaveState)
     pSaveState.mKnockdownMotion = field_112_prev_motion;
     pSaveState.mCurrentFrame = GetAnimation().GetCurrentFrame();
     pSaveState.mFrameChangeCounter = static_cast<u16>(GetAnimation().GetFrameChangeCounter());
+    const auto settledMotion = [](eAbeMotions motion) {
+        return motion == eAbeMotions::Motion_165_SlapMudokon ? eAbeMotions::Motion_0_Idle : motion;
+    };
+    pSaveState.mPreviousMotion = settledMotion(pSaveState.mPreviousMotion);
+    pSaveState.mNextMotion = settledMotion(pSaveState.mNextMotion);
+    pSaveState.mKnockdownMotion = settledMotion(pSaveState.mKnockdownMotion);
 
     if (GetAnimation().GetFrameChangeCounter() == 0)
     {
+        pSaveState.mFrameChangeCounter = 1;
+    }
+
+    if (mCurrentMotion == eAbeMotions::Motion_165_SlapMudokon)
+    {
+        // Checkpoints can capture a transient action before the manual gate opens.
+        pSaveState.mCurrentMotion = eAbeMotions::Motion_0_Idle;
+        pSaveState.mCurrentFrame = 0;
         pSaveState.mFrameChangeCounter = 1;
     }
 
@@ -2858,6 +2929,7 @@ void Abe::CreateFromSaveState(const AbeSaveState& pData, ResourceManagerWrapper&
     gAbe->mOrbWhirlWindId = pData.mOrbWhirlWindId;
     gAbe->field_18C_pObjToPossess = pData.mPossessedObjectId;
     gAbe->mThrowable = pData.mThrowableId;
+    gAbe->mSlapTarget = Guid{};
     gAbe->mRecreatePreparedThrowable = pData.mRecreatePreparedThrowable;
 
     gAbe->mRingPulseTimer = pData.mRingPulseTimer;
@@ -2938,6 +3010,7 @@ bool Abe::CanUseQuikSave() const
         case eAbeMotions::Motion_162_ToShrykull:
         case eAbeMotions::Motion_163_ShrykullEnd:
         case eAbeMotions::Motion_164_PoisonGasDeath:
+        case eAbeMotions::Motion_165_SlapMudokon:
             return false;
         default:
             return true;
@@ -8207,6 +8280,39 @@ void Abe::Motion_127_SlapBomb()
     if (GetAnimation().GetIsLastFrame())
     {
         mCurrentMotion = eAbeMotions::Motion_19_CrouchIdle;
+    }
+}
+
+void Abe::Motion_165_SlapMudokon()
+{
+    FollowLift();
+    if (!HasGroundForSlap())
+    {
+        mSlapTarget = Guid{};
+        mCurrentMotion = eAbeMotions::Motion_87_ToFall;
+        return;
+    }
+
+    // Frame 3 is the first forward extension of the hand in the stock swing.
+    if (GetAnimation().GetCurrentFrame() >= 3 && mSlapTarget.IsValid())
+    {
+        auto* target = sObjectIds.Find_Impl(mSlapTarget);
+        mSlapTarget = Guid{};
+        if (sControlledCharacter == this && mHealth > FP_FromInteger(0) &&
+            target && target->Type() == ReliveTypes::eMudokon)
+        {
+            auto& mudokon = static_cast<Mudokon&>(*target);
+            if (CanSlapMudokon(mudokon))
+            {
+                mudokon.ReactToSlap();
+            }
+        }
+    }
+
+    if (GetAnimation().GetIsLastFrame())
+    {
+        mSlapTarget = Guid{};
+        ToIdle();
     }
 }
 

@@ -11,6 +11,7 @@ struct ModPreferences final
     bool mMudokonRescueTracker = true;
     bool mControllerRumble = true;
     bool mInputRecording = true;
+    bool mMudokonSlap = false;
 
     static constexpr const char* kIniSection = "OddyseeMods";
     static ModPreferences ForTestProfile(bool enabled);

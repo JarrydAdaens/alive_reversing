@@ -40,7 +40,7 @@ Mod Options for both features and the existing hints.
 1Done2
 
 - [Story 15 - Enable or disable controller rumble](#story-15)
-- [Story 16 — Let Abe slap Mudokons in Oddysee](#story-16) · Planned
+- [Story 16 — Let Abe slap Mudokons in Oddysee](#story-16) · Verified
 - [Story 17 — Sort named saves on the Oddysee Load screen](#story-17) (Not started)
 
 ## Stories
