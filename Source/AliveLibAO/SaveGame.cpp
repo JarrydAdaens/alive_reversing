@@ -396,6 +396,8 @@ void SaveGame::RestoreNamedWorld(const SaveData& save, BaseMap& map)
 {
     if (!save.mNamedSaveWorld)
     {
+        // Older JSON saved the retail switch table at the start of its buffer.
+        std::memcpy(gSwitchStates.mData, save.field_2B0_pSaveBuffer, sizeof(gSwitchStates.mData));
         return;
     }
 
