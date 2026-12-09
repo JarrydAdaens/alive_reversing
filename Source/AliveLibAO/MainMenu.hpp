@@ -287,14 +287,33 @@ public:
     s32 field_230_bGoBack = 0;
 
 private:
+    enum class LoadSortOrder
+    {
+        Alphabetical,
+        Newest,
+        Oldest,
+    };
+
+    void ReadLoadSortOrder();
+    void CycleLoadSortOrder();
+    void SortLoadEntries();
+    void RenderLoadSort(OrderingTable& ot, s32& polyOffset);
+    static void RenderInputHint(s32 x, s32 y, const char_type* hint, OrderingTable& ot, AliveFont* font, s32* polyOffset);
+
+    LoadSortOrder mLoadSortOrder = LoadSortOrder::Alphabetical;
+    bool mLoadSortKeyboardHeld = false;
+    bool mLoadSortPadHeld = false;
+    bool mLoadSortKeyboardHint = false;
+    std::array<Poly_G4, 4> mLoadSortKeyPlate;
+
     s16 mSelectedModOption = 0;
     bool mModOptionsSaveFailed = false;
     Poly_G4 mModOptionsEntryPlate;
     Poly_G4 mModOptionsBackdrop;
     Poly_G4 mModOptionFocus;
     Poly_G4 mModOptionFocusMark;
-    std::array<std::array<Poly_G4, 2>, 5> mModOptionBoxes;
-    std::array<std::array<Line_G2, 2>, 5> mModOptionTicks;
+    std::array<std::array<Poly_G4, 2>, 6> mModOptionBoxes;
+    std::array<std::array<Line_G2, 2>, 6> mModOptionTicks;
 };
 
 extern s32 gMainMenuInstanceCount;

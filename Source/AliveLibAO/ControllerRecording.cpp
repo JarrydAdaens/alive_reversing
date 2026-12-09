@@ -167,7 +167,8 @@ void ControllerRecording::SetPreferences(const ModPreferences& prefs)
     mPreferences = (prefs.mSacredStoneCheckpoints ? 1u : 0u)
         | (prefs.mSpeechCommandHints ? 2u : 0u)
         | (prefs.mMudokonRescueTracker ? 4u : 0u)
-        | (prefs.mControllerRumble ? 8u : 0u);
+        | (prefs.mControllerRumble ? 8u : 0u)
+        | (prefs.mMudokonSlap ? 16u : 0u);
     const bool capture = mAllowCapture && prefs.mInputRecording;
     if (capture != mCapture)
     {

@@ -16,6 +16,7 @@ constexpr Preference kPreferences[] = {
     {"speech_command_hints", &ModPreferences::mSpeechCommandHints},
     {"mudokon_rescue_tracker", &ModPreferences::mMudokonRescueTracker},
     {"controller_rumble", &ModPreferences::mControllerRumble},
+    {"mudokon_slap", &ModPreferences::mMudokonSlap},
 };
 } // namespace
 

@@ -159,6 +159,10 @@ static const FP_Point sThrowVelocities[6] = {
 void Abe_OnFrame(::BaseGameObject* pObj, u32&, const IndexedPoint& pData, ResourceManagerWrapper& /*resMan*/, BaseMap& /*map*/)
 {
     auto pAbe = static_cast<Abe*>(pObj);
+    if (pAbe->mCurrentMotion == eAbeMotions::Motion_165_SlapMudokon)
+    {
+        return;
+    }
 
     FP xVel = sThrowVelocities[pAbe->mThrowDirection].x * pAbe->GetSpriteScale();
     const FP yVel = sThrowVelocities[pAbe->mThrowDirection].y * pAbe->GetSpriteScale();

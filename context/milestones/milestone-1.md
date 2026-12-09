@@ -40,7 +40,8 @@ Mod Options for both features and the existing hints.
 1Done2
 
 - [Story 15 - Enable or disable controller rumble](#story-15)
-- [Story 16 — Let Abe slap Mudokons in Oddysee](#story-16) · Planned
+- [Story 16 — Let Abe slap Mudokons in Oddysee](#story-16) · Verified
+- [Story 17 — Sort named saves on the Oddysee Load screen](#story-17) · Verified
 
 ## Stories
 
@@ -443,6 +444,43 @@ that interaction when I enable it in Mod Options.
 
 [Backlog source](../backlog/backlog-1.md#ao-slap-01--let-abe-slap-mudokons-in-oddysee) · [Implementation plan](../implementation-plans/milestone-1/16-abe-mudokon-slap/plan.md)
 
+<a id="story-17"></a>
+
+### Story 17 — Sort named saves on the Oddysee Load screen
+
+As an Oddysee player, I want to cycle the sort order of my named saves so I
+can quickly find a save by name or by when I last saved.
+
+The Load screen shows save names and modification times, with **Load** and
+**Exit** along the bottom and **Sort** on the upper-left rim.
+[Load menu](../../Source/AliveLibAO/MainMenu.cpp#L1443) · [Named save list](../../Source/AliveLibAO/SaveGame.cpp#L748)
+
+[Implementation plan](../implementation-plans/milestone-1/oddysee-save-sort/plan.md)
+
+#### Acceptance
+
+- Add a **Sort** control on the upper-left stone rim shown in the sketch,
+  aligned above **Load**. Match the existing **Load** and **Exit** lettering
+  and button hints. Keep the active mode visible beside **Sort** as **A-Z**,
+  **Newest first**, or **Oldest first**. Keep **Load** and **Exit** in their
+  current bottom positions.
+- Press **X** on an Xbox-style gamepad or **S** on the keyboard to advance one
+  mode. Show the hint for the active input device. Route gamepad X to sorting
+  on this screen, where it currently also confirms a load. **A** and **Enter**
+  still select a save, and the existing Back inputs return to the main menu.
+- Cycle **Alphabetically → Newest first → Oldest first → Alphabetically**.
+  Reorder the list immediately and keep the same save highlighted. Date modes
+  use the modification time displayed on each row and break ties alphabetically.
+  Keep a paired native and retail save as one entry with the existing timestamp
+  rule.
+- Remember the chosen order in the local settings across leaving and reopening
+  the screen and across game restarts. Use **Alphabetically** when no valid
+  preference has been saved.
+- Verify the layout and hints with keyboard and gamepad. Use staged saves whose
+  names and modification times give different orders, with one timestamp tie
+  and one paired save. Cycle through all three modes, reopen the screen, relaunch
+  the game, and load the highlighted save. Check empty and single-save lists.
+
 ## Dependencies
 
 Use the verified Windows beta-based build with staged Steam data. Milestone 1
@@ -465,6 +503,7 @@ owns story status. Upstream issues provide the source reports.
 | 13 | After Stories 8 and 11 expose their timeline state. Use Story 1’s existing save routes. |
 | 14 | After Stories 7, 9, 11 and 12. Reuse the hints from Stories 5 and 6. |
 | 16 | Reuse the preferences and menu from Stories 7 and 14, the save routes from Story 1 and the Milestone 2 gameplay harness. |
+| 17 | Reuse the existing named-save list and local settings. Test with staged Oddysee saves and an Xbox-style controller. |
 
 The Oddysee cases can be reproduced independently on the current build. The
 scope of each fix depends on the reproduction and which behavior the reference

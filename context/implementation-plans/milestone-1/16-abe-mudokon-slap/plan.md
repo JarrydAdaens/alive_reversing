@@ -85,3 +85,29 @@ Use the [observable acceptance checks in Story 16](../../../milestones/milestone
 ## Evidence and references
 
 Planning evidence is the source inspection at `20ae4df33` and the harness intake linked above. Runtime timing, asset suitability and save behavior are verification work for implementation.
+
+### Windows implementation and staged verification
+
+- The move uses the stock Oddysee standing swing, with impact on frame index
+  3. The slap has its own motion ID and bypasses projectile release. The worker
+  uses the first three frames of its existing flinch, then resumes the prior
+  motion and brain state.
+- In RuptureFarms P15C4, Action originally shrugged beside the worker. The
+  candidate landed one hit during a held press in both directions. A staged
+  half-scale variant also hit. A second press landed a second hit. The target
+  escaped when moved during the windup. The nearest eligible worker won an
+  overlap, and walls, range, facing and the other scale blocked the hit.
+- The worker kept full health and the same rescue and casualty totals. After
+  the slap it accepted Follow and Wait. A staged worker portal added exactly
+  one rescue and zero casualties. A nearby eligible worker did not displace
+  the stock lever Action in RuptureFarms P18C5.
+- Staged Slig, Paramite, sleeping and awake Slog, Scrab, Elum, ring Mudokon
+  and lift Mudokon kept their health and their existing Action behavior.
+  Aligning Abe with idle Elum still started the stock mount.
+- The manual save and load requests deferred across the transient motion.
+  Repeated F6 restored the prior snapshots without an extra hit. The
+  Windows Debug engine suite passed all 154 enabled tests, and the Oddysee
+  profile verifier self-test passed.
+- In the native Mod Options screen, keyboard input enabled the default-off
+  setting. The next launch read the enabled setting, and a virtual Xbox
+  controller disabled it through the same menu.

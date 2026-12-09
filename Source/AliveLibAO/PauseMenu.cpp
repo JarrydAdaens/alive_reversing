@@ -209,7 +209,7 @@ void PauseMenu::VUpdate()
         gQuicksave_SaveNextFrame = false;
         gQuicksave_LoadNextFrame = false;
     }
-    else if (QuikSave::CanUseQuikSave(mMap))
+    else if ((gQuicksave_SaveNextFrame || gQuicksave_LoadNextFrame) && QuikSave::CanUseQuikSave(mMap))
     {
         if (gQuicksave_SaveNextFrame)
         {
@@ -629,9 +629,12 @@ ModalState PauseMenu::VModalUpdate()
         {
             if (!Input().IsAnyHeld(kPauseSelectInputs))
             {
-                gQuicksave_SaveNextFrame = false;
                 gQuicksave_LoadNextFrame = false;
-                QuikSave::DoQuicksave(mMap);
+                gQuicksave_SaveNextFrame = !QuikSave::CanUseQuikSave(mMap);
+                if (!gQuicksave_SaveNextFrame)
+                {
+                    QuikSave::DoQuicksave(mMap);
+                }
                 field_11C = 0;
                 SFX_Play_Pitch(relive::SoundEffects::PossessEffect, 40, 2400);
                 SND_Restart(mMap);

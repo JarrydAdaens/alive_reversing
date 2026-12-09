@@ -237,8 +237,9 @@ void SaveGame::SaveToMemory(SaveData* pSaveData, BaseMap& map)
     pSaveData->mKilledMudokons = gKilledMudokons;
     pSaveData->mCurrentCamera = map.mCurrentCamera;
     pSaveData->mRestartRuptureFarmsKilledMuds = GameEnderController::gRestartRuptureFarmsKilledMuds;
-    pSaveData->mAbe_CurrentFrame = static_cast<u16>(gAbe->GetAnimation().GetCurrentFrame());
-    pSaveData->mAbe_CurrentMotion = gAbe->mCurrentMotion;
+    const bool isSlapping = gAbe->mCurrentMotion == eAbeMotions::Motion_165_SlapMudokon;
+    pSaveData->mAbe_CurrentFrame = isSlapping ? 0 : static_cast<u16>(gAbe->GetAnimation().GetCurrentFrame());
+    pSaveData->mAbe_CurrentMotion = isSlapping ? eAbeMotions::Motion_0_Idle : gAbe->mCurrentMotion;
     pSaveData->mAbe_XPos = FP_GetExponent(gAbe->mXPos);
     pSaveData->mAbe_YPos = FP_GetExponent(gAbe->mYPos);
 
