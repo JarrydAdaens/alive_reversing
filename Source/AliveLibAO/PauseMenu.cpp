@@ -155,7 +155,7 @@ void PauseMenu::UpdateGamepadSave()
         {
             field_126_page = PauseMenuPages::ePause_0;
         }
-        mGamepadSaveFailed = false;
+        mNamedSaveFailed = false;
         SFX_Play_Pitch(relive::SoundEffects::PossessEffect, 40, 2400);
         return;
     }
@@ -174,7 +174,7 @@ void PauseMenu::UpdateGamepadSave()
         }
         else
         {
-            mGamepadSaveFailed = true;
+            mNamedSaveFailed = true;
             SfxPlayMono(relive::SoundEffects::ElectricZap, 0);
         }
         return;
@@ -198,7 +198,7 @@ void PauseMenu::UpdateGamepadSave()
     {
         return;
     }
-    mGamepadSaveFailed = false;
+    mNamedSaveFailed = false;
     SFX_Play_Pitch(relive::SoundEffects::MenuNavigation, 45, 400);
 }
 
@@ -372,13 +372,14 @@ ModalState PauseMenu::VModalUpdate()
                             }
                             mGamepadSaveIndex = 0;
                             mConfirmOverwrite = false;
-                            mGamepadSaveFailed = false;
+                            mNamedSaveFailed = false;
                             field_126_page = PauseMenuPages::eGamepadSave;
                             SfxPlayMono(relive::SoundEffects::IngameTransition, 90);
                             break;
                         }
 
                         field_126_page = PauseMenuPages::eSave_1;
+                        mNamedSaveFailed = false;
                         field_12C = 0;
                         field_134 = 1;
                         SfxPlayMono(relive::SoundEffects::IngameTransition, 90);
@@ -476,8 +477,26 @@ ModalState PauseMenu::VModalUpdate()
                     }
                     else
                     {
-                        SaveGame::SaveToFile(&saveNameBuffer_5080C6.characters[2]);
-                        field_12C = 5;
+                        auto* name = &saveNameBuffer_5080C6.characters[2];
+                        if (SaveGame::SaveToFile(name))
+                        {
+                            mNamedSaveFailed = false;
+                            field_12C = 5;
+                        }
+                        else
+                        {
+                            mNamedSaveFailed = true;
+                            field_12C = 0;
+                            const auto length = strlen(name);
+                            name[length] = 18;
+                            name[length + 1] = 0;
+                            SfxPlayMono(relive::SoundEffects::ElectricZap, 0);
+#if ORIGINAL_PS1_BEHAVIOR
+                            ::Input().SetSaveMenuOpen(true);
+#else
+                            Input_DisableInput();
+#endif
+                        }
                     }
                 }
                 else if (field_12C == 5)
@@ -686,12 +705,6 @@ PauseMenu::PauseEntry quitEntries_4CDEA8[3] = {
     {184, 135, kAO_ConfirmContinue " yes   " kAO_Esc " no", 160u, 160u, 160u, '\x01'},
     {0, 0, nullptr, 0u, 0u, 0u, '\0'}};
 
-PauseMenu::PauseEntry saveEntries_4CDED0[4] = {
-    {184, 120, "DUMMY_TEXT", 128u, 16u, 255u, '\x01'},
-    {184, 180, "enter   save", 160u, 160u, 160u, '\x01'},
-    {184, 205, "esc   cancel", 160u, 160u, 160u, '\x01'},
-    {0, 0, nullptr, 0u, 0u, 0u, '\0'}};
-
 PauseMenu::PauseEntry controlsPageOne_4CDF00[17] = {
     {184, 205, kAO_ConfirmContinue " more  " kAO_Esc " exit", 128u, 16u, 255u, '\x01'},
     {184, 20, "Actions", 127u, 127u, 127u, '\x01'},
@@ -770,21 +783,8 @@ void PauseMenu::DrawEntries(OrderingTable& ot, const PauseEntry* entry, s16 sele
         {
             colourOffset = 0;
         }
-        const char_type* stringBuffer;
-        if (&entry[entryId] == &saveEntries_4CDED0[0])
-        {
-            stringBuffer = &saveNameBuffer_5080C6.characters[2];
-        }
-        else
-        {
-            stringBuffer = entry[entryId].field_4_strBuf;
-        }
-        if (!stringBuffer)
-        {
-            break;
-        }
         char_type formattedString[128] = {};
-        String_FormatString(stringBuffer, formattedString);
+        String_FormatString(entry[entryId].field_4_strBuf, formattedString);
         s16 clampedFontWidth;
         if (entry[entryId].field_B == 1)
         {
@@ -845,7 +845,7 @@ void PauseMenu::RenderGamepadSave(OrderingTable& ot)
     const PauseEntry entries[] = {
         {184, 62, title, 160, 160, 160, 1},
         {184, 106, mGamepadSaveNames[mGamepadSaveIndex].c_str(), 128, 16, 255, 1},
-        {184, 136, mGamepadSaveFailed ? "Could not save game" : " ", 255, 104, 104, 1},
+        {184, 136, mNamedSaveFailed ? "Could not save game" : " ", 255, 104, 104, 1},
         {184, 162, mConfirmOverwrite || saved ? " " : kAO_Left " " kAO_Right " choose save", 160, 160, 160, 1},
         {184, 192, saved ? " " : kAO_ConfirmContinue " save   " kAO_Esc " back", 160, 160, 160, 1},
         {},
@@ -978,7 +978,14 @@ void PauseMenu::VRender(OrderingTable& ot)
             break;
         case PauseMenuPages::eSave_1:
         {
-            DrawEntries(ot, &saveEntries_4CDED0[0], -1);
+            const PauseEntry entries[] = {
+                {184, 120, &saveNameBuffer_5080C6.characters[2], 128, 16, 255, 1},
+                {184, 150, mNamedSaveFailed ? "Could not save game" : " ", 255, 104, 104, 1},
+                {184, 180, "enter   save", 160, 160, 160, 1},
+                {184, 205, "esc   cancel", 160, 160, 160, 1},
+                {},
+            };
+            DrawEntries(ot, entries, -1);
             break;
         }
         case PauseMenuPages::eControls_2:

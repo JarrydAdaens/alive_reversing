@@ -54,7 +54,7 @@ private:
     std::vector<std::string> mGamepadSaveNames;
     std::size_t mGamepadSaveIndex = 0;
     bool mConfirmOverwrite = false;
-    bool mGamepadSaveFailed = false;
+    bool mNamedSaveFailed = false;
 };
 
 extern PauseMenu* gPauseMenu;
