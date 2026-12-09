@@ -660,7 +660,6 @@ void Abe::VUpdate()
         mCircularFadeId = BaseGameObject::RefreshId(mCircularFadeId);
         mOrbWhirlWindId = BaseGameObject::RefreshId(mOrbWhirlWindId);
         field_18C_pObjToPossess = BaseGameObject::RefreshId(field_18C_pObjToPossess);
-        mThrowable = BaseGameObject::RefreshId(mThrowable);
     }
 
     if (gAbeInvulnerableCheat)
@@ -2714,14 +2713,10 @@ void Abe::GetSaveState(AbeSaveState& pSaveState)
         }
     }
 
-    pSaveState.mThrowableId = mThrowable;
-    if (mThrowable != Guid{})
+    if (const auto* throwable = sObjectIds.Find_Impl(mThrowable); throwable && !throwable->GetDead())
     {
-        auto pObj = sObjectIds.Find_Impl(mThrowable);
-        if (pObj)
-        {
-            pSaveState.mThrowableId = pObj->mBaseGameObjectTlvInfo;
-        }
+        pSaveState.mThrowableId = throwable->mBaseGameObjectTlvInfo;
+        pSaveState.mRecreatePreparedThrowable = throwable->Type() == ReliveTypes::eRock || throwable->Type() == ReliveTypes::eMeat;
     }
 
     pSaveState.mRingPulseTimer = mRingPulseTimer;
@@ -2863,6 +2858,7 @@ void Abe::CreateFromSaveState(const AbeSaveState& pData, ResourceManagerWrapper&
     gAbe->mOrbWhirlWindId = pData.mOrbWhirlWindId;
     gAbe->field_18C_pObjToPossess = pData.mPossessedObjectId;
     gAbe->mThrowable = pData.mThrowableId;
+    gAbe->mRecreatePreparedThrowable = pData.mRecreatePreparedThrowable;
 
     gAbe->mRingPulseTimer = pData.mRingPulseTimer;
     gAbe->mHaveShrykull = pData.mHaveShrykull;
@@ -3721,15 +3717,8 @@ void Abe::Motion_0_Idle()
     {
         if (Input().IsAnyPressed(InputCommands::eThrowItem) && mCurrentMotion == eAbeMotions::Motion_0_Idle)
         {
-            if (field_19C_throwable_count > 0 || gInfiniteThrowables)
+            if ((field_19C_throwable_count > 0 || gInfiniteThrowables) && PrepareThrowable())
             {
-                auto pThrowable = Make_Throwable(
-                    mXPos,
-                    mYPos - FP_FromInteger(40),
-                    0, mResMan, mMap);
-
-                mThrowable = pThrowable->mBaseGameObjectId;
-                    
                 if (gThrowableIndicatorExists == 0)
                 {
                     const FP xOffSet = GetAnimation().GetFlipX() ? FP_FromInteger(15) : FP_FromInteger(-15) * GetSpriteScale();
@@ -4620,14 +4609,8 @@ void Abe::Motion_19_CrouchIdle()
     {
         if (mCurrentMotion == eAbeMotions::Motion_19_CrouchIdle)
         {
-            if (field_19C_throwable_count > 0 || gInfiniteThrowables)
+            if ((field_19C_throwable_count > 0 || gInfiniteThrowables) && PrepareThrowable())
             {
-                auto pThrowable = Make_Throwable(
-                    mXPos,
-                    mYPos - FP_FromInteger(40),
-                    0, mResMan, mMap);
-                mThrowable = pThrowable->mBaseGameObjectId;
-
                 if (!gThrowableIndicatorExists)
                 {
                     const FP yOff = mYPos + (GetSpriteScale() * FP_FromInteger(-30));
@@ -8605,8 +8588,72 @@ void Abe::Motion_141_BeesStrugglingOnLift()
     }
 }
 
+bool Abe::PrepareThrowable()
+{
+    auto* throwable = Make_Throwable(mXPos, mYPos - FP_FromInteger(40), 0, mResMan, mMap);
+    if (!throwable)
+    {
+        return false;
+    }
+    if (throwable->Type() == ReliveTypes::eGrenade)
+    {
+        // A prepared grenade has no authored TLV. Give its save record a
+        // stable key so Abe can reattach to the grenade with its saved fuse.
+        throwable->mBaseGameObjectTlvInfo = throwable->mBaseGameObjectId;
+    }
+    mThrowable = throwable->mBaseGameObjectId;
+    return true;
+}
+
+s16 Abe::RestorePreparedThrowable()
+{
+    mThrowable = BaseGameObject::RefreshId(mThrowable);
+    if (!mRecreatePreparedThrowable)
+    {
+        return 0;
+    }
+    mRecreatePreparedThrowable = false;
+
+    // A held rock or meat has not started moving. Recreate it through the
+    // same path as the original input, without charging Abe a second item.
+    if (PrepareThrowable())
+    {
+        return 1;
+    }
+    if (!gInfiniteThrowables)
+    {
+        ++field_19C_throwable_count;
+    }
+    return 0;
+}
+
+::BaseThrowable* Abe::UpdateThrowableAim()
+{
+    auto* throwable = static_cast<::BaseThrowable*>(sObjectIds.Find_Impl(mThrowable));
+    if (throwable && Input().IsAnyHeld(InputCommands::eThrowItem))
+    {
+        return throwable;
+    }
+    if (throwable)
+    {
+        throwable->VToDead();
+        if (!gInfiniteThrowables)
+        {
+            ++field_19C_throwable_count;
+        }
+    }
+    mThrowable = Guid{};
+    return nullptr;
+}
+
 void Abe::Motion_142_RockThrowStandingHold()
 {
+    if (!UpdateThrowableAim())
+    {
+        mCurrentMotion = eAbeMotions::Motion_144_RockThrowStandingEnd;
+        return;
+    }
+
     if (GetAnimation().GetCurrentFrame() >= 4)
     {
         if (Input().IsAnyHeld(InputCommands::eRight | InputCommands::eLeft | InputCommands::eUp | InputCommands::eDown))
@@ -8644,18 +8691,6 @@ void Abe::Motion_142_RockThrowStandingHold()
             mCurrentMotion = eAbeMotions::Motion_143_RockThrowStandingThrow;
         }
     }
-
-    if (Input().IsAnyReleased(InputCommands::eThrowItem))
-    {
-        auto pThrowable = static_cast<::BaseThrowable*>(sObjectIds.Find_Impl(mThrowable));
-        pThrowable->VToDead();
-        mThrowable = Guid{};
-        mCurrentMotion = eAbeMotions::Motion_144_RockThrowStandingEnd;
-        if (!gInfiniteThrowables)
-        {
-            field_19C_throwable_count++;
-        }
-    }
 }
 
 void Abe::Motion_143_RockThrowStandingThrow()
@@ -8681,28 +8716,19 @@ void Abe::Motion_144_RockThrowStandingEnd()
 
 void Abe::Motion_145_RockThrowCrouchingHold()
 {
-    auto pThrowable = static_cast<::BaseThrowable*>(sObjectIds.Find_Impl(mThrowable));
+    const auto* throwable = UpdateThrowableAim();
+    if (!throwable)
+    {
+        mCurrentMotion = eAbeMotions::Motion_19_CrouchIdle;
+        return;
+    }
+
     if (GetAnimation().GetCurrentFrame() >= 4)
     {
         if (Input().IsAnyHeld(InputCommands::eRight | InputCommands::eLeft | InputCommands::eUp | InputCommands::eDown))
         {
-            mThrowDirection = 4;
+            mThrowDirection = throwable->Type() == ReliveTypes::eMeat ? 5 : 4;
             mCurrentMotion = eAbeMotions::Motion_146_RockThrowCrouchingThrow;
-            if (pThrowable->Type() == ReliveTypes::eMeat)
-            {
-                mThrowDirection = 5;
-            }
-        }
-    }
-
-    if (Input().IsAnyReleased(InputCommands::eThrowItem))
-    {
-        pThrowable->VToDead();
-        mThrowable = Guid{};
-        mCurrentMotion = eAbeMotions::Motion_19_CrouchIdle;
-        if (!gInfiniteThrowables)
-        {
-            field_19C_throwable_count++;
         }
     }
 }

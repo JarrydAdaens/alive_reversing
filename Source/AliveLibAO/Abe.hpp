@@ -6,6 +6,7 @@
 #include "../relive_lib/SaveStateBase.hpp"
 
 class SerializedObjectData;
+class BaseThrowable;
 enum eLineTypes : s16;
 
 namespace relive
@@ -390,6 +391,7 @@ struct AbeSaveState final : public SaveStateBase
     Guid mOrbWhirlWindId = {};
     Guid mPossessedObjectId = {}; // field_18C_pObjToPossess
     Guid mThrowableId = {};       // mThrowable
+    bool mRecreatePreparedThrowable = false;
 
     s32 mRingPulseTimer = {};
     s16 mHaveShrykull = {};
@@ -644,6 +646,7 @@ public:
     void ToDeathDropFall();
     bool IsStanding();
     bool CanUseQuikSave() const;
+    s16 RestorePreparedThrowable();
     void FollowLift();
     void ExitShrykull(s16 bResetRingTimer);
     s16 RunTryEnterWell();
@@ -886,6 +889,9 @@ public:
     s16 field_196_door_id = 0;
     Guid mWellExitId = {};
     Guid mThrowable = {};
+    bool mRecreatePreparedThrowable = false;
+    bool PrepareThrowable();
+    ::BaseThrowable* UpdateThrowableAim();
     s8 field_19C_throwable_count = 0;
     s8 mThrowDirection = 0;
     PortalSubStates field_19E_portal_sub_state = PortalSubStates::eJumpingInsidePortal_0;

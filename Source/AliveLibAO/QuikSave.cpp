@@ -405,6 +405,7 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
         }
     }
 
+    looseThrowableCount += gAbe->RestorePreparedThrowable();
     RestoreThrowableInventory(map, looseThrowableCount);
     map.RestoreQuicksaveBlyData(pSaveData.mObjectBlyData);
     // The timed mine's BLY flags are cleared on save. Keep the restored live object
