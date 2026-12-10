@@ -38,6 +38,7 @@ public:
     bool IsReplaying() const { return mReplay; }
     bool ReplayDone() const { return mReplayDone; }
     bool ReplayPassed() const { return mReplayPassed; }
+    bool UsesLegacySlapInput() const { return mLegacySlapInput && mReplayStarted && !mReplayDone; }
 
 private:
     using State = std::array<s64, 10>;
@@ -80,6 +81,7 @@ private:
     bool mReplayStarted = false;
     bool mReplayDone = false;
     bool mReplayPassed = false;
+    bool mLegacySlapInput = false;
     bool mReportedLegacyRescueTiming = false;
     std::vector<Frame> mReplayFrames;
 };

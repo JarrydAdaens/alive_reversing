@@ -28,6 +28,8 @@ using Json = nlohmann::json;
 constexpr u32 kGameplayActions = ((1u << 19) - 1u) | ::eLeftGameSpeak | ::eRightGameSpeak;
 constexpr char kLegacyFormat[] = "relive-ao-controller-v1";
 constexpr char kFormat[] = "relive-ao-controller-v2";
+constexpr u32 kActionOnlySlap = 1u << 4;
+constexpr u32 kRunActionSlap = 1u << 5;
 constexpr std::size_t kMaxReplayFrames = 2'000'000;
 constexpr u32 kMaxChunks = 10'000;
 constexpr std::size_t kAbeMotionIndex = 7;
@@ -168,7 +170,7 @@ void ControllerRecording::SetPreferences(const ModPreferences& prefs)
         | (prefs.mSpeechCommandHints ? 2u : 0u)
         | (prefs.mMudokonRescueTracker ? 4u : 0u)
         | (prefs.mControllerRumble ? 8u : 0u)
-        | (prefs.mMudokonSlap ? 16u : 0u);
+        | (prefs.mMudokonSlap ? kRunActionSlap : 0u);
     const bool capture = mAllowCapture && prefs.mInputRecording;
     if (capture != mCapture)
     {
@@ -200,6 +202,10 @@ bool ControllerRecording::LoadReplay(const std::string& file, const std::optiona
                 }), "invalid gameplay state");
             return value.get<State>();
         };
+        // Old captures used Action alone for slap. All other preferences still have to match.
+        const u32 legacyPreferences = (mPreferences & kRunActionSlap)
+            ? (mPreferences & ~kRunActionSlap) | kActionOnlySlap
+            : mPreferences;
         Json provenance;
         for (u32 chunk = 0; chunk <= lastChunk; ++chunk)
         {
@@ -209,9 +215,10 @@ bool ControllerRecording::LoadReplay(const std::string& file, const std::optiona
             auto header = ReadRecord(input);
             Require(header.is_object() && header.size() == 12, "invalid controller recording header");
             const bool hasFrameSeed = header.at("format") == kFormat;
+            const u32 preferences = ReadUnsigned<u32>(header.at("preferences"));
             Require((hasFrameSeed || header.at("format") == kLegacyFormat)
                 && header.at("build").is_string() && !mBuild.empty() && header.at("mod") == mMod
-                && ReadUnsigned<u32>(header.at("preferences")) == mPreferences
+                && (preferences == mPreferences || preferences == legacyPreferences)
                 && ReadUnsigned<u32>(header.at("chunk")) == chunk
                 && ReadUnsigned<std::size_t>(header.at("first_step")) == mReplayFrames.size(),
                 "invalid header or different mod or preferences");
@@ -226,6 +233,7 @@ bool ControllerRecording::LoadReplay(const std::string& file, const std::optiona
             if (chunk == 0)
             {
                 provenance = header;
+                mLegacySlapInput = (preferences & kActionOnlySlap) != 0;
                 if (header.at("build") != mBuild)
                 {
                     LOG_INFO("AO controller replay on a different executable (%s)", mBuild.c_str());

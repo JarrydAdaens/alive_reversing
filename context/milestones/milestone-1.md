@@ -427,8 +427,9 @@ that interaction when I enable it in Mod Options.
 
 #### Acceptance
 
-- With **Mudokon Slap** enabled, a standing, player-controlled Abe can use the
-  mapped Action input to slap one ordinary Mudokon in front of him and within reach.
+- With **Mudokon Slap** enabled, a standing, player-controlled Abe can hold
+  mapped Run and tap mapped Action to slap one ordinary Mudokon in front of him
+  and within reach.
   The target visibly reacts, keeps its health and rescue eligibility, and can
   still follow, wait and enter a portal. Holding the input produces one slap.
 - Action prioritizes existing interactions. A target behind Abe, out of reach,

@@ -25,7 +25,7 @@ Route as a single AO gameplay story. Start with the animation and input audit, t
 
 ## Objective and scope
 
-Give standing, player-controlled Abe an optional close-range slap against one ordinary Mudokon. Use mapped Action when an existing interaction has no claim on the press. Provide a brief nonlethal reaction and return both characters to normal play.
+Give standing, player-controlled Abe an optional close-range slap against one ordinary Mudokon. Hold mapped Run and tap mapped Action when an existing interaction has no claim on the press. Provide a brief nonlethal reaction and return both characters to normal play.
 
 ## Non-goals
 
@@ -43,7 +43,7 @@ Enemy slaps, mounted or airborne slaps, new GameSpeak commands and Exoddus-style
 
 | Question | Working assumption | Confirmation needed |
 | --- | --- | --- |
-| Which control and default should ship? | Existing mapped Action as a fallback, with the option off when its INI key is missing. | Confirm keyboard and controller priority in a staged room where a worker and an actionable object overlap. Revisit the default if the owner requests it. |
+| Which control and default should ship? | Hold mapped Run and tap mapped Action as a fallback, with the option off when its INI key is missing. | Confirm keyboard and controller priority in a staged room where a worker and an actionable object overlap. |
 | Which animation and impact frame fit Oddysee? | Use a compatible resource available from the player's stock AO data if one reads clearly. | Verify resource availability, impact frame and rendering at both scales. If the audit finds no suitable asset, record the gap for an original animation before wiring the player-facing move. |
 | Which Mudokon states accept a hit? | Ordinary workers in safe standing states. Exclude ring or lift operators and Mudokons in scripted, airborne, fatal or rescue transitions for this first version. | Check the AO worker's idle, follow and wait paths and find a reaction that returns control to the existing brain without altering its role. |
 
@@ -51,7 +51,7 @@ Enemy slaps, mounted or airborne slaps, new GameSpeak commands and Exoddus-style
 
 1. **Establish a baseline.** Select a staged RuptureFarms camera with a normal worker and one with an existing Action target. Record the stock Action priority and worker state. Audit AO animation availability, frame boundaries and the existing resource pins. Use Exoddus as a behavior reference.
 2. **Expose the option.** Add `Mudokon Slap` to AO `ModPreferences` and the existing menu. Preserve older INI settings and add the flag to `ForTestProfile`, runtime profile readback and harness expectations. Carry the flag in the controller recording settings using a compatible representation that interprets older recordings as disabled. Check menu layout and keyboard/controller navigation.
-3. **Wire the move.** Add the AO slap motion and its asset mapping without renumbering existing motions. Select an eligible target only from the final fallback of `HandleDoAction` when the option is enabled. Revalidate the target on the impact frame for level, path, camera, scale, range, facing, blockers and worker state. Use deterministic selection when workers overlap. Apply one reaction per press, including when an animation frame is held, and return Abe to idle after a hit or miss.
+3. **Wire the move.** Add the AO slap motion and its asset mapping without renumbering existing motions. Select an eligible target only from the final fallback of `HandleDoAction` when the option is enabled and Run is held. Record the binding rule with the controller preferences so older captures replay their original Action-only behavior. Revalidate the target on the impact frame for level, path, camera, scale, range, facing, blockers and worker state. Use deterministic selection when workers overlap. Apply one reaction per press, including when an animation frame is held, and return Abe to idle after a hit or miss.
 4. **Protect worker and save state.** Keep health, portal eligibility, attachment and rescue bookkeeping intact. Reuse the worker's safe reaction or presentation path and let existing behavior resume after it. Prefer treating the brief slap as a transient action and using the existing deferred QuikSave gate until the move and any unsaved worker reaction have settled. Check the corresponding QuikLoad behavior at that boundary. If the chosen motion can still appear in a captured state, preserve existing motion IDs and restore or normalize it without dispatching a second hit. Preserve the original named-save layout and local preference across all restore routes.
 5. **Verify and record.** Run the Windows checks and the scenarios below, then update Story 16 and this plan with evidence and any remaining limitations.
 
@@ -66,7 +66,7 @@ Enemy slaps, mounted or airborne slaps, new GameSpeak commands and Exoddus-style
 ### Manual checks
 
 1. Enable and disable the option from Mod Options using keyboard and controller. Relaunch and verify persistence.
-2. Check both facing directions and permitted scales with an ordinary worker. Hold Action, then release it and try again. Observe the reaction and confirm the worker can follow, wait and be rescued.
+2. Check both facing directions and permitted scales with an ordinary worker. Test Action alone, then hold Run and press and hold Action. Release Action and press it again with Run still held. Observe the reaction and confirm the worker can follow, wait and be rescued.
 3. Use stock Action interactions beside workers and exercise GameSpeak, pickup and timed-mine interaction. Verify feedback and timing in a rendered build.
 
 ### Acceptance criteria
@@ -111,3 +111,19 @@ Planning evidence is the source inspection at `20ae4df33` and the harness intake
 - In the native Mod Options screen, keyboard input enabled the default-off
   setting. The next launch read the enabled setting, and a virtual Xbox
   controller disabled it through the same menu.
+
+### Run + Action follow-up
+
+- The original build slapped the worker on Action alone. The updated keyboard
+  replays confirmed that Action alone, Run alone, and pressing Run after Action
+  produce no slap. Holding Run and tapping Action produced one slap per press
+  with the default bindings and with both keys remapped. The lever worked with
+  Action alone and with Run held.
+- A virtual Xbox controller produced the same slap and lever outcomes with
+  default RB + X and remapped LB + B. The disposable SDL observer allowed
+  input while the test window was unfocused.
+- All 23 staged slap regression checks passed, including the worker's rescue
+  and QuikSave/QuikLoad through the animation. A sealed controller checkpoint
+  replayed with the disabled, legacy Action-only, and Run + Action preference
+  markers. Playback rejected inconsistent settings. All 154 enabled engine
+  tests and the Oddysee gameplay harness self-test passed.

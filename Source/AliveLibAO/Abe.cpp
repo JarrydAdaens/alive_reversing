@@ -2582,7 +2582,10 @@ eAbeMotions Abe::HandleDoAction()
             mXPos,
             mYPos);
     }
-    if (mResMan.GetOddyseeModPreferences().mMudokonSlap && sControlledCharacter == this
+    const auto* recording = mResMan.ControllerRecording();
+    if (mResMan.GetOddyseeModPreferences().mMudokonSlap
+        && (Input().IsAnyHeld(InputCommands::eRun) || (recording && recording->UsesLegacySlapInput()))
+        && sControlledCharacter == this
         && mCurrentMotion == eAbeMotions::Motion_0_Idle && HasGroundForSlap()
         && mHealth > FP_FromInteger(0) && !GetElectrocuted())
     {
