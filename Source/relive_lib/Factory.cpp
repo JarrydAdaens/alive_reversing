@@ -1234,7 +1234,7 @@ void Factory::InvisibleSwitchAO(Path_TLV* pTlv, const Guid& tlvId, LoadMode load
 {
     if (loadMode != LoadMode::LoadResourceFromList_1 && loadMode != LoadMode::LoadResource_2)
     {
-        relive_new InvisibleSwitch(static_cast<Path_InvisibleSwitch*>(pTlv), tlvId, resMan, map);
+        relive_new AO::InvisibleSwitch(static_cast<Path_InvisibleSwitch*>(pTlv), tlvId, resMan, map);
     }
 }
 
