@@ -216,6 +216,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-10, Slog chase crashes after the target disappears.** A live dump from RuptureFarms Return path 18, camera 2 showed `Brain_2_ChasingAbe` comparing the sprite scale of a null target while Abe was chanting. The chase now returns to idle when its target disappears, and initial chase entry can still select Abe. A staged Save 50 fixture in path 18, camera 4 exercised the dump's missing-target chase state and a fresh chase entry. The Windows Debug engine tests passed. The staged check injected the Slog state directly.
 
+- **2026-12-11, blank status board after QuikLoad.** Oddysee now clears the saved instance flags for LCD status boards so the camera loader can recreate their number displays. The staged RuptureFarms Return board in path 15, camera 6 submitted the same six digit glyphs before and after two successive QuikLoads, with one board instance throughout.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,

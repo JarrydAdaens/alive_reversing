@@ -84,8 +84,9 @@ void BaseMap::RestoreQuicksaveBlyData(SerializedObjectData& pSaveData)
 
                     pTlv->mTlvFlags.Raw().all = pSaveData.ReadU8();
 
-                    // Oddysee restores floor plates from the map, with no object record.
-                    if (GetGameType() == GameType::eAo && pTlv->mTlvType == ReliveTypes::eFootSwitch
+                    // Oddysee recreates floor plates and LCD status boards from the map.
+                    if (GetGameType() == GameType::eAo
+                        && (pTlv->mTlvType == ReliveTypes::eFootSwitch || pTlv->mTlvType == ReliveTypes::eLCDStatusBoard)
                         && pTlv->mTlvFlags.Get(relive::TlvFlags::eBit1_Created))
                     {
                         pTlv->mTlvFlags.Clear(relive::TlvFlags::eBit1_Created);
