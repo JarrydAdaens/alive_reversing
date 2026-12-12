@@ -363,6 +363,7 @@ enum class AOTypes : s16
     eAbe_43 = 43,
     MainMenuFade_44 = 44,
     eHoneySack_45 = 45,
+    ePossessionFlicker_46 = 46,
 
     eHoney_47 = 47,
     eClawOrBirdPortalTerminator_48 = 48,

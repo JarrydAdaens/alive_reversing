@@ -186,6 +186,8 @@ ReliveTypes BaseGameObject::FromAO(AOTypes aoType)
             return ReliveTypes::MainMenuFade;
         case AOTypes::eHoneySack_45:
             return ReliveTypes::eHoneySack;
+        case AOTypes::ePossessionFlicker_46:
+            return ReliveTypes::ePossessionFlicker;
         case AOTypes::eHoney_47:
             return ReliveTypes::eHoney;
         case AOTypes::eClawOrBirdPortalTerminator_48:
@@ -373,6 +375,8 @@ AOTypes BaseGameObject::ToAO(ReliveTypes reliveType)
             return AOTypes::MainMenuFade_44;
         case ReliveTypes::eHoneySack:
             return AOTypes::eHoneySack_45;
+        case ReliveTypes::ePossessionFlicker:
+            return AOTypes::ePossessionFlicker_46;
         case ReliveTypes::eHoney:
             return AOTypes::eHoney_47;
         case ReliveTypes::eClawOrBirdPortalTerminator:
