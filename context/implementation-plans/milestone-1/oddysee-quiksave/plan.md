@@ -220,6 +220,8 @@ Before preparing the feature for upstream review, confirm that maintainers want 
 
 - **2026-12-11, kennel trigger lost after QuikLoad.** In RuptureFarms Return path 10, camera 5, the live kennel spawner was waiting on switch 104 with no floor trigger present. The Oddysee factory had created the Exoddus invisible switch, which does not write an object record. It now creates the Oddysee switch so QuikLoad can restore it. A staged run saved before the trigger with a possessed Slig, loaded, and confirmed that crossing the strip set switch 104 and released a Slog.
 
+- **2026-12-11, elevator unresponsive after QuikLoad.** In RuptureFarms Return path 7, camera 9, the lever toggled switch 74 while the mover searched for lift 73. Restoring from the platform placement had assigned ID 0. Oddysee now saves and restores the active lift ID independently of the platform placement. Both staged runs, with and without QuikLoad, kept ID 73 and lowered the elevator to the bottom using the normal Action input.
+
 ## Current continuation
 
 The stock gameplay replay on 29 November 2026 passed manual F5/F6,

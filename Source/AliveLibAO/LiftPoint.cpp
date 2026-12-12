@@ -777,6 +777,7 @@ void LiftPoint::VGetSaveState(SerializedObjectData& pSaveBuffer)
     data.mVelY = mVelY;
     data.mPlatformId = mPlatformBaseTlvInfo;
     data.mTlvId = mTlvId;
+    data.mLiftPointId = mLiftPointId;
     data.mFloorLevelY = mFloorLevelY;
     data.mLiftPointStopType = mLiftPointStopType;
 
@@ -820,6 +821,8 @@ void LiftPoint::CreateFromSaveState(SerializedObjectData& pData, ResourceManager
         }
 
         pLiftPoint->mTlvId = pState->mTlvId;
+        // The platform placement can be a different floor with its own lift ID.
+        pLiftPoint->mLiftPointId = pState->mLiftPointId;
         pLiftPoint->mFloorLevelY = pState->mFloorLevelY;
         pLiftPoint->mLiftPointStopType = pState->mLiftPointStopType;
 
@@ -839,6 +842,7 @@ void LiftPoint::CreateFromSaveState(SerializedObjectData& pData, ResourceManager
     // did for the spawn TLV above.
     if (pState->mTlvId == pState->mPlatformId)
     {
+        pTlv->mLiftPointId = pState->mLiftPointId;
         return;
     }
 
@@ -848,8 +852,13 @@ void LiftPoint::CreateFromSaveState(SerializedObjectData& pData, ResourceManager
         return;
     }
 
-    relive::Path_TLV* pTlv2 = map.TLV_From_Offset_Lvl_Cam(pState->mTlvId).GetTlv();
-    pTlv2->mTlvSpecificMeaning = 3;
+    auto floor = map.TLV_From_Offset_Lvl_Cam(pState->mTlvId);
+    if (floor.GetTlv() && floor.GetTlv()->mTlvType == ReliveTypes::eLiftPoint)
+    {
+        auto* floorTlv = floor.GetTlv<relive::Path_LiftPoint>();
+        floorTlv->mTlvSpecificMeaning = 3;
+        floorTlv->mLiftPointId = pState->mLiftPointId;
+    }
 }
 
 } // namespace AO

@@ -22,6 +22,7 @@ struct LiftPointSaveState final : public SaveStateBase
     FP mVelY = {};
     Guid mPlatformId;
     Guid mTlvId;
+    s16 mLiftPointId = 0;
     FP mFloorLevelY = {};
     relive::Path_LiftPoint::LiftPointStopType mLiftPointStopType = relive::Path_LiftPoint::LiftPointStopType::eStartPointOnly;
     bool mMoving = false;
