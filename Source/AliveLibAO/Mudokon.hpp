@@ -433,6 +433,7 @@ private:
         eMudMotions mMotion;
         s32 mFrame;
         u16 mFrameCounter;
+        bool mGettingUp = false;
     };
     std::optional<SlapRecovery> mSlapRecovery;
 };

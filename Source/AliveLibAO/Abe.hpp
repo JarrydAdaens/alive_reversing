@@ -649,7 +649,8 @@ public:
     void ToDeathDropFall();
     bool IsStanding();
     bool CanUseQuikSave() const;
-    bool CanSlapMudokon(Mudokon& mudokon);
+    bool IsInSlapReach(const BaseAliveGameObject& actor);
+    bool CanSlap(BaseAliveGameObject& actor);
     bool HasGroundForSlap();
     s16 RestorePreparedThrowable();
     void FollowLift();

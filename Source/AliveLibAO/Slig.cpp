@@ -510,6 +510,32 @@ void Slig::VUpdate()
         SetRestoredFromQuickSave(false);
     }
 
+    if (mSlapRecovery)
+    {
+        const bool canFinish = mCurrentMotion == mSlapRecovery->mMotion && !mbMotionChanged
+            && mHealth > FP_FromInteger(0) && BaseAliveGameObjectCollisionLine
+            && !GetElectrocuted() && !GetElectrocuting() && !GetPossessed() && !mbGotShot
+            && !EventGet(Event::kEventDeathReset);
+        if (canFinish && !GetAnimation().GetForwardLoopCompleted())
+        {
+            return;
+        }
+        if (canFinish && !mSlapRecovery->mGettingUp)
+        {
+            mSlapRecovery->mGettingUp = true;
+            Environment_SFX(EnvironmentSfx::eHitGroundSoft_6, 80, -200, this, mMap);
+            GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::Slig_KnockbackToStand));
+            return;
+        }
+        VUpdateAnimData();
+        if (canFinish)
+        {
+            GetAnimation().SetFrame(mSlapRecovery->mFrame);
+            GetAnimation().SetFrameChangeCounter(mSlapRecovery->mFrameCounter);
+        }
+        mSlapRecovery.reset();
+    }
+
     if (!Input_IsChanting())
     {
         mPreventDepossession &= ~4u;
@@ -639,6 +665,42 @@ void Slig::VUpdate()
             mReturnToPreviousMotion = false;
         }
     }
+}
+
+bool Slig::CanReactToSlap()
+{
+    if (GetDead() || mHealth <= FP_FromInteger(0) || GetPossessed() || this == sControlledCharacter
+        || GetElectrocuted() || GetElectrocuting() || mbGotShot || mbMotionChanged || mSlapRecovery
+        || !GetDrawable() || !GetAnimation().GetRender() || !BaseAliveGameObjectCollisionLine
+        || BaseAliveGameObject_PlatformId.IsValid())
+    {
+        return false;
+    }
+
+    switch (mCurrentMotion)
+    {
+        case eSligMotions::Motion_0_StandIdle:
+        case eSligMotions::Motion_1_StandToWalk:
+        case eSligMotions::Motion_2_Walking:
+        case eSligMotions::Motion_3_StandToRun:
+        case eSligMotions::Motion_4_Running:
+        case eSligMotions::Motion_5_TurnAroundStanding:
+        case eSligMotions::Motion_19_WalkToStand:
+            return true;
+        default:
+            return false;
+    }
+}
+
+void Slig::ReactToSlap()
+{
+    // Suspend the current behavior while the fall plays in place.
+    mSlapRecovery = SlapRecovery{
+        mCurrentMotion,
+        GetAnimation().GetCurrentFrame(),
+        static_cast<u16>(GetAnimation().GetFrameChangeCounter()),
+    };
+    GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::Slig_Knockback));
 }
 
 void Slig::VRender(OrderingTable& ot)
@@ -5524,6 +5586,11 @@ void Slig::VGetSaveState(SerializedObjectData& pSaveBuffer)
     data.mCurrentMotion = mCurrentMotion;
     data.mCurrentFrame = static_cast<s32>(GetAnimation().GetCurrentFrame());
     data.mFrameChangeCounter = static_cast<u16>(GetAnimation().GetFrameChangeCounter());
+    if (mSlapRecovery && mCurrentMotion == mSlapRecovery->mMotion)
+    {
+        data.mCurrentFrame = mSlapRecovery->mFrame;
+        data.mFrameChangeCounter = mSlapRecovery->mFrameCounter;
+    }
     data.mRender = GetAnimation().GetRender();
     data.mDrawable = GetDrawable();
     data.mHealth = mHealth;

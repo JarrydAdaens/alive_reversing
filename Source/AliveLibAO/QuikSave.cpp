@@ -71,8 +71,9 @@ bool QuikSave::CanUseQuikSave(const BaseMap& map)
     for (s32 index = 0; index < gBaseAliveGameObjects->Size(); ++index)
     {
         const auto* actor = gBaseAliveGameObjects->ItemAt(index);
-        if (actor && actor->Type() == ReliveTypes::eMudokon && !actor->GetDead()
-            && static_cast<const Mudokon&>(*actor).IsReactingToSlap())
+        if (actor && !actor->GetDead()
+            && ((actor->Type() == ReliveTypes::eMudokon && static_cast<const Mudokon&>(*actor).IsReactingToSlap())
+                || (actor->Type() == ReliveTypes::eSlig && static_cast<const Slig&>(*actor).IsReactingToSlap())))
         {
             return false;
         }

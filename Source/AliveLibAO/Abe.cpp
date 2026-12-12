@@ -41,6 +41,7 @@
 #include "../relive_lib/GameObjects/AbilityRing.hpp"
 #include "MusicTrigger.hpp"
 #include "Mudokon.hpp"
+#include "Slig.hpp"
 #include "Math.hpp"
 #include "Input.hpp"
 #include "../relive_lib/GameObjects/Grenade.hpp"
@@ -2473,15 +2474,28 @@ bool Abe::HasGroundForSlap()
                                 &line, &hitX, &hitY, mask) != 0;
 }
 
-bool Abe::CanSlapMudokon(Mudokon& mudokon)
+bool Abe::IsInSlapReach(const BaseAliveGameObject& actor)
 {
-    const auto distance = mudokon.mXPos - mXPos;
-    return mudokon.CanReactToSlap() && mudokon.GetSpriteScale() == GetSpriteScale()
+    const auto distance = actor.mXPos - mXPos;
+    return actor.GetSpriteScale() == GetSpriteScale()
         && (GetAnimation().GetFlipX() ? distance < FP_FromInteger(0) : distance > FP_FromInteger(0))
         && FP_Abs(distance) <= ScaleToGridSize(GetSpriteScale())
-        && FP_Abs(mudokon.mYPos - mYPos) <= FP_FromInteger(10) * GetSpriteScale()
-        && mMap.Is_Point_In_Current_Camera(mudokon.mCurrentLevel, mudokon.mCurrentPath, mudokon.mXPos, mudokon.mYPos, 0)
+        && FP_Abs(actor.mYPos - mYPos) <= FP_FromInteger(10) * GetSpriteScale()
+        && mMap.Is_Point_In_Current_Camera(actor.mCurrentLevel, actor.mCurrentPath, actor.mXPos, actor.mYPos, 0)
         && !WallHit(FP_FromInteger(30) * GetSpriteScale(), distance);
+}
+
+bool Abe::CanSlap(BaseAliveGameObject& actor)
+{
+    switch (actor.Type())
+    {
+        case ReliveTypes::eMudokon:
+            return static_cast<Mudokon&>(actor).CanReactToSlap() && IsInSlapReach(actor);
+        case ReliveTypes::eSlig:
+            return static_cast<Slig&>(actor).CanReactToSlap() && IsInSlapReach(actor);
+        default:
+            return false;
+    }
 }
 
 eAbeMotions Abe::HandleDoAction()
@@ -2583,33 +2597,48 @@ eAbeMotions Abe::HandleDoAction()
             mYPos);
     }
     const auto* recording = mResMan.ControllerRecording();
+    const bool legacySlapInput = recording && recording->UsesLegacySlapInput();
+    const bool legacySlapReaction = recording && recording->UsesLegacySlapReaction();
     if (mResMan.GetOddyseeModPreferences().mMudokonSlap
-        && (Input().IsAnyHeld(InputCommands::eRun) || (recording && recording->UsesLegacySlapInput()))
+        && (Input().IsAnyHeld(InputCommands::eRun) || legacySlapInput)
         && sControlledCharacter == this
         && mCurrentMotion == eAbeMotions::Motion_0_Idle && HasGroundForSlap()
         && mHealth > FP_FromInteger(0) && !GetElectrocuted())
     {
-        const Mudokon* nearest = nullptr;
+        const BaseAliveGameObject* nearest = nullptr;
         FP nearestDistance = ScaleToGridSize(GetSpriteScale());
+        Guid nearestTlvId;
+        bool creatureInReach = false;
         for (s32 index = 0; index < gBaseAliveGameObjects->Size(); ++index)
         {
             auto* actor = gBaseAliveGameObjects->ItemAt(index);
-            if (!actor || actor->Type() != ReliveTypes::eMudokon)
+            if (!actor || (legacySlapReaction && actor->Type() != ReliveTypes::eMudokon))
             {
                 continue;
             }
-            auto& mudokon = static_cast<Mudokon&>(*actor);
-            const auto distance = FP_Abs(mudokon.mXPos - mXPos);
-            if (distance <= nearestDistance && CanSlapMudokon(mudokon)
-                && (!nearest || distance < nearestDistance || mudokon.TlvId() < nearest->TlvId()))
+            const auto distance = FP_Abs(actor->mXPos - mXPos);
+            if (distance <= nearestDistance && CanSlap(*actor))
             {
-                nearest = &mudokon;
-                nearestDistance = distance;
+                const auto& tlvId = actor->Type() == ReliveTypes::eMudokon
+                    ? static_cast<const Mudokon&>(*actor).TlvId()
+                    : static_cast<const Slig&>(*actor).TlvId();
+                if (!nearest || distance < nearestDistance || tlvId < nearestTlvId)
+                {
+                    nearest = actor;
+                    nearestDistance = distance;
+                    nearestTlvId = tlvId;
+                }
+            }
+            if (!creatureInReach && (actor->Type() == ReliveTypes::eSlog
+                || actor->Type() == ReliveTypes::eScrab || actor->Type() == ReliveTypes::eParamite))
+            {
+                creatureInReach = !actor->GetDead() && actor->mHealth > FP_FromInteger(0)
+                    && actor->GetAnimation().GetRender() && IsInSlapReach(*actor);
             }
         }
-        if (nearest)
+        if (nearest || (!legacySlapReaction && !creatureInReach))
         {
-            mSlapTarget = nearest->mBaseGameObjectId;
+            mSlapTarget = nearest ? nearest->mBaseGameObjectId : Guid{};
             return eAbeMotions::Motion_165_SlapMudokon;
         }
     }
@@ -8301,13 +8330,20 @@ void Abe::Motion_165_SlapMudokon()
     {
         auto* target = sObjectIds.Find_Impl(mSlapTarget);
         mSlapTarget = Guid{};
-        if (sControlledCharacter == this && mHealth > FP_FromInteger(0) &&
-            target && target->Type() == ReliveTypes::eMudokon)
+        if (sControlledCharacter == this && mHealth > FP_FromInteger(0) && target
+            && (target->Type() == ReliveTypes::eMudokon || target->Type() == ReliveTypes::eSlig))
         {
-            auto& mudokon = static_cast<Mudokon&>(*target);
-            if (CanSlapMudokon(mudokon))
+            auto& actor = static_cast<BaseAliveGameObject&>(*target);
+            if (CanSlap(actor))
             {
-                mudokon.ReactToSlap();
+                if (actor.Type() == ReliveTypes::eMudokon)
+                {
+                    static_cast<Mudokon&>(actor).ReactToSlap();
+                }
+                else
+                {
+                    static_cast<Slig&>(actor).ReactToSlap();
+                }
             }
         }
     }

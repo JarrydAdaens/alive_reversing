@@ -428,10 +428,13 @@ that interaction when I enable it in Mod Options.
 #### Acceptance
 
 - With **Mudokon Slap** enabled, a standing, player-controlled Abe can hold
-  mapped Run and tap mapped Action to slap one ordinary Mudokon in front of him
-  and within reach.
-  The target visibly reacts, keeps its health and rescue eligibility, and can
-  still follow, wait and enter a portal. Holding the input produces one slap.
+  mapped Run and tap mapped Action to slap one ordinary Mudokon or standing
+  Slig within reach. The target falls down, gets back up and keeps its health.
+  A Mudokon can still follow, wait and enter a portal. Holding the input
+  produces one slap.
+- The chord plays the swing when no target or existing interaction claims
+  the press. A live Slog, Scrab or Paramite within reach keeps the existing
+  Action fallback when there is no eligible slap target.
 - Action prioritizes existing interactions. A target behind Abe, out of reach,
   behind a barrier, at a different scale or occupied by a scripted task cannot
   be hit. If the target moves out of reach during the swing, Abe misses.

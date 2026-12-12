@@ -1,5 +1,22 @@
 # Implementation plan — Let Abe slap Mudokons in Oddysee
 
+## Follow-up — Empty swings and knockdowns
+
+- Allow a standing Run + Action swing without a target after checking stock
+  interactions. A live Slog, Scrab or Paramite within slap reach keeps the
+  previous fallback if there is no target. Older recordings retain their
+  original binding and three-frame worker reaction.
+- Select ordinary Mudokons and grounded, unpossessed Sligs in supported
+  standing or moving states. Play each actor's full stock fall and get-up
+  animations in place, then resume its behavior.
+- Defer manual QuikSave during either reaction. Checkpoint snapshots keep
+  the actor's underlying motion and frame so a restore resumes ordinary play.
+- A staged Oddysee run exercised empty swings, Action alone, a nearby Slog
+  and one hit on each target type. Both targets reached the end of their
+  fall and get-up animations with full health. QuikSave stayed unavailable
+  during both reactions and became available after recovery. Holding the
+  chord produced one swing.
+
 ## Metadata
 
 - Feature story `AO-SLAP-01`, Milestone 1 Story 16. Draft dated 9 December 2026.

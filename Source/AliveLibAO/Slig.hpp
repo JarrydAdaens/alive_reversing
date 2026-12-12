@@ -4,6 +4,7 @@
 #include "../relive_lib/FatalError.hpp"
 #include "../relive_lib/SaveStateBase.hpp"
 #include "GameSpeak.hpp"
+#include <optional>
 
 namespace relive
 {
@@ -251,6 +252,10 @@ public:
     virtual bool VOnSameYLevel(BaseAnimatedWithPhysicsGameObject* pOther) override;
     virtual void VGetSaveState(SerializedObjectData& pSaveBuffer) override;
     static void CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
+    bool CanReactToSlap();
+    void ReactToSlap();
+    bool IsReactingToSlap() const { return mSlapRecovery.has_value(); }
+    const Guid& TlvId() const { return field_134_tlvInfo; }
     virtual s16 VGetMotion(eMotionType motionType) override
     {
         switch (motionType)
@@ -438,6 +443,16 @@ public:
     eSligMotions mCurrentMotion = eSligMotions::Motion_0_StandIdle;
     eSligMotions mNextMotion = eSligMotions::Motion_0_StandIdle;
     bool mbMotionChanged = false;
+
+private:
+    struct SlapRecovery
+    {
+        eSligMotions mMotion;
+        s32 mFrame;
+        u16 mFrameCounter;
+        bool mGettingUp = false;
+    };
+    std::optional<SlapRecovery> mSlapRecovery;
 };
 
 } // namespace AO

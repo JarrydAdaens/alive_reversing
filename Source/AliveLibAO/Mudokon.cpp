@@ -1,6 +1,7 @@
 #include "stdafx_ao.h"
 #include "../relive_lib/Function.hpp"
 #include "Mudokon.hpp"
+#include "ControllerRecording.hpp"
 #include "../relive_lib/SerializedObjectData.hpp"
 #include "GameSpeak.hpp"
 #include "../relive_lib/Shadow.hpp"
@@ -446,9 +447,20 @@ void Mudokon::VUpdate()
     {
         const bool canFinish = mCurrentMotion == mSlapRecovery->mMotion && !mbMotionChanged
             && mHealth > FP_FromInteger(0) && BaseAliveGameObjectCollisionLine && !GetElectrocuted();
-        // Use the first part of the existing flinch as a stationary reaction.
-        if (canFinish && GetAnimation().GetCurrentFrame() < 3 && !GetAnimation().GetIsLastFrame())
+        const auto* recording = mResMan.ControllerRecording();
+        const bool legacyReaction = recording && recording->UsesLegacySlapReaction();
+        // Keep the worker on its floor while it plays the fall and recovery.
+        const bool animationDone = legacyReaction
+            ? GetAnimation().GetCurrentFrame() >= 3 || GetAnimation().GetIsLastFrame()
+            : GetAnimation().GetForwardLoopCompleted();
+        if (canFinish && !animationDone)
         {
+            return;
+        }
+        if (canFinish && !legacyReaction && !mSlapRecovery->mGettingUp)
+        {
+            mSlapRecovery->mGettingUp = true;
+            GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::Mudokon_KnockbackGetUp));
             return;
         }
         VUpdateResBlock();
