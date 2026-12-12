@@ -12,12 +12,13 @@
 
 namespace AO {
 
-BeeNest::BeeNest(relive::Path_BeeNest* pTlv, const Guid& tlvId, ResourceManagerWrapper& resMan, BaseMap& map)
+BeeNest::BeeNest(relive::Path_BeeNest* pTlv, const Guid& tlvId, ResourceManagerWrapper& resMan, BaseMap& map, bool spawnIdleSwarm)
     : BaseGameObject(true, 0, resMan, map)
 {
     SetType(ReliveTypes::eBeeNest);
 
     mTlvInfo = tlvId;
+    mBaseGameObjectTlvInfo = tlvId;
 
     mSwarmSize = pTlv->mSwarmSize;
 
@@ -32,7 +33,10 @@ BeeNest::BeeNest(relive::Path_BeeNest* pTlv, const Guid& tlvId, ResourceManagerW
     mState = BeeNestStates::eWaitForTrigger_0;
 
     // The "idle" swarm that hovers around the nest
-    relive_new BeeSwarm(mBeeSwarmX, mBeeSwarmY, FP_FromInteger(0), pTlv->mBeesAmount, 0, resMan, map);
+    if (spawnIdleSwarm)
+    {
+        relive_new BeeSwarm(mBeeSwarmX, mBeeSwarmY, FP_FromInteger(0), pTlv->mBeesAmount, 0, resMan, map);
+    }
 }
 
 BeeNest::~BeeNest()
@@ -48,6 +52,11 @@ void BeeNest::VScreenChanged()
         mBeeSwarm = Guid{};
         SetDead(true);
     }
+}
+
+void BeeNest::RestoreChaseReference()
+{
+    mBeeSwarm = RefreshId(mBeeSwarm);
 }
 
 void BeeNest::VUpdate()
@@ -97,6 +106,8 @@ void BeeNest::VGetSaveState(SerializedObjectData& pSaveBuffer)
 
     data.mTlvInfo = mTlvInfo;
     data.mState = mState;
+    if (const auto* swarm = sObjectIds.Find(mBeeSwarm, ReliveTypes::eBeeSwarm); swarm && !swarm->GetDead())
+        data.mChaseSwarm = swarm->mBaseGameObjectTlvInfo;
 
     pSaveBuffer.Write(data);
 }
@@ -107,21 +118,10 @@ void BeeNest::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManager
     auto tlvIterator = map.TLV_From_Offset_Lvl_Cam(pState->mTlvInfo);
     auto pTlv = tlvIterator.GetTlvChecked<relive::Path_BeeNest>(ReliveTypes::eBeeNest);
 
-    auto pNest = relive_new BeeNest(pTlv, pState->mTlvInfo, resMan, map);
-    if (pNest)
+    if (auto* nest = relive_new BeeNest(pTlv, pState->mTlvInfo, resMan, map, false))
     {
-        if (pState->mState == BeeNestStates::eResetIfDead_1)
-        {
-            // The chase swarm that was active can't be restored (see
-            // BeeNestSaveState comment) - mirror the same cleanup
-            // eResetIfDead_1 itself does when a swarm finishes, so the
-            // trigger switch doesn't stay stuck "on" with nothing chasing.
-            SwitchStates_Set(pNest->mSwitchId, 0);
-        }
-        else
-        {
-            pNest->mState = pState->mState;
-        }
+        nest->mState = pState->mState;
+        nest->mBeeSwarm = pState->mChaseSwarm;
     }
 }
 

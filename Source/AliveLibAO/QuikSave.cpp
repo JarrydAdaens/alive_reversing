@@ -20,6 +20,13 @@
 #include "MeatSaw.hpp"
 #include "Bat.hpp"
 #include "BeeNest.hpp"
+#include "BeeSwarm.hpp"
+#include "../relive_lib/GameObjects/RollingBallStopper.hpp"
+#include "../relive_lib/GameObjects/RollingBallShaker.hpp"
+#include "../relive_lib/GameObjects/ElectricWall.hpp"
+#include "../relive_lib/GameObjects/PossessionFlicker.hpp"
+#include "../relive_lib/GameObjects/Dove.hpp"
+#include "../relive_lib/GameObjects/SnoozeParticle.hpp"
 #include "BeeSwarmHole.hpp"
 #include "BellHammer.hpp"
 #include "ZBall.hpp"
@@ -32,6 +39,9 @@
 #include "FallingItem.hpp"
 #include "MeatSack.hpp"
 #include "RockSack.hpp"
+#include "Rock.hpp"
+#include "Meat.hpp"
+#include "Honey.hpp"
 #include "InvisibleSwitch.hpp"
 #include "SecurityClaw.hpp"
 #include "SecurityOrb.hpp"
@@ -56,7 +66,23 @@
 #include "../relive_lib/GameObjects/AbilityRing.hpp"
 #include "../relive_lib/GameObjects/ThrowableArray.hpp"
 
+extern u8 sRandomSeed;
+
 namespace AO {
+
+extern u8 sSlogRndSeed_9F11C4;
+
+static QuikSaveRandomState CaptureRandomState()
+{
+    return {sRandomSeed, sSlogRndSeed_9F11C4, gBeesNearAbe};
+}
+
+void QuikSave::RestoreRandomState(const QuikSaveRandomState& state)
+{
+    sRandomSeed = state.mGeneral;
+    sSlogRndSeed_9F11C4 = state.mSlog;
+    gBeesNearAbe = state.mBeesNearAbe;
+}
 
 Quicksave QuikSave::gActiveQuicksaveData;
 
@@ -151,6 +177,7 @@ void QuikSave::DoQuicksave(BaseMap& map)
 
     map.GetResourceManager().RequestLoadingWait(LoadingIcon::eNow);
     SaveWorldInfo(gActiveQuicksaveData.mWorldInfo, map);
+    gActiveQuicksaveData.mRandomState = CaptureRandomState();
     gActiveQuicksaveData.mSwitchStates = gSwitchStates;
 
     gActiveQuicksaveData.mObjectsStateData.WriteRewind();
@@ -200,6 +227,7 @@ void QuikSave::LoadManualSave(BaseMap& map, bool onDeath)
     gSwitchStates = gActiveQuicksaveData.mSwitchStates;
     auto& aoMap = static_cast<Map&>(map);
     aoMap.WaitForManualQuikLoadUpdate();
+    aoMap.SetPendingRandomState(gActiveQuicksaveData.mRandomState);
     aoMap.RestoreModTimeline(gActiveQuicksaveData.mModTimeline);
     gActiveQuicksaveData.mCheckpoint = gActiveQuicksaveData.mCheckpointAtManualSave;
     SaveGame::RestoreNamedCheckpoint(*gActiveQuicksaveData.mNamedCheckpointAtManualSave);
@@ -228,7 +256,8 @@ void QuikSave::LoadManualSave(BaseMap& map, bool onDeath)
 void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManagerWrapper& resMan, BaseMap& map)
 {
     static_assert(sizeof(TimedMineSaveState) != sizeof(MovingBombSaveState));
-    std::vector<Guid> restoredTimedMines;
+    std::vector<Guid> restoredPlacements;
+    std::vector<PossessionFlickerSaveState> flickers;
     s16 looseThrowableCount = 0;
     pSaveData.mObjectsStateData.ReadRewind();
     while (pSaveData.mObjectsStateData.CanRead())
@@ -288,6 +317,18 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
                 RollingBall::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
                 break;
 
+            case ReliveTypes::eRollingBallStopper:
+                RollingBallStopper::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eRollingBallStopperShaker:
+                RollingBallShaker::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eElectricWall:
+                ElectricWall::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
             case ReliveTypes::eTimedMine:
             {
                 // AO's moving bomb used this same ID before static mines wrote a record.
@@ -298,10 +339,10 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
                 else if (pSaveStateBase->mSize == sizeof(TimedMineSaveState))
                 {
                     const auto* mine = pSaveData.mObjectsStateData.ReadTmpPtr<TimedMineSaveState>();
-                    if (std::find(restoredTimedMines.begin(), restoredTimedMines.end(), mine->mTlvId) == restoredTimedMines.end()
+                    if (std::find(restoredPlacements.begin(), restoredPlacements.end(), mine->mTlvId) == restoredPlacements.end()
                         && TimedMine::RestoreArmedSaveState(*mine, resMan, map))
                     {
-                        restoredTimedMines.push_back(mine->mTlvId);
+                        restoredPlacements.push_back(mine->mTlvId);
                     }
                 }
                 else
@@ -351,6 +392,10 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
                 Alarm::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
                 break;
 
+            case ReliveTypes::ePossessionFlicker:
+                flickers.push_back(*pSaveData.mObjectsStateData.ReadTmpPtr<PossessionFlickerSaveState>());
+                break;
+
             case ReliveTypes::eParticleBurst:
                 ParticleBurst::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
                 break;
@@ -395,12 +440,17 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
                 Bat::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
                 break;
 
+            case ReliveTypes::eBeeSwarm:
+                BeeSwarm::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
             case ReliveTypes::eBeeNest:
                 BeeNest::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
                 break;
 
             case ReliveTypes::eBeeSwarmHole:
-                BeeSwarmHole::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                if (const auto id = BeeSwarmHole::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map); id.IsValid())
+                    restoredPlacements.push_back(id);
                 break;
 
             case ReliveTypes::eBellHammer:
@@ -411,8 +461,28 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
                 ZBall::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
                 break;
 
+            case ReliveTypes::eSnoozeParticle:
+                SnoozeParticle::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eDove:
+                Dove::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
             case ReliveTypes::eBirdPortal:
                 BirdPortal::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eRock:
+                looseThrowableCount += Rock::RestoreFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eMeat:
+                looseThrowableCount += Meat::RestoreFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eHoney:
+                Honey::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
                 break;
 
             case ReliveTypes::eGrenade:
@@ -439,8 +509,7 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
                 break;
 
             case ReliveTypes::eThrowableArray:
-                // The saved total may include loose rocks or meat which this
-                // Oddysee snapshot cannot restore.
+                // Inventory is rebuilt from Abe and the successfully restored items.
                 pSaveData.mObjectsStateData.SkipRead(pSaveStateBase->mSize);
                 break;
 
@@ -452,14 +521,52 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
         }
     }
 
+    for (const auto& flicker : flickers)
+        PossessionFlicker::CreateFromSaveState(flicker, resMan, map);
+
     looseThrowableCount += gAbe->RestorePreparedThrowable();
     RestoreThrowableInventory(map, looseThrowableCount);
     map.RestoreQuicksaveBlyData(pSaveData.mObjectBlyData);
-    // The timed mine's BLY flags are cleared on save. Keep the restored live object
-    // when the camera loader visits its original placement.
-    for (const auto& id : restoredTimedMines)
+    // Some authored flags are cleared on save. Retain the placements that
+    // already have a live object before the camera constructs the rest.
+    for (const auto& id : restoredPlacements)
     {
         map.TLV_Persist(id);
+    }
+
+    // Camera loading must not construct a second copy of these restored placements.
+    for (s32 index = 0; index < gBaseGameObjects->Size(); ++index)
+    {
+        auto* object = gBaseGameObjects->ItemAt(index);
+        if (object && !object->GetDead())
+        {
+            switch (object->Type())
+            {
+                case ReliveTypes::eBeeSwarm:
+                    static_cast<BeeSwarm*>(object)->RestoreChaseReference();
+                    break;
+                case ReliveTypes::eBeeNest:
+                    static_cast<BeeNest*>(object)->RestoreChaseReference();
+                    break;
+                case ReliveTypes::eBat:
+                    static_cast<Bat*>(object)->RestoreChaseReference();
+                    break;
+                case ReliveTypes::eBirdPortal:
+                    static_cast<BirdPortal*>(object)->RestoreDoveReferences();
+                    break;
+                default:
+                    break;
+            }
+        }
+        if (object && !object->GetDead() && object->mBaseGameObjectTlvInfo.IsValid()
+            && (object->Type() == ReliveTypes::eChimeLock || object->Type() == ReliveTypes::SlingMud
+                || object->Type() == ReliveTypes::eHoney || object->Type() == ReliveTypes::eElectricWall
+                || object->Type() == ReliveTypes::eRollingBallStopper || object->Type() == ReliveTypes::eBeeNest
+                || object->Type() == ReliveTypes::eBat || object->Type() == ReliveTypes::eBirdPortal
+                || object->Type() == ReliveTypes::eDove))
+        {
+            map.TLV_Persist(object->mBaseGameObjectTlvInfo);
+        }
     }
 
     // All saved platforms and riders now exist. Reattach before either can update.
@@ -509,6 +616,7 @@ void QuikSave::SaveCheckpoint(BaseMap& map)
 {
     auto checkpoint = std::make_shared<RestartPathSnapshot>();
     SaveWorldInfo(checkpoint->mWorldInfo, map);
+    checkpoint->mRandomState = CaptureRandomState();
     gAbe->GetSaveState(checkpoint->mAbeState);
     checkpoint->mSwitchStates = gSwitchStates;
 
@@ -569,7 +677,9 @@ void QuikSave::RestoreCheckpoint(ResourceManagerWrapper& resMan, BaseMap& map)
     gSwitchStates = checkpoint.mSwitchStates;
     Abe::CreateFromSaveState(checkpoint.mAbeState, resMan, map);
     RestoreWorldInfo(checkpoint.mWorldInfo);
-    static_cast<Map&>(map).RestoreModTimeline(checkpoint.mModTimeline);
+    auto& aoMap = static_cast<Map&>(map);
+    aoMap.RestoreModTimeline(checkpoint.mModTimeline);
+    aoMap.SetPendingRandomState(checkpoint.mRandomState);
 
     map.mPendingSaveRestore = &checkpoint.mObjectData;
     map.SetActiveCam(

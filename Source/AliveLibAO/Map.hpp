@@ -1,5 +1,7 @@
 #pragma once
 
+#include "QuikSaveRandomState.hpp"
+
 #include "../relive_lib/MapWrapper.hpp"
 #include "../relive_lib/FixedPoint.hpp"
 #include "../relive_lib/BaseMap.hpp"
@@ -77,6 +79,7 @@ public:
     void VCameraSwapFinished() override;
     ScreenChangeResult Handle_PathTransition() override;
     void SetPendingNamedSave(const SaveData& save);
+    void SetPendingRandomState(const QuikSaveRandomState& state) { mPendingRandomState = state; }
     void VClearPendingSaveRestore() override;
 
     RescueProgress& GetRescueProgress() { return mRescueProgress; }
@@ -118,6 +121,7 @@ private:
     std::vector<SacredStonePlacement> mSacredStonePlacements;
     std::optional<FP_Point> mLastMountedCheckpointPosition;
     const SaveData* mPendingNamedSave = nullptr;
+    std::optional<QuikSaveRandomState> mPendingRandomState;
 
     // StartLoadCamera's state kept for FinishLoadCamera
     s16 mLoadCameraPrevPath = 0;

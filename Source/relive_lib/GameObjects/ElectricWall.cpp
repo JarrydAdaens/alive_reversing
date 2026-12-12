@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "ElectricWall.hpp"
+#include "../SaveStateBase.hpp"
+#include "../SerializedObjectData.hpp"
 #include "../SwitchStates.hpp"
 #include "../Events.hpp"
 #include "../Sfx.hpp"
@@ -21,6 +23,7 @@ ElectricWall::ElectricWall(relive::Path_ElectricWall* pTlv, const Guid& tlvId, R
     mStartState(pTlv->mStartState)
 {
     SetType(ReliveTypes::eElectricWall);
+    mBaseGameObjectTlvInfo = tlvId;
 
     mLoadedAnims.push_back(mResMan.LoadAnimation(AnimId::Electric_Wall));
     Animation_Init(GetAnimRes(AnimId::Electric_Wall));
@@ -197,5 +200,49 @@ void ElectricWall::VUpdate()
                     break;
             }
         }
+    }
+}
+
+namespace {
+struct ElectricWallSaveState final : SaveStateBase
+{
+    ElectricWallSaveState() : SaveStateBase(ReliveTypes::eElectricWall, sizeof(*this)) {}
+    Guid mPlacement = {};
+    s32 mSoundTimer = 0;
+    s32 mFrame = 0;
+    u32 mFrameCounter = 0;
+    bool mFlip = false;
+    bool mRender = false;
+};
+}
+
+void ElectricWall::VGetSaveState(SerializedObjectData& buffer)
+{
+    if (GetGameType() != GameType::eAo)
+        return;
+    ElectricWallSaveState state;
+    state.mPlacement = mTlvInfo;
+    state.mSoundTimer = mSoundTimer;
+    state.mFrame = GetAnimation().GetCurrentFrame();
+    state.mFrameCounter = GetAnimation().GetFrameChangeCounter();
+    state.mFlip = GetAnimation().GetFlipX();
+    state.mRender = GetAnimation().GetRender();
+    buffer.Write(state);
+}
+
+void ElectricWall::CreateFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = buffer.ReadTmpPtr<ElectricWallSaveState>();
+    auto* tlv = map.TLV_From_Offset_Lvl_Cam(state->mPlacement)
+                    .GetTlvChecked<relive::Path_ElectricWall>(ReliveTypes::eElectricWall);
+    if (auto* wall = relive_new ElectricWall(tlv, state->mPlacement, resMan, map))
+    {
+        wall->mSoundTimer = state->mSoundTimer;
+        auto& animation = wall->GetAnimation();
+        animation.SetCurrentFrame(state->mFrame);
+        animation.SetFrameChangeCounter(state->mFrameCounter);
+        animation.SetFlipX(state->mFlip);
+        animation.SetRender(state->mRender);
+        animation.SetIsLastFrame(IsLastFrame(&animation));
     }
 }

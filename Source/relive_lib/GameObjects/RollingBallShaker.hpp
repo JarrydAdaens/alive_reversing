@@ -10,6 +10,8 @@ public:
     ~RollingBallShaker();
 
     virtual void VUpdate() override;
+    void VGetSaveState(SerializedObjectData& buffer) override;
+    static void CreateFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map);
     virtual void VRender(OrderingTable& ot) override;
 
     Prim_ScreenOffset mPrimScreenOffset = {};

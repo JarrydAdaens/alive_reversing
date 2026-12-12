@@ -1,6 +1,7 @@
 #include "stdafx_ao.h"
 #include "../relive_lib/Function.hpp"
 #include "Meat.hpp"
+#include "ThrowableSaveState.hpp"
 #include "../AliveLibAE/stdlib.hpp"
 #include "../relive_lib/Shadow.hpp"
 #include "Engine.hpp"
@@ -199,6 +200,26 @@ void Meat::InTheAir()
 
 void Meat::VUpdate()
 {
+    if (GetRestoredFromQuickSave())
+    {
+        SetRestoredFromQuickSave(false);
+        PlatformBase::RestoreRiderPlatform(*this);
+        mPathLine = BaseAliveGameObjectCollisionLine;
+        if (BaseAliveGameObjectCollisionLineType != -1)
+        {
+            FP hitX = {}, hitY = {};
+            gCollisions->Raycast(mXPos, mYPos - FP_FromInteger(2), mXPos, mYPos + FP_FromInteger(2),
+                                 &mPathLine, &hitX, &hitY,
+                                 CollisionMask(static_cast<eLineTypes>(BaseAliveGameObjectCollisionLineType)));
+            BaseAliveGameObjectCollisionLineType = -1;
+        }
+        if (!mPathLine && mState == 3)
+        {
+            mState = 2;
+            GetAnimation().SetLoop(true);
+        }
+    }
+
     if (gNumCamSwappers == 0)
     {
         if (EventGet(Event::kEventDeathReset))
@@ -368,6 +389,71 @@ void Meat::VOnTrapDoorOpen()
             mState = 1;
         }
     }
+}
+
+
+void Meat::VGetSaveState(SerializedObjectData& buffer)
+{
+    // Abe owns the unthrown item and recreates it from his aim state.
+    if (mState == 0)
+        return;
+
+    ThrowableSaveState state(ReliveTypes::eMeat);
+    state.mPosition = {mXPos, mYPos};
+    state.mPreviousPosition = {mPreviousXPos, mPreviousYPos};
+    state.mVelocity = {mVelX, mVelY};
+    state.mScale = GetSpriteScale();
+    state.mCollisionScale = GetScale();
+    state.mRenderLayer = GetAnimation().GetRenderLayer();
+    state.mCount = mBaseThrowableCount;
+    state.mRemovedFromInventory = mBaseThrowableDead;
+    state.mState = static_cast<s16>(mState);
+    state.mShimmerTimer = mShimmerTimer;
+    state.mLineType = mPathLine ? mPathLine->mLineType : eLineTypes::eNone_m1;
+    state.mFrame = GetAnimation().GetCurrentFrame();
+    state.mFrameCounter = GetAnimation().GetFrameChangeCounter();
+    state.mLoop = GetAnimation().GetLoop();
+    state.mRender = GetAnimation().GetRender();
+    state.mInteractive = GetInteractive();
+    state.mDeadTimer = mDeadTimer;
+    state.mPlatformId = PlatformBase::GetRiderPlatformTlvId(*this);
+    buffer.Write(state);
+}
+
+s16 Meat::RestoreFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = buffer.ReadTmpPtr<ThrowableSaveState>();
+    auto* object = relive_new Meat(state->mPosition.x, state->mPosition.y, state->mCount, resMan, map);
+    if (!object)
+        return 0;
+
+    object->mPreviousXPos = state->mPreviousPosition.x;
+    object->mPreviousYPos = state->mPreviousPosition.y;
+    object->mVelX = state->mVelocity.x;
+    object->mVelY = state->mVelocity.y;
+    object->SetSpriteScale(state->mScale);
+    object->SetScale(state->mCollisionScale);
+    object->GetAnimation().SetRenderLayer(state->mRenderLayer);
+    object->mBaseThrowableDead = state->mRemovedFromInventory;
+    object->mState = state->mState;
+    object->mShimmerTimer = state->mShimmerTimer;
+    object->BaseAliveGameObjectCollisionLineType = static_cast<s16>(state->mLineType);
+    object->SetRestoredFromQuickSave(true);
+    object->mDeadTimer = state->mDeadTimer;
+    object->BaseAliveGameObject_PlatformId = state->mPlatformId;
+    auto& animation = object->GetAnimation();
+    animation.SetCurrentFrame(state->mFrame);
+    animation.SetFrameChangeCounter(state->mFrameCounter);
+    animation.SetLoop(state->mLoop);
+    animation.SetRender(state->mRender);
+    object->SetInteractive(state->mInteractive);
+    if (state->mInteractive)
+    {
+        const FP grid = ScaleToGridSize(object->GetSpriteScale());
+        object->mCollectionRect = {object->mXPos - grid / FP_FromInteger(2), object->mYPos - grid,
+                                   object->mXPos + grid / FP_FromInteger(2), object->mYPos};
+    }
+    return state->mRemovedFromInventory ? 0 : std::max<s16>(1, state->mCount);
 }
 
 } // namespace AO

@@ -26,7 +26,7 @@ public:
     u16 field_2A_speed = 0;
 
     virtual void VGetSaveState(SerializedObjectData& pSaveBuffer) override;
-    static void CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
+    static Guid CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
 };
 
 // Every field except mStartIntervalTimer is derived once from the TLV in

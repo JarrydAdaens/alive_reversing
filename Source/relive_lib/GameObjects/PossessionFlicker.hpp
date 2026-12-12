@@ -1,8 +1,23 @@
 #pragma once
 
 #include "BaseGameObject.hpp"
+#include "../SaveStateBase.hpp"
 
 class BaseAliveGameObject;
+
+struct PossessionFlickerSaveState final : SaveStateBase
+{
+    PossessionFlickerSaveState() : SaveStateBase(ReliveTypes::ePossessionFlicker, sizeof(*this)) {}
+    Guid mTarget = {};
+    s32 mEndFrame = 0;
+    s16 mOldRed = 0;
+    s16 mOldGreen = 0;
+    s16 mOldBlue = 0;
+    s16 mNewRed = 0;
+    s16 mNewGreen = 0;
+    s16 mNewBlue = 0;
+    bool mTargetIsAbe = false;
+};
 
 class PossessionFlicker final : public BaseGameObject
 {
@@ -14,6 +29,8 @@ public:
     ~PossessionFlicker();
 
     const Guid& ObjectId() const;
+    void VGetSaveState(SerializedObjectData& buffer) override;
+    static void CreateFromSaveState(const PossessionFlickerSaveState& state, ResourceManagerWrapper& resMan, BaseMap& map);
 private:
     Guid mTargetObjId;
     s32 mTimeToFlicker = 0;

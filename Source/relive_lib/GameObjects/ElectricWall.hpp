@@ -10,6 +10,8 @@ public:
     ~ElectricWall();
 
     virtual void VUpdate() override;
+    void VGetSaveState(SerializedObjectData& buffer) override;
+    static void CreateFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map);
     virtual void VScreenChanged() override;
 
 private:

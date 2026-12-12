@@ -17,6 +17,7 @@ BeeSwarmHole::BeeSwarmHole(relive::Path_BeeSwarmHole* pTlv, const Guid& tlvId, R
 {
     mTlvId = tlvId;
     SetType(ReliveTypes::eSligSpawner);
+    mBaseGameObjectTlvInfo = tlvId;
 
     mStartIntervalTimer = 0;
 
@@ -133,7 +134,7 @@ void BeeSwarmHole::VGetSaveState(SerializedObjectData& pSaveBuffer)
     pSaveBuffer.Write(data);
 }
 
-void BeeSwarmHole::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map)
+Guid BeeSwarmHole::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map)
 {
     const auto pState = pBuffer.ReadTmpPtr<BeeSwarmHoleSaveState>();
     auto tlvIterator = map.TLV_From_Offset_Lvl_Cam(pState->mTlvId);
@@ -143,7 +144,9 @@ void BeeSwarmHole::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceMa
     if (pHole)
     {
         pHole->mStartIntervalTimer = pState->mStartIntervalTimer;
+        return pState->mTlvId;
     }
+    return {};
 }
 
 } // namespace AO

@@ -179,4 +179,23 @@ void Bells::Ring()
     }
 }
 
+BellAnimationState Bells::CaptureAnimationState()
+{
+    return {GetAnimation().GetCurrentFrame(), GetAnimation().GetFrameChangeCounter(),
+            mSoundCooldownTimer, mSoundPitchFactor, mSmashing, mDoScreenWave};
+}
+
+void Bells::RestoreAnimationState(const BellAnimationState& state)
+{
+    if (state.mSmashing)
+        Ring();
+
+    mSoundCooldownTimer = state.mSoundCooldownTimer;
+    mSoundPitchFactor = state.mSoundPitchFactor;
+    mDoScreenWave = state.mDoScreenWave;
+    GetAnimation().SetCurrentFrame(state.mFrame);
+    GetAnimation().SetFrameChangeCounter(state.mFrameCounter);
+    GetAnimation().SetIsLastFrame(IsLastFrame(&GetAnimation()));
+}
+
 } // namespace AO

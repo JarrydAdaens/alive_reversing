@@ -11,6 +11,16 @@ enum class BellSize : s16
     eSmall = 2,
 };
 
+struct BellAnimationState final
+{
+    s32 mFrame = 0;
+    u32 mFrameCounter = 0;
+    s32 mSoundCooldownTimer = 0;
+    s8 mSoundPitchFactor = 0;
+    bool mSmashing = false;
+    bool mDoScreenWave = false;
+};
+
 class Bells final : public BaseAnimatedWithPhysicsGameObject
 {
 public:
@@ -23,6 +33,8 @@ public:
     void PlaySounds();
     bool CanSmash();
     void Ring();
+    BellAnimationState CaptureAnimationState();
+    void RestoreAnimationState(const BellAnimationState& state);
 
     bool mSmashing = false;
     enum class BellPitch : u16

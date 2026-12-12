@@ -19,6 +19,9 @@ struct BirdPortalSaveState final : public SaveStateBase
     { }
     PortalStates mState = PortalStates::CreatePortal_0;
     u8 mMudCountForShrykull = 0;
+    s32 mIdleTimer = 0;
+    Guid mDoves[6] = {};
+    bool mDovesExist = false;
     Guid mTlvInfo;
 };
 
@@ -37,6 +40,7 @@ public:
     virtual void VGetMapChange(EReliveLevelIds* level, u16* path, u16* camera, CameraSwapEffects* screenChangeEffect, FmvIds* fmvIds) override;
 
     void OnMudokonLeft();
+    void RestoreDoveReferences();
     static bool IsHoldingAbeChant();
     static void CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
 

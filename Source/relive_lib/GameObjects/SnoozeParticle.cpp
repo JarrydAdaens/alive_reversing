@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "../Function.hpp"
 #include "SnoozeParticle.hpp"
+#include "../SaveStateBase.hpp"
+#include "../SerializedObjectData.hpp"
 #include "../../AliveLibAE/stdlib.hpp"
 #include "Math.hpp"
 #include "../Events.hpp"
@@ -266,5 +268,58 @@ void SnoozeParticle::VRender(OrderingTable& ot)
         pZLine->SetSemiTransparent(true);
         pZLine->SetBlendMode(relive::TBlendModes::eBlend_1);
         ot.Add(mOtLayer, pZLine);
+    }
+}
+
+namespace {
+struct SnoozeParticleSaveState final : SaveStateBase
+{
+    SnoozeParticleSaveState() : SaveStateBase(ReliveTypes::eSnoozeParticle, sizeof(*this)) {}
+    FP mStartY = {};
+    FP_Point mPosition = {};
+    FP_Point mVelocity = {};
+    FP mSpriteScale = {};
+    FP mScaleDelta = {};
+    Layer mLayer = Layer::eLayer_0;
+    RGB16 mColour = {};
+    u16 mIndex = 0;
+    bool mBlowUp = false;
+    SnoozeParticle::SnoozeParticleState mState = SnoozeParticle::SnoozeParticleState::eRising_0;
+};
+}
+
+void SnoozeParticle::VGetSaveState(SerializedObjectData& buffer)
+{
+    if (GetGameType() != GameType::eAo)
+        return;
+    SnoozeParticleSaveState state;
+    state.mStartY = mStartY;
+    state.mPosition = {mXPos, mYPos};
+    state.mVelocity = {mDestX, mDestY};
+    state.mSpriteScale = mSpriteScale;
+    state.mScaleDelta = mScaleDx;
+    state.mLayer = mOtLayer;
+    state.mColour = mRGB;
+    state.mIndex = mIdx;
+    state.mBlowUp = mBlowUp;
+    state.mState = mState;
+    buffer.Write(state);
+}
+
+void SnoozeParticle::CreateFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = buffer.ReadTmpPtr<SnoozeParticleSaveState>();
+    if (auto* particle = relive_new SnoozeParticle(state->mPosition.x, state->mPosition.y, state->mLayer,
+                                                   state->mSpriteScale, resMan, map))
+    {
+        particle->mStartY = state->mStartY;
+        particle->mDestX = state->mVelocity.x;
+        particle->mDestY = state->mVelocity.y;
+        particle->mSpriteScale = state->mSpriteScale;
+        particle->mScaleDx = state->mScaleDelta;
+        particle->mRGB = state->mColour;
+        particle->mIdx = state->mIndex;
+        particle->mBlowUp = state->mBlowUp;
+        particle->mState = state->mState;
     }
 }

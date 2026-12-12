@@ -25,11 +25,12 @@ class BeeSwarm;
 class BeeNest final : public ::BaseGameObject
 {
 public:
-    BeeNest(relive::Path_BeeNest* pTlv, const Guid& tlvId, ResourceManagerWrapper& resMan, BaseMap& map);
+    BeeNest(relive::Path_BeeNest* pTlv, const Guid& tlvId, ResourceManagerWrapper& resMan, BaseMap& map, bool spawnIdleSwarm = true);
     ~BeeNest();
 
     virtual void VScreenChanged() override;
     virtual void VUpdate() override;
+    void RestoreChaseReference();
 
     FP mBeeSwarmX = {};
     FP mBeeSwarmY = {};
@@ -45,18 +46,13 @@ public:
     static void CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
 };
 
-// mBeeSwarmX/Y, mSwitchId, mSwarmSize, mTotalChaseTime and mSpeed are all
-// derived once from the TLV in the constructor and never change, so
-// reconstructing from the TLV recovers them for free - only mState is
-// meaningful runtime state. mBeeSwarm (the active chase swarm) isn't
-// restorable since BeeSwarm has no save-state of its own, so a save taken
-// mid-chase (eResetIfDead_1) restores into eWaitForTrigger_0 instead.
 struct BeeNestSaveState final : public SaveStateBase
 {
     BeeNestSaveState()
         : SaveStateBase(ReliveTypes::eBeeNest, sizeof(*this))
     { }
     Guid mTlvInfo;
+    Guid mChaseSwarm = {};
     BeeNestStates mState = BeeNestStates::eWaitForTrigger_0;
 };
 

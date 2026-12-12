@@ -1,5 +1,6 @@
 #include "stdafx_ao.h"
 #include "Rock.hpp"
+#include "ThrowableSaveState.hpp"
 #include "../AliveLibAE/stdlib.hpp"
 #include "../relive_lib/GameObjects/Grenade.hpp"
 #include "../relive_lib/GameObjects/ThrowableArray.hpp"
@@ -72,6 +73,24 @@ Rock::~Rock()
 
 void Rock::VUpdate()
 {
+    if (GetRestoredFromQuickSave())
+    {
+        SetRestoredFromQuickSave(false);
+        if (BaseAliveGameObjectCollisionLineType != -1)
+        {
+            FP hitX = {}, hitY = {};
+            gCollisions->Raycast(mXPos, mYPos - FP_FromInteger(2), mXPos, mYPos + FP_FromInteger(2),
+                                 &mPathLine, &hitX, &hitY,
+                                 CollisionMask(static_cast<eLineTypes>(BaseAliveGameObjectCollisionLineType)));
+            BaseAliveGameObjectCollisionLineType = -1;
+        }
+        if (!mPathLine && mState == RockStates::eRolling_2)
+        {
+            mState = RockStates::eBouncing_4;
+            GetAnimation().SetLoop(true);
+        }
+    }
+
     if (EventGet(Event::kEventDeathReset))
     {
         SetDead(true);
@@ -372,6 +391,69 @@ bool Rock::OnCollision(BaseAnimatedWithPhysicsGameObject* pObj)
 void Rock::VTimeToExplodeRandom()
 {
     // Empty ?
+}
+
+
+void Rock::VGetSaveState(SerializedObjectData& buffer)
+{
+    // Abe owns the unthrown item and recreates it from his aim state.
+    if (mState == RockStates::eNone_0)
+        return;
+
+    ThrowableSaveState state(ReliveTypes::eRock);
+    state.mPosition = {mXPos, mYPos};
+    state.mPreviousPosition = {mPreviousXPos, mPreviousYPos};
+    state.mVelocity = {mVelX, mVelY};
+    state.mScale = GetSpriteScale();
+    state.mCollisionScale = GetScale();
+    state.mRenderLayer = GetAnimation().GetRenderLayer();
+    state.mCount = mBaseThrowableCount;
+    state.mRemovedFromInventory = mBaseThrowableDead;
+    state.mState = static_cast<s16>(mState);
+    state.mShimmerTimer = mShimmerTimer;
+    state.mLineType = mPathLine ? mPathLine->mLineType : eLineTypes::eNone_m1;
+    state.mFrame = GetAnimation().GetCurrentFrame();
+    state.mFrameCounter = GetAnimation().GetFrameChangeCounter();
+    state.mLoop = GetAnimation().GetLoop();
+    state.mRender = GetAnimation().GetRender();
+    state.mInteractive = GetInteractive();
+    state.mBounceCount = mBounceCount;
+    buffer.Write(state);
+}
+
+s16 Rock::RestoreFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = buffer.ReadTmpPtr<ThrowableSaveState>();
+    auto* object = relive_new Rock(state->mPosition.x, state->mPosition.y, state->mCount, resMan, map);
+    if (!object)
+        return 0;
+
+    object->mPreviousXPos = state->mPreviousPosition.x;
+    object->mPreviousYPos = state->mPreviousPosition.y;
+    object->mVelX = state->mVelocity.x;
+    object->mVelY = state->mVelocity.y;
+    object->SetSpriteScale(state->mScale);
+    object->SetScale(state->mCollisionScale);
+    object->GetAnimation().SetRenderLayer(state->mRenderLayer);
+    object->mBaseThrowableDead = state->mRemovedFromInventory;
+    object->mState = static_cast<RockStates>(state->mState);
+    object->mShimmerTimer = state->mShimmerTimer;
+    object->BaseAliveGameObjectCollisionLineType = static_cast<s16>(state->mLineType);
+    object->SetRestoredFromQuickSave(true);
+    object->mBounceCount = state->mBounceCount;
+    auto& animation = object->GetAnimation();
+    animation.SetCurrentFrame(state->mFrame);
+    animation.SetFrameChangeCounter(state->mFrameCounter);
+    animation.SetLoop(state->mLoop);
+    animation.SetRender(state->mRender);
+    object->SetInteractive(state->mInteractive);
+    if (state->mInteractive)
+    {
+        const FP grid = ScaleToGridSize(object->GetSpriteScale());
+        object->mCollectionRect = {object->mXPos - grid / FP_FromInteger(2), object->mYPos - grid,
+                                   object->mXPos + grid / FP_FromInteger(2), object->mYPos};
+    }
+    return state->mRemovedFromInventory ? 0 : std::max<s16>(1, state->mCount);
 }
 
 } // namespace AO

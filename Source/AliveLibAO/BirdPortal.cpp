@@ -810,6 +810,16 @@ void BirdPortal::VGetSaveState(SerializedObjectData& pSaveBuffer)
     const auto* pTlv = portalTlv.GetTlv<relive::Path_BirdPortal>();
     data.mTlvInfo = mTlvInfo;
     data.mState = mState;
+    if (mState == PortalStates::IdlePortal_1)
+    {
+        data.mIdleTimer = mTimer;
+        data.mDovesExist = mDovesExist;
+        for (size_t index = 0; index < ALIVE_COUNTOF(mDoveIds); ++index)
+        {
+            if (const auto* dove = sObjectIds.Find(mDoveIds[index], ReliveTypes::eDove); dove && !dove->GetDead())
+                data.mDoves[index] = dove->mBaseGameObjectTlvInfo;
+        }
+    }
     data.mMudCountForShrykull = static_cast<u8>(pTlv->mMudCountForShrykull - mMudCountForShrykull);
 
     pSaveBuffer.Write(data);
@@ -834,6 +844,14 @@ void BirdPortal::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceMana
 
         switch (pSaveState->mState)
         {
+            case PortalStates::IdlePortal_1:
+                pPortal->mState = PortalStates::IdlePortal_1;
+                pPortal->mTimer = pSaveState->mIdleTimer;
+                pPortal->mDovesExist = pSaveState->mDovesExist;
+                pPortal->SetUpdateDelay(0);
+                std::copy(std::begin(pSaveState->mDoves), std::end(pSaveState->mDoves), std::begin(pPortal->mDoveIds));
+                break;
+
             case PortalStates::JoinDovesInCenter_2:
             case PortalStates::KillDoves_3:
             case PortalStates::CreateTerminators_4:
@@ -869,6 +887,24 @@ void BirdPortal::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceMana
             }
             default:
                 break;
+        }
+    }
+}
+
+void BirdPortal::RestoreDoveReferences()
+{
+    if (mState != PortalStates::IdlePortal_1)
+        return;
+    for (auto& dove : mDoveIds)
+        dove = RefreshId(dove);
+
+    if (mPortalType == relive::Path_BirdPortal::PortalType::eShrykull)
+    {
+        const Layer layer = mSpriteScale != FP_FromDouble(0.5) ? Layer::eLayer_27 : Layer::eLayer_8;
+        if (auto* indicator = relive_new ThrowableTotalIndicator(mXPos, mYPos + FP_FromInteger(10),
+            layer, mSpriteScale, mMudCountForShrykull, 0, mResMan, mMap))
+        {
+            mThrowableTotalIndicator = indicator->mBaseGameObjectId;
         }
     }
 }

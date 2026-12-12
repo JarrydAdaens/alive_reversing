@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Bells.hpp"
+
 #include "../relive_lib/GameObjects/BaseAliveGameObject.hpp"
 #include "../relive_lib/SaveStateBase.hpp"
 
@@ -49,6 +51,7 @@ struct ChimeLockSaveState final : public SaveStateBase
     s16 mChimeLockNum1 = 0;
     bool mCanUnpossess = false;
     bool mHitAllBells = false;
+    BellAnimationState mBellStates[3] = {};
 };
 
 class ChimeLock final : public ::BaseAliveGameObject

@@ -1,5 +1,8 @@
 #include "stdafx.h"
 #include "PossessionFlicker.hpp"
+#include "../GameType.hpp"
+#include "../SerializedObjectData.hpp"
+#include "../../AliveLibAO/Abe.hpp"
 #include "../relive_lib/GameObjects/BaseAliveGameObject.hpp"
 #include "../relive_lib/ObjectIds.hpp"
 #include "../relive_lib/Function.hpp"
@@ -83,5 +86,40 @@ void PossessionFlicker::VUpdate()
     {
         // Flicker to new colour
         pToApplyFlicker->mRGB.SetRGB(mOldRed, mOldGreen, mOldBlue);
+    }
+}
+
+void PossessionFlicker::VGetSaveState(SerializedObjectData& buffer)
+{
+    if (GetGameType() != GameType::eAo)
+        return;
+    const auto* target = sObjectIds.Find_Impl(mTargetObjId);
+    if (!target || target->GetDead() || (target != AO::gAbe && !target->mBaseGameObjectTlvInfo.IsValid()))
+        return;
+    PossessionFlickerSaveState state;
+    state.mTarget = target->mBaseGameObjectTlvInfo;
+    state.mTargetIsAbe = target == AO::gAbe;
+    state.mEndFrame = mTimeToFlicker;
+    state.mOldRed = mOldRed;
+    state.mOldGreen = mOldGreen;
+    state.mOldBlue = mOldBlue;
+    state.mNewRed = mNewRed;
+    state.mNewGreen = mNewGreen;
+    state.mNewBlue = mNewBlue;
+    buffer.Write(state);
+}
+
+void PossessionFlicker::CreateFromSaveState(const PossessionFlickerSaveState& state, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    auto* object = state.mTargetIsAbe ? AO::gAbe : sObjectIds.Find_Impl(RefreshId(state.mTarget));
+    if (!object || object->GetDead() || !object->GetIsBaseAliveGameObject())
+        return;
+    auto* target = static_cast<BaseAliveGameObject*>(object);
+    if (auto* flicker = relive_new PossessionFlicker(target, 0, state.mNewRed, state.mNewGreen, state.mNewBlue, resMan, map))
+    {
+        flicker->mTimeToFlicker = state.mEndFrame;
+        flicker->mOldRed = state.mOldRed;
+        flicker->mOldGreen = state.mOldGreen;
+        flicker->mOldBlue = state.mOldBlue;
     }
 }

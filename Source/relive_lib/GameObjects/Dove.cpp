@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "Dove.hpp"
+#include "../SaveStateBase.hpp"
+#include "../SerializedObjectData.hpp"
 #include "../Sound/Midi.hpp"
 #include "Math.hpp"
 #include "../Events.hpp"
@@ -8,6 +10,7 @@
 #include "../MapWrapper.hpp"
 #include "../FixedPoint.hpp"
 #include "../../AliveLibAO/Midi.hpp"
+#include "../../AliveLibAO/Math.hpp"
 #include "../GameType.hpp"
 #include "ScreenManager.hpp"
 #include "BaseAliveGameObject.hpp"
@@ -53,10 +56,12 @@ Dove::Dove(AnimId animId, const Guid& tlvId, FP scale, ResourceManagerWrapper& r
     : BaseAnimatedWithPhysicsGameObject(0, resMan, map),
     mDoveState(State::eOnGround_0),
     mKeepInGlobalArray(false),
+    mFlyingAnimation(animId == AnimId::Dove_Flying),
     mTlvInfo(tlvId)
 {
     SetType(ReliveTypes::eDove);
 
+    mBaseGameObjectTlvInfo = tlvId;
     LoadAnimations();
     Animation_Init(GetAnimRes(animId));
 
@@ -80,7 +85,8 @@ Dove::Dove(AnimId animId, const Guid& tlvId, FP scale, ResourceManagerWrapper& r
     mVelX = FP_FromInteger(Math_NextRandom() / 12 - 11);
     GetAnimation().SetFlipX(mVelX < FP_FromInteger(0));
 
-    mVelY = FP_FromInteger(-4 - (Math_NextRandom() % 4));
+    mFlightSeed = Math_NextRandom();
+    mVelY = FP_FromInteger(-4 - (mFlightSeed % 4));
     GetAnimation().SetFrame(Math_NextRandom() % 8);
 
     if (mMap.mCurrentLevel == EReliveLevelIds::eStockYards || mMap.mCurrentLevel == EReliveLevelIds::eStockYardsReturn)
@@ -101,10 +107,12 @@ Dove::Dove(AnimId animId, FP xpos, FP ypos, FP scale, ResourceManagerWrapper& re
     : BaseAnimatedWithPhysicsGameObject(0, resMan, map),
     mDoveState(State::eFlyAway_1),
     mKeepInGlobalArray(true),
+    mFlyingAnimation(animId == AnimId::Dove_Flying),
     mTlvInfo({})
 {
     SetType(ReliveTypes::eDove);
 
+    mBaseGameObjectTlvInfo = mBaseGameObjectId;
     mLoadedAnims.push_back(mResMan.LoadAnimation(animId));
     Animation_Init(GetAnimRes(animId));
 
@@ -124,7 +132,8 @@ Dove::Dove(AnimId animId, FP xpos, FP ypos, FP scale, ResourceManagerWrapper& re
     mVelX = FP_FromInteger(Math_NextRandom() / 12 - 11);
     GetAnimation().SetFlipX(mVelX < FP_FromInteger(0));
 
-    mVelY = FP_FromInteger(-4 - (Math_NextRandom() % 4));
+    mFlightSeed = Math_NextRandom();
+    mVelY = FP_FromInteger(-4 - (mFlightSeed % 4));
 
     mXPos = xpos;
     mYPos = ypos;
@@ -187,6 +196,11 @@ void Dove::AsJoin(FP xpos, FP ypos)
     mJoinDeadTimer = MakeTimer(47);
 }
 
+u8 Dove::NextFlightRandom()
+{
+    return GetGameType() == GameType::eAo ? AO::gRandomBytes[mFlightSeed++] : Math_NextRandom();
+}
+
 void Dove::FlyAway(bool spookedInstantly)
 {
     if (mDoveState != State::eFlyAway_1)
@@ -199,7 +213,7 @@ void Dove::FlyAway(bool spookedInstantly)
         else
         {
             // extra delay before flying away
-            mFlyAwayCounter = -10 - Math_NextRandom() % 10;
+            mFlyAwayCounter = -10 - NextFlightRandom() % 10;
         }
     }
 }
@@ -257,6 +271,7 @@ void Dove::VUpdate()
             if (mFlyAwayCounter == 0)
             {
                 GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::Dove_Flying));
+                mFlyingAnimation = true;
                 if (!sExtraSeqStarted)
                 {
                     sExtraSeqStarted = true;
@@ -273,9 +288,9 @@ void Dove::VUpdate()
             mVelY = (mVelY * FP_FromDouble(1.03));
             mVelX = (mVelX * FP_FromDouble(1.03));
 
-            if (mFlyAwayCounter >= (25 - (Math_NextRandom() % 8)))
+            if (mFlyAwayCounter >= (25 - (NextFlightRandom() % 8)))
             {
-                mFlyAwayCounter += (Math_NextRandom() % 8) - 25;
+                mFlyAwayCounter += (NextFlightRandom() % 8) - 25;
                 mVelX = -mVelX;
             }
 
@@ -379,4 +394,87 @@ void Dove::All_FlyAway(bool spookedInstantly)
         StopAmbientSeq();
         bTheOneControllingTheMusic = false;
     }
+}
+
+namespace {
+struct DoveSaveState final : SaveStateBase
+{
+    DoveSaveState() : SaveStateBase(ReliveTypes::eDove, sizeof(*this)) {}
+    Guid mPlacement = {};
+    Guid mSnapshotId = {};
+    FP_Point mPosition = {};
+    FP_Point mVelocity = {};
+    FP_Point mJoin = {};
+    FP mScale = {};
+    s32 mJoinDeadTimer = 0;
+    s32 mFrame = 0;
+    u32 mFrameCounter = 0;
+    s32 mPortalTimer = 0;
+    s16 mPortalWidth = 0;
+    s16 mPortalDirection = 0;
+    s16 mFlyAwayCounter = 0;
+    s16 mState = 0;
+    s8 mAngle = 0;
+    u8 mFlightSeed = 0;
+    bool mFlyingAnimation = false;
+    bool mFlip = false;
+};
+}
+
+void Dove::VGetSaveState(SerializedObjectData& buffer)
+{
+    // Portal activation already restores at the open stage. Doves still
+    // joining that portal are gone by then.
+    if (GetGameType() != GameType::eAo || mDoveState == State::eJoin_2)
+        return;
+
+    DoveSaveState state;
+    state.mPlacement = mTlvInfo;
+    state.mSnapshotId = mBaseGameObjectTlvInfo;
+    state.mPosition = {mXPos, mYPos};
+    state.mVelocity = {mVelX, mVelY};
+    state.mJoin = {mJoinX, mJoinY};
+    state.mScale = GetSpriteScale();
+    state.mJoinDeadTimer = mJoinDeadTimer;
+    state.mFrame = GetAnimation().GetCurrentFrame();
+    state.mFrameCounter = GetAnimation().GetFrameChangeCounter();
+    state.mPortalTimer = sAbePortalTimer;
+    state.mPortalWidth = sAbePortalWidth;
+    state.mPortalDirection = sAbePortalDirection;
+    state.mFlyAwayCounter = mFlyAwayCounter;
+    state.mState = static_cast<s16>(mDoveState);
+    state.mAngle = mAngle;
+    state.mFlightSeed = mFlightSeed;
+    state.mFlyingAnimation = mFlyingAnimation;
+    state.mFlip = GetAnimation().GetFlipX();
+    buffer.Write(state);
+}
+
+void Dove::CreateFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = buffer.ReadTmpPtr<DoveSaveState>();
+    const auto anim = state->mFlyingAnimation ? AnimId::Dove_Flying : AnimId::Dove_Idle;
+    auto* dove = state->mPlacement.IsValid()
+        ? relive_new Dove(anim, state->mPlacement, state->mScale, resMan, map)
+        : relive_new Dove(anim, state->mPosition.x, state->mPosition.y, state->mScale, resMan, map);
+    if (!dove)
+        return;
+    dove->mBaseGameObjectTlvInfo = state->mSnapshotId;
+    dove->mXPos = state->mPosition.x;
+    dove->mYPos = state->mPosition.y;
+    dove->mVelX = state->mVelocity.x;
+    dove->mVelY = state->mVelocity.y;
+    dove->mJoinX = state->mJoin.x;
+    dove->mJoinY = state->mJoin.y;
+    dove->mJoinDeadTimer = state->mJoinDeadTimer;
+    dove->mFlyAwayCounter = state->mFlyAwayCounter;
+    dove->mDoveState = static_cast<State>(state->mState);
+    dove->mAngle = state->mAngle;
+    dove->mFlightSeed = state->mFlightSeed;
+    dove->GetAnimation().SetCurrentFrame(state->mFrame);
+    dove->GetAnimation().SetFrameChangeCounter(state->mFrameCounter);
+    dove->GetAnimation().SetFlipX(state->mFlip);
+    sAbePortalTimer = state->mPortalTimer;
+    sAbePortalWidth = state->mPortalWidth;
+    sAbePortalDirection = state->mPortalDirection;
 }

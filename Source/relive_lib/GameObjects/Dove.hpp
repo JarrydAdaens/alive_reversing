@@ -10,6 +10,8 @@ public:
     ~Dove();
 
     void LoadAnimations();
+    void VGetSaveState(SerializedObjectData& buffer) override;
+    static void CreateFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map);
     virtual void VUpdate() override;
     virtual void VRender(OrderingTable& ot) override
     {
@@ -26,7 +28,9 @@ public:
     static void All_FlyAway(bool spookedInstantly);
 
 private:
+    u8 NextFlightRandom();
     s16 mFlyAwayCounter = 0;
+    u8 mFlightSeed = 0;
     enum class State : s16
     {
         eOnGround_0 = 0,
@@ -37,6 +41,7 @@ private:
     };
     State mDoveState = State::eOnGround_0;
     bool mKeepInGlobalArray = false;
+    bool mFlyingAnimation = false;
     Guid mTlvInfo;
     FP mJoinX = {};
     FP mJoinY = {};

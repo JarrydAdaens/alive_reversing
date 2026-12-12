@@ -40,6 +40,9 @@ public:
     void FollowLine(PathLine* pLine, FP target_x, FP target_y, FP speed);
     void Chase(::BaseAliveGameObject* pChaseTarget);
     void ToFlyAwayAndDie();
+    void VGetSaveState(SerializedObjectData& buffer) override;
+    static void CreateFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map);
+    void RestoreChaseReference();
 
     BeeSwarmParticles field_E4_bees = {};
     s16 mMaxBeesCount = 0;

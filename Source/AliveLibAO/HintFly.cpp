@@ -61,6 +61,14 @@ static u8 HintFly_NextRandom()
     return gRandomBytes[sHintFlyRndSeed_4C6AA4++];
 }
 
+// Hint sounds must not advance the gameplay random stream. Camera loading
+// can recreate this decoration on the other side of an enemy's update.
+static s16 HintFlySound_RandomRange(s16 min, s16 max)
+{
+    static u8 soundSeed = 0;
+    return static_cast<s16>(min + gRandomBytes[soundSeed++] % (max - min + 1));
+}
+
 HintFly::HintFly(relive::Path_HintFly* pTlv, const Guid& tlvId, ResourceManagerWrapper& resMan, BaseMap& map)
     : BaseAnimatedWithPhysicsGameObject(0, resMan, map)
 {
@@ -223,7 +231,7 @@ void HintFly::FormWordAndAdvanceToNextWord()
             pParticleIter->mVelY = FP_FromRaw((pParticleIter->mTargetY.fpValue - pParticleIter->mYPos.fpValue) >> 4);
             pParticleIter->mState = 1;
 
-            pParticleIter->mSoundPitch = Math_RandomRange(-127, 127);
+            pParticleIter->mSoundPitch = HintFlySound_RandomRange(-127, 127);
             pParticleIter->mSoundPitchSpeed = pParticleIter->mSoundPitch >> 4;
         }
         xBaseFP += FP_FromInteger(16);
@@ -257,9 +265,9 @@ void HintFly::UpdateParticles()
                 pParticle->mSoundPitch = 0;
             }
 
-            if (i < 1 && Math_RandomRange(0, 100) < 40)
+            if (i < 1 && HintFlySound_RandomRange(0, 100) < 40)
             {
-                SFX_Play_Pitch(relive::SoundEffects::HintFly, Math_RandomRange(24, 30), pParticle->mSoundPitch);
+                SFX_Play_Pitch(relive::SoundEffects::HintFly, HintFlySound_RandomRange(24, 30), pParticle->mSoundPitch);
             }
         }
         else if (pParticle->mState == 2)
@@ -269,9 +277,9 @@ void HintFly::UpdateParticles()
                 pParticle->mXPos = pParticle->mTargetX + FP_FromInteger(HintFly_NextRandom() & 1);
             }
 
-            if (i < 1 && Math_RandomRange(0, 100) < 40)
+            if (i < 1 && HintFlySound_RandomRange(0, 100) < 40)
             {
-                SFX_Play_Pitch(relive::SoundEffects::HintFly, Math_RandomRange(24, 30), 0);
+                SFX_Play_Pitch(relive::SoundEffects::HintFly, HintFlySound_RandomRange(24, 30), 0);
             }
         }
         else if (pParticle->mState == 3)
@@ -279,9 +287,9 @@ void HintFly::UpdateParticles()
             pParticle->mAngle = pParticle->mAngle + pParticle->mAngleSpeed;
             pParticle->mXPos += (Math_Sine(pParticle->mAngle) * FP_FromInteger(5));
             pParticle->mYPos += (Math_Cosine(pParticle->mAngle) * FP_FromInteger(2));
-            if (i < 1 && Math_RandomRange(0, 100) < 20)
+            if (i < 1 && HintFlySound_RandomRange(0, 100) < 20)
             {
-                SfxPlayMono(relive::SoundEffects::HintFly, Math_RandomRange(18, 24));
+                SfxPlayMono(relive::SoundEffects::HintFly, HintFlySound_RandomRange(18, 24));
             }
         }
     }

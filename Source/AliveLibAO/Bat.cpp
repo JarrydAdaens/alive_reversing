@@ -50,6 +50,7 @@ Bat::Bat(relive::Path_Bat* pTlv, const Guid& tlvId, ResourceManagerWrapper& resM
         CollisionMask(eTrackLine_8));
 
     mTlvInfo = tlvId;
+    mBaseGameObjectTlvInfo = tlvId;
 
     if (mBatLine)
     {
@@ -268,7 +269,7 @@ void Bat::VUpdate()
         case BatStates::eAttackTarget_4:
         {
             auto pAttackTarget = static_cast<::BaseAliveGameObject*>(sObjectIds.Find_Impl(mAttackTarget));
-            if (pAttackTarget->GetDead() || EventGet(Event::kEventDeathReset))
+            if (!pAttackTarget || pAttackTarget->GetDead() || EventGet(Event::kEventDeathReset))
             {
                 SetDead(true);
                 return;
@@ -336,6 +337,14 @@ void Bat::VGetSaveState(SerializedObjectData& pSaveBuffer)
     data.mAttackDurationTimer = mAttackDurationTimer;
     data.mEnemyXPos = mEnemyXPos;
     data.mEnemyYPos = mEnemyYPos;
+    data.mAnimationFrame = GetAnimation().GetCurrentFrame();
+    data.mAnimationCounter = GetAnimation().GetFrameChangeCounter();
+    data.mTrackLine = mBatLine ? static_cast<s16>(mBatLine - gCollisions->mCollisionArray) : -1;
+    if (const auto* target = sObjectIds.Find_Impl(mAttackTarget); target && !target->GetDead())
+    {
+        data.mTargetIsAbe = target == gAbe;
+        data.mAttackPlacement = target->mBaseGameObjectTlvInfo;
+    }
 
     pSaveBuffer.Write(data);
 }
@@ -365,29 +374,9 @@ void Bat::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrap
         pBat->mEnemyXPos = pState->mEnemyXPos;
         pBat->mEnemyYPos = pState->mEnemyYPos;
 
-        // The constructor's own raycast found the line at the TLV's spawn
-        // rect - re-raycast at the restored position instead, since the
-        // bat may have moved along connected track lines since then.
-        FP hitX = {};
-        FP hitY = {};
-        gCollisions->Raycast(
-            pState->mXPos,
-            pState->mYPos - FP_FromInteger(4),
-            pState->mXPos,
-            pState->mYPos + FP_FromInteger(4),
-            &pBat->mBatLine,
-            &hitX,
-            &hitY,
-            CollisionMask(eTrackLine_8));
-
+        pBat->mBatLine = pState->mTrackLine >= 0 ? gCollisions->Get_Line_At_Idx(pState->mTrackLine) : nullptr;
         pBat->mBatState = pState->mBatState;
-        if (pBat->mBatState == BatStates::eAttackTarget_4)
-        {
-            // mAttackTarget isn't restorable (see BatSaveState comment) -
-            // land safely in the "give up and fly off" state instead of
-            // eAttackTarget_4, which would dereference a null target.
-            pBat->mBatState = BatStates::eFlyAwayAndDie_5;
-        }
+        pBat->mAttackTarget = pState->mTargetIsAbe ? gAbe->mBaseGameObjectId : pState->mAttackPlacement;
 
         switch (pBat->mBatState)
         {
@@ -396,6 +385,7 @@ void Bat::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrap
                 break;
 
             case BatStates::eFlying_3:
+            case BatStates::eAttackTarget_4:
             case BatStates::eFlyAwayAndDie_5:
                 pBat->GetAnimation().Set_Animation_Data(pBat->GetAnimRes(AnimId::Bat_Flying));
                 break;
@@ -403,7 +393,20 @@ void Bat::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrap
             default:
                 break;
         }
+        pBat->GetAnimation().SetCurrentFrame(pState->mAnimationFrame);
+        pBat->GetAnimation().SetFrameChangeCounter(pState->mAnimationCounter);
+        pBat->GetAnimation().SetIsLastFrame(IsLastFrame(&pBat->GetAnimation()));
     }
+}
+
+void Bat::RestoreChaseReference()
+{
+    if (!gAbe || mAttackTarget != gAbe->mBaseGameObjectId)
+        mAttackTarget = RefreshId(mAttackTarget);
+    if (auto* target = sObjectIds.Find_Impl(mAttackTarget))
+        ++target->mChaseCounter;
+    else if (mBatState == BatStates::eAttackTarget_4)
+        mBatState = BatStates::eFlyAwayAndDie_5;
 }
 
 } // namespace AO

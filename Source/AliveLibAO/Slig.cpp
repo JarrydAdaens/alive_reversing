@@ -241,6 +241,7 @@ Slig::Slig(relive::Path_Slig* pTlv, const Guid& tlvId, ResourceManagerWrapper& r
     //BaseAliveGameObjectPathTLV = pTlv;
 
     field_174_tlv = pTlv;
+    mBaseGameObjectTlvInfo = pTlv->mId;
     mXPos = FP_FromInteger(pTlv->mTopLeftX);
     mYPos = FP_FromInteger(pTlv->mTopLeftY);
     field_134_tlvInfo = tlvId;

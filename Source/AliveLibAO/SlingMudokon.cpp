@@ -105,6 +105,7 @@ SlingMudokon::SlingMudokon(relive::Path_SlingMudokon* pTlv, const Guid& tlvId, R
     mCodeLength = Code_Length(mCodeConverted);
 
     mTlvId = tlvId;
+    mBaseGameObjectTlvInfo = tlvId;
 
     mAbeGettingCloser = false;
     mDontSetDestroyed = true;

@@ -13,6 +13,8 @@
 #include "Sfx.hpp"
 #include "../relive_lib/Collisions.hpp"
 #include <algorithm>
+#include "../relive_lib/SaveStateBase.hpp"
+#include "../relive_lib/SerializedObjectData.hpp"
 #include "../relive_lib/ObjectIds.hpp"
 
 #undef max
@@ -27,6 +29,7 @@ BeeSwarm::BeeSwarm(FP xpos, FP ypos, FP speed, s32 numBees, s32 totalChaseTime, 
     : BaseAnimatedWithPhysicsGameObject(0, resMan, map)
 {
     SetType(ReliveTypes::eBeeSwarm);
+    mBaseGameObjectTlvInfo = mBaseGameObjectId;
 
     s32 numBeesToUse = 0;
     gBeeInstanceCount++;
@@ -193,7 +196,7 @@ void BeeSwarm::VUpdate()
             break;
 
         case BeeSwarmStates::eAttackChase_1:
-            if (static_cast<s32>(sGnFrame) > mAliveTimer)
+            if (!pChaseTarget || static_cast<s32>(sGnFrame) > mAliveTimer)
             {
                 ToFlyAwayAndDie();
             }
@@ -296,6 +299,11 @@ void BeeSwarm::VUpdate()
             break;
 
         case BeeSwarmStates::eFollowPathLines_2:
+            if (!mLine)
+            {
+                SetDead(true);
+                break;
+            }
             mLine = mLine->MoveOnLine(
                 &mChaseTargetX,
                 &mChaseTargetY,
@@ -587,6 +595,133 @@ void BeeSwarm::VRender(OrderingTable& ot)
 
         }
     }
+}
+
+namespace {
+
+struct BeeParticleSaveState final
+{
+    FP mX = {};
+    FP mY = {};
+    s8 mAngle = 0;
+    s8 mAngleSpeed = 0;
+    s32 mTimer = 0;
+};
+
+struct BeeSwarmSaveState final : SaveStateBase
+{
+    BeeSwarmSaveState() : SaveStateBase(ReliveTypes::eBeeSwarm, sizeof(*this)) {}
+    Guid mSnapshotId = {};
+    Guid mTargetPlacement = {};
+    FP_Point mSpawn = {};
+    FP_Point mPosition = {};
+    FP_Point mTarget = {};
+    FP_RECT mDamageRect = {};
+    FP mSpeed = {};
+    FP mFlyAwayOffset = {};
+    FP mLineSpeed = {};
+    s32 mChaseDuration = 0;
+    s32 mAliveTimer = 0;
+    s32 mDamageTimer = 0;
+    s32 mChaseTimer = 0;
+    s32 mAnimationFrame = 0;
+    u32 mAnimationCounter = 0;
+    s16 mTrack = -1;
+    s16 mMaximumBees = 0;
+    s16 mCurrentBees = 0;
+    BeeSwarm::BeeSwarmStates mState = BeeSwarm::BeeSwarmStates::eIdle_0;
+    bool mTargetIsAbe = false;
+    BeeParticleSaveState mBees[25] = {};
+};
+
+} // namespace
+
+void BeeSwarm::VGetSaveState(SerializedObjectData& buffer)
+{
+    BeeSwarmSaveState state;
+    state.mSnapshotId = mBaseGameObjectTlvInfo;
+    if (const auto* target = sObjectIds.Find_Impl(mChaseTarget); target && !target->GetDead())
+    {
+        state.mTargetIsAbe = target == gAbe;
+        state.mTargetPlacement = target->mBaseGameObjectTlvInfo;
+    }
+    state.mSpawn = {field_D68_xpos, field_D6C_ypos};
+    state.mPosition = {mXPos, mYPos};
+    state.mTarget = {mChaseTargetX, mChaseTargetY};
+    state.mDamageRect = {mRectX, mRectY, mRectW, mRectH};
+    state.mSpeed = field_D78_speed;
+    state.mFlyAwayOffset = field_D7C_pos_offset;
+    state.mLineSpeed = mLineFollowSpeed;
+    state.mChaseDuration = mTotalChaseTime;
+    state.mAliveTimer = mAliveTimer;
+    state.mDamageTimer = field_DA0_do_damage_or_pain_sound_timer;
+    state.mChaseTimer = field_DA4_update_chase_timer;
+    state.mAnimationFrame = GetAnimation().GetCurrentFrame();
+    state.mAnimationCounter = GetAnimation().GetFrameChangeCounter();
+    state.mTrack = mLine ? static_cast<s16>(mLine - gCollisions->mCollisionArray) : -1;
+    state.mMaximumBees = mMaxBeesCount;
+    state.mCurrentBees = mCurrentBeesCount;
+    state.mState = mSwarmState;
+    for (s16 index = 0; index < mCurrentBeesCount; ++index)
+    {
+        const auto& bee = field_E4_bees.bees[index];
+        state.mBees[index] = {bee.mXPos, bee.mYPos, bee.field_8_angle, bee.field_9_angle_speed, bee.mTimer};
+    }
+    buffer.Write(state);
+}
+
+void BeeSwarm::CreateFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = buffer.ReadTmpPtr<BeeSwarmSaveState>();
+    auto* swarm = relive_new BeeSwarm(state->mSpawn.x, state->mSpawn.y, state->mSpeed,
+                                     state->mMaximumBees, state->mChaseDuration, resMan, map);
+    if (!swarm || swarm->GetDead())
+        return;
+
+    swarm->mBaseGameObjectTlvInfo = state->mSnapshotId;
+    swarm->mXPos = state->mPosition.x;
+    swarm->mYPos = state->mPosition.y;
+    swarm->mChaseTargetX = state->mTarget.x;
+    swarm->mChaseTargetY = state->mTarget.y;
+    swarm->mRectX = state->mDamageRect.x;
+    swarm->mRectY = state->mDamageRect.y;
+    swarm->mRectW = state->mDamageRect.w;
+    swarm->mRectH = state->mDamageRect.h;
+    swarm->field_D7C_pos_offset = state->mFlyAwayOffset;
+    swarm->mLineFollowSpeed = state->mLineSpeed;
+    swarm->mAliveTimer = state->mAliveTimer;
+    swarm->field_DA0_do_damage_or_pain_sound_timer = state->mDamageTimer;
+    swarm->field_DA4_update_chase_timer = state->mChaseTimer;
+    swarm->mSwarmState = state->mState;
+    swarm->mLine = state->mTrack >= 0 ? gCollisions->Get_Line_At_Idx(state->mTrack) : nullptr;
+    swarm->mChaseTarget = state->mTargetIsAbe ? gAbe->mBaseGameObjectId : state->mTargetPlacement;
+    swarm->GetAnimation().SetCurrentFrame(state->mAnimationFrame);
+    swarm->GetAnimation().SetFrameChangeCounter(state->mAnimationCounter);
+
+    swarm->mCurrentBeesCount = state->mCurrentBees;
+    for (s16 index = 0; index < swarm->mCurrentBeesCount; ++index)
+    {
+        auto& bee = swarm->field_E4_bees.bees[index];
+        const auto& saved = state->mBees[index];
+        bee.mXPos = saved.mX;
+        bee.mYPos = saved.mY;
+        bee.field_8_angle = saved.mAngle;
+        bee.field_9_angle_speed = saved.mAngleSpeed;
+        bee.mTimer = saved.mTimer;
+        bee.field_10_anim.SetRender(true);
+        bee.field_10_anim.SetBlending(true);
+        bee.field_10_anim.mAnimPtr = &swarm->GetAnimation();
+        bee.field_10_anim.mSpriteScale = swarm->GetSpriteScale();
+        bee.field_10_anim.SetRenderLayer(Layer::eLayer_MainMenuButtonBees_38);
+    }
+}
+
+void BeeSwarm::RestoreChaseReference()
+{
+    if (!gAbe || mChaseTarget != gAbe->mBaseGameObjectId)
+        mChaseTarget = RefreshId(mChaseTarget);
+    if (auto* target = sObjectIds.Find_Impl(mChaseTarget))
+        ++target->mChaseCounter;
 }
 
 } // namespace AO

@@ -15,6 +15,8 @@ public:
     virtual void VThrow(FP velX, FP velY) override;
     virtual bool VCanThrow() override;
     virtual bool VIsFalling() override;
+    void VGetSaveState(SerializedObjectData& buffer) override;
+    static s16 RestoreFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map);
     virtual void VTimeToExplodeRandom() override;
 
     void InTheAir();

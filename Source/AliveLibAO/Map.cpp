@@ -390,6 +390,7 @@ void Map::SetPendingNamedSave(const SaveData& save)
 
 void Map::VClearPendingSaveRestore()
 {
+    mPendingRandomState.reset();
     mPendingNamedSave = nullptr;
     mWaitingForManualQuikLoadUpdate = false;
 }
@@ -743,6 +744,11 @@ void Map::FinishLoadCamera()
         {
             relive_new CameraSwapper(mCurrentCameras[0]->mCamRes, mResourceManager, *this, mCameraSwapEffect, 184, 120);
         }
+    }
+    if (mPendingRandomState)
+    {
+        QuikSave::RestoreRandomState(*mPendingRandomState);
+        mPendingRandomState.reset();
     }
     if (restoredNamedSave)
     {

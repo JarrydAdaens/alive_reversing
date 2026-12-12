@@ -15,6 +15,8 @@ public:
     virtual bool VCanThrow() override;
     virtual bool VCanEatMe();
     virtual bool VIsFalling() override;
+    void VGetSaveState(SerializedObjectData& buffer) override;
+    static s16 RestoreFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map);
     virtual void VTimeToExplodeRandom() override;
     virtual void VUpdate() override;
     virtual void VOnTrapDoorOpen() override;

@@ -32,6 +32,7 @@ ChimeLock::ChimeLock(relive::Path_ChimeLock* pTlv, const Guid& tlvId, ResourceMa
     SetType(ReliveTypes::eChimeLock);
 
     mTlvId = tlvId;
+    mBaseGameObjectTlvInfo = tlvId;
 
     mLoadedAnims.push_back(resMan.LoadAnimation(AnimId::Chime_Ball));
     Animation_Init(GetAnimRes(AnimId::Chime_Ball));
@@ -697,6 +698,12 @@ void ChimeLock::VGetSaveState(SerializedObjectData& pSaveBuffer)
     data.mChimeLockNum1 = static_cast<s16>(field_164_ChimeLock_num[1]);
     data.mCanUnpossess = mCanUnpossess;
     data.mHitAllBells = mHitAllBells;
+    const Guid bells[] = {mLeftBell, mCenterBell, mRightBell};
+    for (size_t index = 0; index < ALIVE_COUNTOF(bells); ++index)
+    {
+        if (auto* bell = sObjectIds.Find<Bells>(bells[index], ReliveTypes::eBells))
+            data.mBellStates[index] = bell->CaptureAnimationState();
+    }
 
     pSaveBuffer.Write(data);
 }
@@ -746,6 +753,12 @@ void ChimeLock::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManag
         pLock->field_164_ChimeLock_num[1] = static_cast<BellPositions>(pState->mChimeLockNum1);
         pLock->mCanUnpossess = pState->mCanUnpossess;
         pLock->mHitAllBells = pState->mHitAllBells;
+        const Guid bells[] = {pLock->mLeftBell, pLock->mCenterBell, pLock->mRightBell};
+        for (size_t index = 0; index < ALIVE_COUNTOF(bells); ++index)
+        {
+            if (auto* bell = sObjectIds.Find<Bells>(bells[index], ReliveTypes::eBells))
+                bell->RestoreAnimationState(pState->mBellStates[index]);
+        }
     }
 }
 

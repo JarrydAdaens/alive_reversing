@@ -337,6 +337,7 @@ Mudokon::Mudokon(relive::Path_TLV* pTlv, const Guid& tlvId, ResourceManagerWrapp
     field_1BA_brain_sub_state = 0;
     field_1A0 = 0;
     mTlvId = tlvId;
+    mBaseGameObjectTlvInfo = tlvId;
     field_1C4_bDoPathTrans = false;
 
     if (field_188 == 6)

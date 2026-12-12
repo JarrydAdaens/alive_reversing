@@ -22,6 +22,8 @@ public:
     virtual void VScreenChanged() override;
     virtual void VRender(OrderingTable& ot) override;
     virtual void VUpdate() override;
+    void VGetSaveState(SerializedObjectData& buffer) override;
+    static void CreateFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map);
 
 private:
     FP mStartY = {};

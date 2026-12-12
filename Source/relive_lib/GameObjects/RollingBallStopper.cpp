@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "RollingBallStopper.hpp"
+#include "../SaveStateBase.hpp"
+#include "../SerializedObjectData.hpp"
 #include "../SwitchStates.hpp"
 #include "../Collisions.hpp"
 #include "Sfx.hpp"
@@ -14,6 +16,7 @@ RollingBallStopper::RollingBallStopper(relive::Path_RollingBallStopper* pTlv, co
     : ::BaseAliveGameObject(0, resMan, map)
 {
     SetType(ReliveTypes::eRollingBallStopper);
+    mBaseGameObjectTlvInfo = tlvId;
     
     mLoadedAnims.push_back(mResMan.LoadAnimation(AnimId::Stone_Ball_Stopper));
     Animation_Init(GetAnimRes(AnimId::Stone_Ball_Stopper));
@@ -153,5 +156,48 @@ void RollingBallStopper::VUpdate()
                 SwitchStates_Set(mBallSwitchId, 1);
             }
             break;
+    }
+}
+
+namespace {
+struct StopperSaveState final : SaveStateBase
+{
+    StopperSaveState() : SaveStateBase(ReliveTypes::eRollingBallStopper, sizeof(*this)) {}
+    Guid mPlacement = {};
+    FP_Point mPosition = {};
+    FP_Point mVelocity = {};
+    RollingBallStopper::States mState = RollingBallStopper::States::eWaitForTrigger;
+};
+}
+
+void RollingBallStopper::VGetSaveState(SerializedObjectData& buffer)
+{
+    if (GetGameType() != GameType::eAo)
+        return;
+    StopperSaveState state;
+    state.mPlacement = mTlvInfo;
+    state.mPosition = {mXPos, mYPos};
+    state.mVelocity = {mVelX, mVelY};
+    state.mState = mState;
+    buffer.Write(state);
+}
+
+void RollingBallStopper::CreateFromSaveState(SerializedObjectData& buffer, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = buffer.ReadTmpPtr<StopperSaveState>();
+    auto* tlv = map.TLV_From_Offset_Lvl_Cam(state->mPlacement)
+                    .GetTlvChecked<relive::Path_RollingBallStopper>(ReliveTypes::eRollingBallStopper);
+    if (auto* stopper = relive_new RollingBallStopper(tlv, state->mPlacement, resMan, map))
+    {
+        stopper->mXPos = state->mPosition.x;
+        stopper->mYPos = state->mPosition.y;
+        stopper->mVelX = state->mVelocity.x;
+        stopper->mVelY = state->mVelocity.y;
+        stopper->mState = state->mState;
+        if (stopper->mCollisionLine && state->mState != States::eWaitForTrigger)
+        {
+            Rect_Clear(&stopper->mCollisionLine->mRect);
+            stopper->mCollisionLine = nullptr;
+        }
     }
 }

@@ -20,6 +20,7 @@ public:
     ~Bat();
     
     void LoadAnimations();
+    void RestoreChaseReference();
 
     virtual void VScreenChanged() override;
     virtual void VUpdate() override;
@@ -52,13 +53,6 @@ public:
     static void CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
 };
 
-// mAttackTarget is deliberately not persisted - it's a transient "who am I
-// currently attacking" reference to another live object, same treatment as
-// Abe's own transient effect ids (Fade/OrbWhirlWind) elsewhere in this
-// codebase. If the bat was mid-attack when saved, it restores into
-// eFlyAwayAndDie_5 instead of eAttackTarget_4, since eAttackTarget_4
-// dereferences mAttackTarget unconditionally in VUpdate() with no null
-// check, and there isn't a stable id to restore it from anyway.
 struct BatSaveState final : public SaveStateBase
 {
     BatSaveState()
@@ -81,6 +75,11 @@ struct BatSaveState final : public SaveStateBase
     s32 mAttackDurationTimer = 0;
     FP mEnemyXPos = {};
     FP mEnemyYPos = {};
+    Guid mAttackPlacement = {};
+    s32 mAnimationFrame = 0;
+    u32 mAnimationCounter = 0;
+    s16 mTrackLine = -1;
+    bool mTargetIsAbe = false;
 };
 
 } // namespace AO
