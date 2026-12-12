@@ -42,6 +42,7 @@ Mod Options for both features and the existing hints.
 - [Story 15 - Enable or disable controller rumble](#story-15)
 - [Story 16 — Let Abe slap Mudokons in Oddysee](#story-16) · Verified
 - [Story 17 — Sort named saves on the Oddysee Load screen](#story-17) · Verified
+- [Story 18 — Give Abe separate Possession and Spirit Chants](#story-18) · Not started
 
 ## Stories
 
@@ -489,6 +490,56 @@ The Load screen shows save names and modification times, with **Load** and
   and one paired save. Cycle through all three modes, reopen the screen, relaunch
   the game, and load the highlighted save. Check empty and single-save lists.
 
+<a id="story-18"></a>
+
+### Story 18 — Give Abe separate Possession and Spirit Chants
+
+As an Oddysee player, I want to choose when Abe uses a Spirit Ring or a
+Shrykull charge so I can possess a Slig or solve a chant puzzle and save the
+power for another room. I can switch back to classic chanting in Mod Options.
+The current gamepad mapping sends shoulder-button combinations to the same
+chant action.
+[Gamepad chant mapping](../../Source/AliveLibAE/Input.cpp#L878) ·
+[Oddysee chant behavior](../../Source/AliveLibAO/Abe.cpp#L3606)
+
+[Implementation plan](../implementation-plans/milestone-1/separate-chant-controls/plan.md)
+
+#### Acceptance
+
+Mod Options offers a **Separate Chant Controls** checkbox. It defaults off
+for new settings and settings that predate the option. The choice persists
+across relaunches and applies independently of saves. The `all-mods` profile
+enables it and the `vanilla` profile disables it. With the option off, Oddysee
+uses its existing chant behavior and input bindings, including the shoulder
+combinations accepted before this mod.
+
+With **Separate Chant Controls** on, the following rules apply.
+
+- **Possession Chant** uses both triggers (`LT + RT` / `L2 + R2`). It performs
+  ordinary chant interactions, including possession, bird portals and chime
+  locks. A held red Spirit Ring or blue Shrykull charge stays available, subject
+  to its existing lifetime.
+- **Spirit Chant** uses both bumpers (`LB + RB` / `L1 + R1`). It releases a held
+  red Spirit Ring or transforms Abe into Shrykull using the existing power
+  rules. After the ring release or the return from Shrykull, Abe continues with
+  a Possession Chant if the input is still held. With no power held, Spirit
+  Chant starts a Possession Chant immediately. One hold activates the power at
+  most once, including when Shrykull finds no target and the charge is retained.
+- Only the two designated shoulder pairs start a gamepad chant. Mixed pairs
+  and combinations of three or four shoulder buttons do not start a chant.
+  Changing the buttons during a Possession Chant cannot turn it into a Spirit
+  Chant. The existing keyboard Chant binding uses Spirit Chant.
+
+Verify both chords in staged Oddysee gameplay with a red ring, a blue charge
+and no power. Use an ordinary chant interaction to confirm the power remains
+available after Possession Chant, then use Spirit Chant to spend it. Check
+the held-input handoff, a Shrykull transformation with no target, and mixed and
+overlapping inputs. Toggle the option from Mod Options and verify classic
+chanting returns, including a mixed shoulder pair and the original handling of
+held powers. Check that the preference survives a relaunch and a gameplay load,
+that both profiles apply their expected settings, and that Exoddus retains its
+existing controls.
+
 ## Dependencies
 
 Use the verified Windows beta-based build with staged Steam data. Milestone 1
@@ -512,6 +563,7 @@ owns story status. Upstream issues provide the source reports.
 | 14 | After Stories 7, 9, 11 and 12. Reuse the hints from Stories 5 and 6. |
 | 16 | Reuse the preferences and menu from Stories 7 and 14, the save routes from Story 1 and the Milestone 2 gameplay harness. |
 | 17 | Reuse the existing named-save list and local settings. Test with staged Oddysee saves and an Xbox-style controller. |
+| 18 | Reuse the preferences and menu from Stories 7 and 14. Use the playable Oddysee build and staged controller fixtures with a red Spirit Ring and a blue Shrykull charge. Use staged Exoddus data for the shared-input regression check. |
 
 The Oddysee cases can be reproduced independently on the current build. The
 scope of each fix depends on the reproduction and which behavior the reference
