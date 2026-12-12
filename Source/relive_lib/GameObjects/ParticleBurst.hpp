@@ -23,8 +23,13 @@ public:
 
     virtual void VUpdate() override;
     virtual void VRender(OrderingTable& ot) override;
+    void VGetSaveState(SerializedObjectData& save) override;
+    static void CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map);
+    void PreserveImpactOnQuikLoad() { mPreserveImpact = true; }
 
 private:
+    ParticleBurst(FP xpos, FP ypos, u32 particleCount, FP scale, BurstType type, ResourceManagerWrapper& resMan,
+                  BaseMap& map, s32 fineScale, bool fadeOut, SerializedObjectData* restoredParticles);
     FP Random_Speed(FP scale);
 
 private:
@@ -34,4 +39,5 @@ private:
     BurstType mType = BurstType::eRocks;
     s16 mFineScale = 0;
     bool mFadeout = false;
+    bool mPreserveImpact = false;
 };

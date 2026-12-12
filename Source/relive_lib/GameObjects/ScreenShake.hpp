@@ -11,6 +11,8 @@ public:
 
     virtual void VUpdate() override;
     virtual void VRender(OrderingTable& ot) override;
+    void VGetSaveState(SerializedObjectData& save) override;
+    static void CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map);
 
 private:
     Prim_ScreenOffset mScreenOffset = {};

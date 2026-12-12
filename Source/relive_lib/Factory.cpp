@@ -935,9 +935,13 @@ void Factory::BirdPortalAO(Path_TLV* pTlv, const Guid& tlvId, LoadMode loadMode,
             resMan.PendAnimation(AnimId::Zap_Line_Red);
         }
     }
-    else
+    else if (!static_cast<AO::Map&>(map).IsBirdPortalScattered(tlvId))
     {
         relive_new AO::BirdPortal(pBirdPortalTlv, tlvId, resMan, map);
+    }
+    else
+    {
+        map.TLV_Reset(tlvId);
     }
 }
 

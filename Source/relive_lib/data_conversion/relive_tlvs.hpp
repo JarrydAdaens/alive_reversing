@@ -1645,6 +1645,7 @@ struct Path_BackgroundGlukkon final : public Path_TLV
     Path_BackgroundGlukkon()
     {
         mTlvType = ReliveTypes::eBackgroundGlukkon;
+        mAttribute = QuiksaveAttribute::eKeepTlvFlags_2;
     }
     s16 mScalePercent = 0;
     u16 mPalId = 0;

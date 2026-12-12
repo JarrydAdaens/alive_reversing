@@ -9,6 +9,7 @@ struct ModTimeline final
 {
     RescueProgressSnapshot mRescueProgress;
     SacredStoneCheckpointHistory mSacredStones;
+    std::vector<Guid> mScatteredBirdPortals;
 };
 
 } // namespace AO

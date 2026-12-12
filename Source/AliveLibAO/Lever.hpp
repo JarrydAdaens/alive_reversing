@@ -22,6 +22,8 @@ public:
 
     virtual void VUpdate() override;
     virtual void VScreenChanged() override;
+    void VGetSaveState(SerializedObjectData& save) override;
+    static void CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map);
 
     // New virtual
     virtual s32 VPull(s16 bLeftDirection);

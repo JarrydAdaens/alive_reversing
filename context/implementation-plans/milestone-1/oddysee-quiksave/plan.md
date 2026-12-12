@@ -235,3 +235,5 @@ leg. Test a newly created stock save in both clients. The fork's mounted and
 on-foot named restores now pass with both JSON and .sav, including a
 fresh-process .sav load. The in-memory Elum cases also passed.
 See the [run evidence](../../../_boss-runs/milestone-1-outstanding/briefing.md).
+
+- **2026-12-12, Save 77 audit fixes.** Staged Oddysee replays kept the Boardroom at six Glukkons through repeated QuikLoads and a new QuikSave, retained the running gas alarm, and matched falling-item positions, impact effects, lift motion, and Slig spawn timing at the same world frames. A repaired portal remained scattered through QuikLoad, and the strict replay recorder completed Zulag 4 path 11, camera 5 with its possession flicker present. The Boardroom entrance after a cross-level QuikLoad, the ending transition to credits, and the armed Paramonia mine passed their replay checks. All 154 enabled engine tests passed. The local repros and traces are under `build/playtests/save-77-remaining/repair-7e1d7d68`.

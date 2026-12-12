@@ -3,12 +3,28 @@
 #include "Lever.hpp"
 #include "../AliveLibAE/stdlib.hpp"
 #include "../relive_lib/SwitchStates.hpp"
+#include "../relive_lib/SaveStateBase.hpp"
+#include "../relive_lib/SerializedObjectData.hpp"
 #include "../relive_lib/Events.hpp"
 #include "Sfx.hpp"
 #include "Map.hpp"
 #include "Path.hpp"
 
 namespace AO {
+
+namespace {
+struct LeverSaveState final : SaveStateBase
+{
+    LeverSaveState() : SaveStateBase(ReliveTypes::eLever, sizeof(*this)) {}
+
+    Guid mPlacement;
+    LeverState mState = LeverState::eWaiting_0;
+    bool mPulledFromLeft = false;
+    AnimId mAnimation = AnimId::None;
+    s32 mFrame = 0;
+    u32 mFrameChangeCounter = 0;
+};
+}
 
 struct Lever_Data final
 {
@@ -258,6 +274,40 @@ void Lever::VUpdate()
 
 
 
+
+void Lever::VGetSaveState(SerializedObjectData& save)
+{
+    const auto& animation = GetAnimation();
+    LeverSaveState state;
+    state.mPlacement = mTlvId;
+    state.mState = mState;
+    state.mPulledFromLeft = mPulledFromLeft;
+    state.mAnimation = animation.mAnimRes.mId;
+    state.mFrame = animation.GetCurrentFrame();
+    state.mFrameChangeCounter = animation.GetFrameChangeCounter();
+    save.Write(state);
+}
+
+void Lever::CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = save.ReadTmpPtr<LeverSaveState>();
+    auto placement = map.TLV_From_Offset_Lvl_Cam(state->mPlacement);
+    if (!placement.GetTlv() || placement.GetTlv()->mTlvType != ReliveTypes::eLever)
+    {
+        return;
+    }
+
+    if (auto* lever = relive_new Lever(placement.GetTlv<relive::Path_Lever>(), state->mPlacement, resMan, map))
+    {
+        lever->mState = state->mState;
+        lever->mPulledFromLeft = state->mPulledFromLeft;
+        auto& animation = lever->GetAnimation();
+        animation.Set_Animation_Data(lever->GetAnimRes(state->mAnimation));
+        animation.SetCurrentFrame(state->mFrame);
+        animation.SetFrameChangeCounter(state->mFrameChangeCounter);
+        map.TLV_Persist(state->mPlacement);
+    }
+}
 
 s32 Lever::VPull(s16 bLeftDirection)
 {

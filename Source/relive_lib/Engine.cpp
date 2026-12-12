@@ -576,6 +576,7 @@ void Engine::Game_Loop(BaseMap& map)
 
 void Engine::RunFrame(BaseMap& map)
 {
+    auto* aoMap = GetGameType() == GameType::eAo ? static_cast<AO::Map*>(&map) : nullptr;
     // Every stage that can start a modal object returns once one has, having already moved
     // mFrameStage/mFrameObjIdx on to where the frame carries on from.
     if (mFrameStage == FrameStage::eBegin && map.DirectCameraChangePending())
@@ -600,6 +601,10 @@ void Engine::RunFrame(BaseMap& map)
         EventsResetActive();
         Slurg::Clear_Slurg_Step_Watch_Points();
         gSkipGameObjectUpdates = false; // Used by quick save
+        if (aoMap && gNumCamSwappers == 0)
+        {
+            aoMap->StartSimulationFrame();
+        }
 
         // Update objects
         GetGameAutoPlayer().SyncPoint(SyncPoints::ObjectsUpdateStart);
@@ -780,7 +785,9 @@ void Engine::RunFrame(BaseMap& map)
         AO::Input().Update(GetGameAutoPlayer());
     }
 
-    if (gNumCamSwappers == 0)
+    // The instant camera swap can finish after object updates were skipped.
+    // Resume at the saved frame once the restored objects can actually run.
+    if (gNumCamSwappers == 0 && (!aoMap || !aoMap->WaitingForManualQuikLoadUpdate()))
     {
         GetGameAutoPlayer().SyncPoint(SyncPoints::IncrementFrame);
         sGnFrame++;

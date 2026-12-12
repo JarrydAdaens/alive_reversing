@@ -86,6 +86,11 @@ public:
     const SacredStoneCheckpointHistory& GetSacredStoneCheckpointHistory() const { return mSacredStoneHistory; }
     ModTimeline CaptureModTimeline() const;
     void RestoreModTimeline(const ModTimeline& timeline);
+    void MarkBirdPortalScattered(const Guid& placement);
+    bool IsBirdPortalScattered(const Guid& placement) const;
+    void WaitForManualQuikLoadUpdate() { mWaitingForManualQuikLoadUpdate = true; }
+    void StartSimulationFrame() { mWaitingForManualQuikLoadUpdate = false; }
+    bool WaitingForManualQuikLoadUpdate() const { return mWaitingForManualQuikLoadUpdate; }
     const std::vector<SacredStonePlacement>& GetSacredStonePlacements() const { return mSacredStonePlacements; }
     const relive::Path_ContinuePoint* FindSacredStoneContact(FP_Point before, const FP_Point& after,
                                                            bool fullScale, bool mounted, bool eligible);
@@ -108,6 +113,8 @@ private:
 
     RescueProgress mRescueProgress;
     SacredStoneCheckpointHistory mSacredStoneHistory;
+    std::vector<Guid> mScatteredBirdPortals;
+    bool mWaitingForManualQuikLoadUpdate = false;
     std::vector<SacredStonePlacement> mSacredStonePlacements;
     std::optional<FP_Point> mLastMountedCheckpointPosition;
     const SaveData* mPendingNamedSave = nullptr;

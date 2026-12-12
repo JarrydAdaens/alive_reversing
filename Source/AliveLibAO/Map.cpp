@@ -359,14 +359,28 @@ ScreenChangeResult Map::GoTo_Camera()
 
 ModTimeline Map::CaptureModTimeline() const
 {
-    return {mRescueProgress.GetSnapshot(), mSacredStoneHistory};
+    return {mRescueProgress.GetSnapshot(), mSacredStoneHistory, mScatteredBirdPortals};
 }
 
 void Map::RestoreModTimeline(const ModTimeline& timeline)
 {
     mRescueProgress.RestoreSnapshot(timeline.mRescueProgress);
     mSacredStoneHistory = timeline.mSacredStones;
+    mScatteredBirdPortals = timeline.mScatteredBirdPortals;
     mLastMountedCheckpointPosition.reset();
+}
+
+void Map::MarkBirdPortalScattered(const Guid& placement)
+{
+    if (!IsBirdPortalScattered(placement))
+    {
+        mScatteredBirdPortals.push_back(placement);
+    }
+}
+
+bool Map::IsBirdPortalScattered(const Guid& placement) const
+{
+    return std::find(mScatteredBirdPortals.begin(), mScatteredBirdPortals.end(), placement) != mScatteredBirdPortals.end();
 }
 
 void Map::SetPendingNamedSave(const SaveData& save)
@@ -377,6 +391,7 @@ void Map::SetPendingNamedSave(const SaveData& save)
 void Map::VClearPendingSaveRestore()
 {
     mPendingNamedSave = nullptr;
+    mWaitingForManualQuikLoadUpdate = false;
 }
 
 ScreenChangeResult Map::StartLoadCamera()
@@ -442,6 +457,11 @@ void Map::LoadPathsAndPendSounds()
 
 void Map::ContinueLoadCamera()
 {
+    if (!mPendingSaveRestore)
+    {
+        mScatteredBirdPortals.clear();
+    }
+
     if (LevelChanged())
     {
         // Sound files pended by LoadPathsAndPendSounds

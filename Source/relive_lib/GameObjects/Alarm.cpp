@@ -6,9 +6,54 @@
 #include "../GameType.hpp"
 #include "../../relive_lib/Engine.hpp"
 #include "BaseMap.hpp"
+#include "../SaveStateBase.hpp"
+#include "../SerializedObjectData.hpp"
 
 s16 gAlarmInstanceCount = 0;
 Guid gAlarmObjId = Guid{}; // Only used in AE to kill the alarm in the last level
+
+struct Alarm::SaveState final : SaveStateBase
+{
+    SaveState() : SaveStateBase(ReliveTypes::eAlarm, sizeof(*this)) {}
+
+    States mPhase = States::eAfterConstructed;
+    Layer mLayer = Layer::eLayer_Above_FG1_39;
+    s32 mPauseUntil = 0;
+    s32 mEndFrame = 0;
+    s32 mRenderRed = 0;
+    s16 mRed = 0;
+};
+
+void Alarm::VGetSaveState(SerializedObjectData& save)
+{
+    // The AO gas countdown creates this alarm without an authored placement.
+    if (GetGameType() != GameType::eAo || mAlarmTlvInfo.IsValid() || mAlarmSwitchId != 0)
+    {
+        return;
+    }
+
+    SaveState state;
+    state.mPhase = mAlarmState;
+    state.mLayer = mEffectBaseLayer;
+    state.mPauseUntil = mAlarmPauseTimer;
+    state.mEndFrame = mAlarmDurationTimer;
+    state.mRenderRed = mEffectBaseRed;
+    state.mRed = mAlarmRed;
+    save.Write(state);
+}
+
+void Alarm::CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = save.ReadTmpPtr<SaveState>();
+    if (auto* alarm = relive_new Alarm(0, 0, 0, state->mLayer, resMan, map))
+    {
+        alarm->mAlarmState = state->mPhase;
+        alarm->mAlarmPauseTimer = state->mPauseUntil;
+        alarm->mAlarmDurationTimer = state->mEndFrame;
+        alarm->mEffectBaseRed = state->mRenderRed;
+        alarm->mAlarmRed = state->mRed;
+    }
+}
 
 Alarm::Alarm(relive::Path_Alarm* pTlv, const Guid& tlvId, ResourceManagerWrapper& resMan, BaseMap& map)
     : EffectBase(Layer::eLayer_Above_FG1_39, GetGameType() == GameType::eAo ? relive::TBlendModes::eBlend_1 : relive::TBlendModes::eBlend_3, resMan, map)

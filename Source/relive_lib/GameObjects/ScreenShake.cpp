@@ -4,6 +4,42 @@
 #include "../AliveLibAE/stdlib.hpp"
 #include "../relive_lib/PsxDisplay.hpp"
 #include "../relive_lib/Primitives.hpp"
+#include "../GameType.hpp"
+#include "../SaveStateBase.hpp"
+#include "../SerializedObjectData.hpp"
+
+namespace {
+struct ScreenShakeSaveState final : SaveStateBase
+{
+    ScreenShakeSaveState() : SaveStateBase(ReliveTypes::eScreenShake, sizeof(*this)) {}
+
+    s16 mRemainingFrames = 0;
+    bool mEnableShakeEvent = false;
+    bool mSofterShakes = false;
+};
+}
+
+void ScreenShake::VGetSaveState(SerializedObjectData& save)
+{
+    if (GetGameType() == GameType::eAo)
+    {
+        ScreenShakeSaveState state;
+        state.mRemainingFrames = mShakeNumber;
+        state.mEnableShakeEvent = mEnableShakeEvent;
+        state.mSofterShakes = mSofterShakes;
+        save.Write(state);
+    }
+}
+
+void ScreenShake::CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = save.ReadTmpPtr<ScreenShakeSaveState>();
+    if (auto* shake = relive_new ScreenShake(false, state->mSofterShakes, resMan, map))
+    {
+        shake->mShakeNumber = state->mRemainingFrames;
+        shake->mEnableShakeEvent = state->mEnableShakeEvent;
+    }
+}
 
 ScreenShake::ScreenShake(bool enableShakeEvent, bool softerShakes, ResourceManagerWrapper& resMan, BaseMap& map)
     : BaseGameObject(true, 0, resMan, map)

@@ -14,6 +14,31 @@
 #include "../../relive_lib/Engine.hpp"
 #include "../../AliveLibAE/Sfx.hpp"
 #include "BaseMap.hpp"
+#include "../SaveStateBase.hpp"
+#include "../SerializedObjectData.hpp"
+
+namespace {
+struct ParticleMotion final
+{
+    FP mX, mY, mZ;
+    FP mVelX, mVelY, mVelZ;
+};
+
+struct ParticleBurstSaveState final : SaveStateBase
+{
+    explicit ParticleBurstSaveState(u32 count)
+        : SaveStateBase(ReliveTypes::eParticleBurst, static_cast<u32>(sizeof(*this) + count * sizeof(ParticleMotion))), mCount(count) {}
+
+    u32 mCount;
+    FP mX, mY, mScale;
+    BurstType mBurstType = BurstType::eRocks;
+    u32 mEndFrame = 0;
+    u32 mFrameChangeCounter = 0;
+    s16 mFineScale = 0;
+    s32 mAnimationFrame = 0;
+    bool mFadeOut = false;
+};
+}
 
 struct ParticleBurst_Item final
 {
@@ -32,6 +57,12 @@ FP ParticleBurst::Random_Speed(FP scale)
 }
 
 ParticleBurst::ParticleBurst(FP xpos, FP ypos, u32 particleCount, FP scale, BurstType type, ResourceManagerWrapper& resMan, BaseMap& map, s32 fineScale, bool bFadeOut)
+    : ParticleBurst(xpos, ypos, particleCount, scale, type, resMan, map, fineScale, bFadeOut, nullptr)
+{
+}
+
+ParticleBurst::ParticleBurst(FP xpos, FP ypos, u32 particleCount, FP scale, BurstType type, ResourceManagerWrapper& resMan,
+                             BaseMap& map, s32 fineScale, bool bFadeOut, SerializedObjectData* restoredParticles)
     : BaseAnimatedWithPhysicsGameObject(0, resMan, map)
 {
     SetType(ReliveTypes::eParticleBurst);
@@ -171,6 +202,19 @@ ParticleBurst::ParticleBurst(FP xpos, FP ypos, u32 particleCount, FP scale, Burs
 
         mParticleItems[i].field_18_animation.SetRGB(GetAnimation().GetRgb());
 
+        if (restoredParticles)
+        {
+            const auto* saved = restoredParticles->ReadTmpPtr<ParticleMotion>();
+            auto& particle = mParticleItems[i];
+            particle.x = saved->mX;
+            particle.y = saved->mY;
+            particle.field_8_z = saved->mZ;
+            particle.field_C_x_speed = saved->mVelX;
+            particle.field_10_y_speed = saved->mVelY;
+            particle.field_14_z_speed = saved->mVelZ;
+            continue;
+        }
+
         mParticleItems[i].x = mXPos;
         mParticleItems[i].y = mYPos;
         mParticleItems[i].field_8_z = FP_FromInteger(0);
@@ -184,6 +228,49 @@ ParticleBurst::ParticleBurst(FP xpos, FP ypos, u32 particleCount, FP scale, Burs
         {
             mRGB.SetRGB(60, 60, 60);
         }
+    }
+}
+
+void ParticleBurst::VGetSaveState(SerializedObjectData& save)
+{
+    if (!mPreserveImpact)
+    {
+        return;
+    }
+
+    ParticleBurstSaveState state(static_cast<u32>(mParticleCount));
+    state.mX = mXPos;
+    state.mY = mYPos;
+    state.mScale = GetSpriteScale();
+    state.mBurstType = mType;
+    state.mEndFrame = mAliveTimer;
+    state.mFineScale = mFineScale;
+    state.mFadeOut = mFadeout;
+    state.mAnimationFrame = GetAnimation().GetCurrentFrame();
+    state.mFrameChangeCounter = GetAnimation().GetFrameChangeCounter();
+    save.Write(state);
+    for (s16 i = 0; i < mParticleCount; ++i)
+    {
+        const auto& particle = mParticleItems[i];
+        save.Write(ParticleMotion{particle.x, particle.y, particle.field_8_z, particle.field_C_x_speed,
+                                  particle.field_10_y_speed, particle.field_14_z_speed});
+    }
+}
+
+void ParticleBurst::CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map)
+{
+    const auto* state = save.ReadTmpPtr<ParticleBurstSaveState>();
+    if (auto* burst = relive_new ParticleBurst(state->mX, state->mY, state->mCount, state->mScale, state->mBurstType,
+                                              resMan, map, state->mFineScale, state->mFadeOut, &save))
+    {
+        burst->mPreserveImpact = true;
+        burst->mAliveTimer = state->mEndFrame;
+        burst->GetAnimation().SetCurrentFrame(state->mAnimationFrame);
+        burst->GetAnimation().SetFrameChangeCounter(state->mFrameChangeCounter);
+    }
+    else
+    {
+        save.SkipRead(state->mSize - static_cast<u32>(sizeof(*state)));
     }
 }
 

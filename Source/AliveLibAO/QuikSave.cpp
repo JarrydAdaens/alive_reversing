@@ -37,6 +37,10 @@
 #include "SecurityOrb.hpp"
 #include "ChimeLock.hpp"
 #include "BackgroundGlukkon.hpp"
+#include "Lever.hpp"
+#include "../relive_lib/GameObjects/Alarm.hpp"
+#include "../relive_lib/GameObjects/ParticleBurst.hpp"
+#include "../relive_lib/GameObjects/ScreenShake.hpp"
 #include "Shrykull.hpp"
 #include "DDCheat.hpp"
 #include "../relive_lib/BaseMap.hpp"
@@ -194,7 +198,9 @@ void QuikSave::LoadManualSave(BaseMap& map, bool onDeath)
 
     RestoreWorldInfo(gActiveQuicksaveData.mWorldInfo);
     gSwitchStates = gActiveQuicksaveData.mSwitchStates;
-    static_cast<Map&>(map).RestoreModTimeline(gActiveQuicksaveData.mModTimeline);
+    auto& aoMap = static_cast<Map&>(map);
+    aoMap.WaitForManualQuikLoadUpdate();
+    aoMap.RestoreModTimeline(gActiveQuicksaveData.mModTimeline);
     gActiveQuicksaveData.mCheckpoint = gActiveQuicksaveData.mCheckpointAtManualSave;
     SaveGame::RestoreNamedCheckpoint(*gActiveQuicksaveData.mNamedCheckpointAtManualSave);
     gActiveQuicksaveData.mManualSaveIsDeathTarget = true;
@@ -335,6 +341,22 @@ void QuikSave::RestoreBlyData(PendingObjectRestoreData& pSaveData, ResourceManag
 
             case ReliveTypes::eBackgroundGlukkon:
                 BackgroundGlukkon::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eLever:
+                Lever::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eAlarm:
+                Alarm::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eParticleBurst:
+                ParticleBurst::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
+                break;
+
+            case ReliveTypes::eScreenShake:
+                ScreenShake::CreateFromSaveState(pSaveData.mObjectsStateData, resMan, map);
                 break;
 
             case ReliveTypes::eShrykull:

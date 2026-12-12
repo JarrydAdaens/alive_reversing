@@ -235,31 +235,15 @@ void FallingItem::VUpdate()
 
                 relive_new ScreenShake(false, false, mResMan, mMap);
 
-                if (mMap.mCurrentLevel == EReliveLevelIds::eRuptureFarms || mMap.mCurrentLevel == EReliveLevelIds::eRuptureFarmsReturn)
+                const bool isFactory = mMap.mCurrentLevel == EReliveLevelIds::eRuptureFarms
+                    || mMap.mCurrentLevel == EReliveLevelIds::eRuptureFarmsReturn;
+                for (const auto type : {isFactory ? BurstType::eMeat : BurstType::eRocks, BurstType::eSticks})
                 {
-                    relive_new ParticleBurst(
-                        mXPos,
-                        mYPos,
-                        25,
-                        GetSpriteScale(),
-                        BurstType::eMeat, mResMan, mMap);
+                    if (auto* burst = relive_new ParticleBurst(mXPos, mYPos, 25, GetSpriteScale(), type, mResMan, mMap))
+                    {
+                        burst->PreserveImpactOnQuikLoad();
+                    }
                 }
-                else
-                {
-                    relive_new ParticleBurst(
-                        mXPos,
-                        mYPos,
-                        25,
-                        GetSpriteScale(),
-                        BurstType::eRocks, mResMan, mMap);
-                }
-
-                relive_new ParticleBurst(
-                    mXPos,
-                    mYPos,
-                    25,
-                    GetSpriteScale(),
-                    BurstType::eSticks, mResMan, mMap);
             }
             else
             {

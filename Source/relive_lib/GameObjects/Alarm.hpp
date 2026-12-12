@@ -17,6 +17,8 @@ public:
 
     virtual void VRender(OrderingTable& ot) override;
     virtual void VUpdate() override;
+    void VGetSaveState(SerializedObjectData& save) override;
+    static void CreateFromSaveState(SerializedObjectData& save, ResourceManagerWrapper& resMan, BaseMap& map);
 
 private:
     s16 mAlarmRed = 0;
@@ -33,6 +35,7 @@ private:
         eDisabled
     };
     States mAlarmState;
+    struct SaveState;
     u16 mAlarmSwitchId = 0;
     u16 mAlarmDuration = 0;
 };

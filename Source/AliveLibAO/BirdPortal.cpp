@@ -210,6 +210,7 @@ void BirdPortal::VUpdate()
                     }
 
                     mDovesExist = false;
+                    static_cast<Map&>(mMap).MarkBirdPortalScattered(mTlvInfo);
 
                     BaseGameObject* pThrowableIndicator = sObjectIds.Find(mThrowableTotalIndicator, ReliveTypes::eThrowableTotalIndicator);
                     if (pThrowableIndicator)
