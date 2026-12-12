@@ -43,6 +43,7 @@ Mod Options for both features and the existing hints.
 - [Story 16 — Let Abe slap Mudokons in Oddysee](#story-16) · Verified
 - [Story 17 — Sort named saves on the Oddysee Load screen](#story-17) · Verified
 - [Story 18 — Give Abe separate Possession and Spirit Chants](#story-18) · Not started
+- [Story 19 — Let Abe kill bats with rocks and grenades](#story-19) · Not started
 
 ## Stories
 
@@ -540,6 +541,43 @@ held powers. Check that the preference survives a relaunch and a gameplay load,
 that both profiles apply their expected settings, and that Exoddus retains its
 existing controls.
 
+<a id="story-19"></a>
+
+### Story 19 — Let Abe kill bats with rocks and grenades
+
+As an Oddysee player, I want to clear bats with a well-aimed throw or a timed
+grenade blast so I can trade a limited item and the risk of an explosion for
+a safer crossing. A rock kill in the Stockyards of *New ’n’ Tasty* is the
+reference for the bat’s death reaction.
+[Rockin’ Mudokon achievement](https://steamcommunity.com/achievements/314660) ·
+[Stockyards footage](https://www.youtube.com/watch?v=BXSZEb2WYAY)
+
+[Implementation plan](../implementation-plans/milestone-1/killable-bats/plan.md)
+
+#### Acceptance
+
+- Mod Options offers a **Bats Can Be Killed** checkbox. It starts checked for
+  new settings and settings that predate the option. The choice persists
+  across relaunches and applies independently of saves. The `all-mods` profile
+  enables it, and the `vanilla` profile disables it. Turning it off restores
+  the original bat behavior for both projectile impacts and explosions.
+- With the option on, a thrown rock or grenade that directly hits a live bat
+  bounces off and kills it on impact. The grenade continues on its existing
+  fuse, and the throw uses the normal inventory rules. A killed bat stops
+  chasing and biting immediately.
+- An explosion kills live bats within its existing damage area, including when
+  a timed grenade detonates near a bat without making contact. The explosion
+  still presents the usual danger to Abe.
+- Check the reference footage frame by frame during implementation to confirm
+  whether the bat falls or vanishes in a burst. Give the Oddysee bat a matching
+  death reaction using the fork’s existing effects where suitable.
+- Verify a direct hit with each projectile, a near-miss whose timed blast kills
+  the bat, and a blast outside damage range that leaves it alive. Exercise
+  airborne and ground blasts. Show that killing a bat clears the hazard on a
+  staged crossing and that a grenade can still harm Abe. Repeat the impact and
+  blast checks with the option off, and verify the checkbox persists after a
+  relaunch.
+
 ## Dependencies
 
 Use the verified Windows beta-based build with staged Steam data. Milestone 1
@@ -564,6 +602,7 @@ owns story status. Upstream issues provide the source reports.
 | 16 | Reuse the preferences and menu from Stories 7 and 14, the save routes from Story 1 and the Milestone 2 gameplay harness. |
 | 17 | Reuse the existing named-save list and local settings. Test with staged Oddysee saves and an Xbox-style controller. |
 | 18 | Reuse the preferences and menu from Stories 7 and 14. Use the playable Oddysee build and staged controller fixtures with a red Spirit Ring and a blue Shrykull charge. Use staged Exoddus data for the shared-input regression check. |
+| 19 | Reuse the preferences and menu from Stories 7 and 14. Use staged Oddysee fixtures with live bats, rocks and grenades. Check the *New ’n’ Tasty* footage before choosing the death effect. |
 
 The Oddysee cases can be reproduced independently on the current build. The
 scope of each fix depends on the reproduction and which behavior the reference
