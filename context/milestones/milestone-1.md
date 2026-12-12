@@ -428,10 +428,14 @@ that interaction when I enable it in Mod Options.
 #### Acceptance
 
 - With **Mudokon Slap** enabled, a standing, player-controlled Abe can hold
-  mapped Run and tap mapped Action to slap one ordinary Mudokon or standing
-  Slig within reach. The target falls down, gets back up and keeps its health.
-  A Mudokon can still follow, wait and enter a portal. Holding the input
-  produces one slap.
+  mapped Run and tap mapped Action to slap one ordinary Mudokon or eligible
+  Slig within reach. A Slig can be hit while asleep or from either side.
+  It falls, gets up on alert, and responds to Abe if it can see him.
+  Holding the input produces one slap.
+- Contact lands on animation frame 5. A worker loses 7.7% of full health and
+  dies if enough hits land before recovery. A surviving worker gets back up,
+  gives one angry vocal reaction after Abe stops, and remains available to
+  follow, wait and enter a portal.
 - The chord plays the swing when no target or existing interaction claims
   the press. A live Slog, Scrab or Paramite within reach keeps the existing
   Action fallback when there is no eligible slap target.
@@ -442,8 +446,8 @@ that interaction when I enable it in Mod Options.
   launches and applies independently of saves. The `all-mods` profile enables
   it, and the `vanilla` profile retains stock Action behavior.
 - QuikSave, QuikLoad, named saves and checkpoint recovery leave Abe and the
-  Mudokon playable. A load during a slap cannot repeat the hit or change
-  saved, dead or remaining rescue counts. Existing mine, lever, GameSpeak and
+  Mudokon playable. Loading restores worker damage and rescue counts from the
+  snapshot without repeating a slap. Existing mine, lever, GameSpeak and
   Exoddus behavior is preserved.
 
 [Backlog source](../backlog/backlog-1.md#ao-slap-01--let-abe-slap-mudokons-in-oddysee) · [Implementation plan](../implementation-plans/milestone-1/16-abe-mudokon-slap/plan.md)

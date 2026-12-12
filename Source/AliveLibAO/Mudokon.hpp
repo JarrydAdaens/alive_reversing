@@ -253,7 +253,7 @@ public:
     bool IsFleeingTo(const BirdPortal& portal) const;
     bool CanReactToSlap();
     bool IsReactingToSlap() const { return mSlapRecovery.has_value(); }
-    void ReactToSlap();
+    void ReactToSlap(bool legacyImpact);
 
     virtual void VUpdateResBlock();
     virtual s16 VGetMotion(eMotionType motionType) override
@@ -428,6 +428,8 @@ public:
     bool mbMotionChanged = false;
 
 private:
+    void UpdateSlapAftermath();
+
     struct SlapRecovery
     {
         eMudMotions mMotion;
@@ -436,6 +438,14 @@ private:
         bool mGettingUp = false;
     };
     std::optional<SlapRecovery> mSlapRecovery;
+
+    struct SlapAftermath
+    {
+        FP mDamage = {};
+        s32 mHealAt = 0;
+        s32 mSpeakAt = 0;
+    };
+    SlapAftermath mSlapAftermath;
 };
 
 } // namespace AO

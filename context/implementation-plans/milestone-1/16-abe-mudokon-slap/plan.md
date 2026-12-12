@@ -1,5 +1,27 @@
 # Implementation plan — Let Abe slap Mudokons in Oddysee
 
+## Follow-up — Exoddus-style impact and reactions
+
+- Keep the optional Run + Action swing and retime its windup so the contact
+  pose, hit sound and reaction line up on frame 5. Earlier controller recordings
+  retain their original impact timing and reactions.
+- Allow hits on sleeping and waking Sligs and on grounded Sligs preparing to
+  shoot or shooting. The guard goes on alert at impact and plays the fall and
+  get-up in place. On recovery it uses normal sight and shooting rules, turning
+  to search if it has not spotted Abe.
+- A worker loses 7.7% of full health on each hit. Slap damage recovers five
+  seconds after the last hit at the normal tick rate. The angry voice plays
+  once after the worker gets up and gets a break from slaps. A fatal hit
+  uses the worker's ordinary death and rescue bookkeeping.
+- Save and restore the worker's accumulated slap damage and its timers
+  with the optional save record extension. Older records still load.
+- Windows Debug verification passed 154 engine tests and 16 staged gameplay
+  checks in RuptureFarms. The traces captured frame-5 contact, front and rear
+  hits, a sleeping Slig hit, alert and shooting responses, a hidden Abe, one
+  angry line after two hits, the fatal thirteenth hit, QuikLoad of an injured
+  worker and stock lever priority. The controller fixture checked the
+  preference markers for the current move and earlier variants.
+
 ## Follow-up — Empty swings and knockdowns
 
 - Allow a standing Run + Action swing without a target after checking stock
@@ -40,11 +62,11 @@
 
 Route as a single AO gameplay story. Start with the animation and input audit, then review the state transitions and verify them in a staged Windows build.
 
-## Objective and scope
+## Initial objective and scope
 
 Give standing, player-controlled Abe an optional close-range slap against one ordinary Mudokon. Hold mapped Run and tap mapped Action when an existing interaction has no claim on the press. Provide a brief nonlethal reaction and return both characters to normal play.
 
-## Non-goals
+## Initial exclusions
 
 Enemy slaps, mounted or airborne slaps, new GameSpeak commands and Exoddus-style emotion systems are separate feature candidates. The supported recipient is a normal Oddysee worker whose current state can safely accept a brief reaction.
 

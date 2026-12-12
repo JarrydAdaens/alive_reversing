@@ -31,6 +31,7 @@ constexpr char kFormat[] = "relive-ao-controller-v2";
 constexpr u32 kActionOnlySlap = 1u << 4;
 constexpr u32 kRunActionSlap = 1u << 5;
 constexpr u32 kSlapKnockdown = 1u << 6;
+constexpr u32 kSlapImpactAndDamage = 1u << 7;
 constexpr std::size_t kMaxReplayFrames = 2'000'000;
 constexpr u32 kMaxChunks = 10'000;
 constexpr std::size_t kAbeMotionIndex = 7;
@@ -171,7 +172,7 @@ void ControllerRecording::SetPreferences(const ModPreferences& prefs)
         | (prefs.mSpeechCommandHints ? 2u : 0u)
         | (prefs.mMudokonRescueTracker ? 4u : 0u)
         | (prefs.mControllerRumble ? 8u : 0u)
-        | (prefs.mMudokonSlap ? (kRunActionSlap | kSlapKnockdown) : 0u);
+        | (prefs.mMudokonSlap ? (kRunActionSlap | kSlapKnockdown | kSlapImpactAndDamage) : 0u);
     const bool capture = mAllowCapture && prefs.mInputRecording;
     if (capture != mCapture)
     {
@@ -203,8 +204,9 @@ bool ControllerRecording::LoadReplay(const std::string& file, const std::optiona
                 }), "invalid gameplay state");
             return value.get<State>();
         };
-        // Preserve both earlier slap variants. All other preferences still have to match.
-        const u32 flinchPreferences = mPreferences & ~kSlapKnockdown;
+        // Preserve the earlier slap variants. All other preferences still have to match.
+        const u32 knockdownPreferences = mPreferences & ~kSlapImpactAndDamage;
+        const u32 flinchPreferences = knockdownPreferences & ~kSlapKnockdown;
         const u32 actionOnlyPreferences = (flinchPreferences & kRunActionSlap)
             ? (flinchPreferences & ~kRunActionSlap) | kActionOnlySlap
             : flinchPreferences;
@@ -220,7 +222,8 @@ bool ControllerRecording::LoadReplay(const std::string& file, const std::optiona
             const u32 preferences = ReadUnsigned<u32>(header.at("preferences"));
             Require((hasFrameSeed || header.at("format") == kLegacyFormat)
                 && header.at("build").is_string() && !mBuild.empty() && header.at("mod") == mMod
-                && (preferences == mPreferences || preferences == flinchPreferences || preferences == actionOnlyPreferences)
+                && (preferences == mPreferences || preferences == knockdownPreferences
+                    || preferences == flinchPreferences || preferences == actionOnlyPreferences)
                 && ReadUnsigned<u32>(header.at("chunk")) == chunk
                 && ReadUnsigned<std::size_t>(header.at("first_step")) == mReplayFrames.size(),
                 "invalid header or different mod or preferences");
@@ -236,7 +239,10 @@ bool ControllerRecording::LoadReplay(const std::string& file, const std::optiona
             {
                 provenance = header;
                 mLegacySlapInput = (preferences & kActionOnlySlap) != 0;
-                mLegacySlapReaction = preferences != mPreferences;
+                mLegacySlapReaction = (preferences & kRunActionSlap) != 0
+                    ? (preferences & kSlapKnockdown) == 0
+                    : mLegacySlapInput;
+                mLegacySlapImpact = (preferences & kSlapImpactAndDamage) == 0;
                 if (header.at("build") != mBuild)
                 {
                     LOG_INFO("AO controller replay on a different executable (%s)", mBuild.c_str());

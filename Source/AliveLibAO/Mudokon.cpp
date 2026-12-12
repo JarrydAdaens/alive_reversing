@@ -469,9 +469,15 @@ void Mudokon::VUpdate()
         {
             GetAnimation().SetFrame(mSlapRecovery->mFrame);
             GetAnimation().SetFrameChangeCounter(mSlapRecovery->mFrameCounter);
+            if (mSlapAftermath.mDamage > FP_FromInteger(0))
+            {
+                mSlapAftermath.mSpeakAt = MakeTimer(15);
+            }
         }
         mSlapRecovery.reset();
     }
+
+    UpdateSlapAftermath();
 
     const auto old_motion = mCurrentMotion;
     const auto old_brain = field_1B8_brain_state;
@@ -571,8 +577,31 @@ bool Mudokon::CanReactToSlap()
     }
 }
 
-void Mudokon::ReactToSlap()
+void Mudokon::ReactToSlap(bool legacyImpact)
 {
+    if (!legacyImpact)
+    {
+        const auto damage = FP_FromDouble(0.077);
+        if (mHealth <= damage)
+        {
+            SetFatalHealth();
+            mCurrentMotion = eMudMotions::Motion_46_FallLandDie;
+            mNextMotion = eMudMotions::None_m1;
+            mPersist = false;
+            field_1B8_brain_state = 11;
+            field_1C0_timer = MakeTimer(90);
+            RemoveAlerted();
+            VUpdateResBlock();
+            Mudokon_SFX(MudSounds::eKnockbackOuch_10, 0, field_124_voice_pitch, this, mMap);
+            return;
+        }
+
+        mHealth -= damage;
+        mSlapAftermath.mDamage += damage;
+        mSlapAftermath.mHealAt = MakeTimer(150);
+        mSlapAftermath.mSpeakAt = 0;
+    }
+
     mSlapRecovery = SlapRecovery{
         mCurrentMotion,
         GetAnimation().GetCurrentFrame(),
@@ -580,6 +609,35 @@ void Mudokon::ReactToSlap()
     };
     GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::Mudokon_Knockback));
     Mudokon_SFX(MudSounds::eKnockbackOuch_10, 0, field_124_voice_pitch, this, mMap);
+}
+
+void Mudokon::UpdateSlapAftermath()
+{
+    if (mSlapAftermath.mDamage <= FP_FromInteger(0))
+    {
+        return;
+    }
+    if (mHealth <= FP_FromInteger(0))
+    {
+        mSlapAftermath = {};
+        return;
+    }
+
+    const auto now = static_cast<s32>(sGnFrame);
+    const bool aboutToBeSlapped = gAbe && gAbe->IsSlappingAt(*this);
+    if (mSlapAftermath.mSpeakAt && now >= mSlapAftermath.mSpeakAt && !aboutToBeSlapped)
+    {
+        mSlapAftermath.mSpeakAt = 0;
+        if (field_1B8_brain_state == 8 || field_1B8_brain_state == 10)
+        {
+            Mudokon_SFX(MudSounds::eAngry_5, 0, field_124_voice_pitch, this, mMap);
+        }
+    }
+    if (now >= mSlapAftermath.mHealAt && !aboutToBeSlapped)
+    {
+        mHealth = std::min(FP_FromInteger(1), mHealth + mSlapAftermath.mDamage);
+        mSlapAftermath = {};
+    }
 }
 
 void Mudokon::VScreenChanged()
@@ -780,6 +838,7 @@ bool Mudokon::VTakeDamage(BaseGameObject* pFrom)
 void Mudokon::SetFatalHealth()
 {
     mHealth = FP_FromInteger(0);
+    mSlapAftermath = {};
     RecordDeath();
 }
 
@@ -3475,6 +3534,7 @@ s16 Mudokon::Brain_9_CrouchScrub()
                 if (mHealth > FP_FromInteger(0))
                 {
                     mHealth = FP_FromInteger(1);
+                    mSlapAftermath = {};
                 }
                 return 2;
             }
@@ -4436,12 +4496,30 @@ void Mudokon::VGetSaveState(SerializedObjectData& pSaveBuffer)
         data.mBirdPortalId = portal->mBaseGameObjectTlvInfo;
     }
 
-    pSaveBuffer.Write(data);
+    if (mSlapAftermath.mDamage > FP_FromInteger(0))
+    {
+        data.mSize += sizeof(mSlapAftermath);
+        pSaveBuffer.Write(data);
+        pSaveBuffer.Write(mSlapAftermath);
+    }
+    else
+    {
+        pSaveBuffer.Write(data);
+    }
 }
 
 void Mudokon::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map)
 {
     const auto pState = pBuffer.ReadTmpPtr<MudokonSaveState>();
+    SlapAftermath slapAftermath;
+    if (pState->mSize == sizeof(MudokonSaveState) + sizeof(SlapAftermath))
+    {
+        slapAftermath = *pBuffer.ReadTmpPtr<SlapAftermath>();
+    }
+    else if (pState->mSize != sizeof(MudokonSaveState))
+    {
+        ALIVE_FATAL("Unexpected Oddysee Mudokon record size %u", pState->mSize);
+    }
     auto pTlv = map.TLV_From_Offset_Lvl_Cam(pState->mTlvId).GetTlv();
     if (!pTlv)
     {
@@ -4484,6 +4562,7 @@ void Mudokon::CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManager
         }
 
         pMud->mHealth = pState->mHealth;
+        pMud->mSlapAftermath = slapAftermath;
         pMud->mPreviousMotion = pState->mPreviousMotion;
         pMud->mNextMotion = pState->mNextMotion;
         pMud->BaseAliveGameObjectLastLineYPos = FP_FromInteger(pState->mLastLineYPos);

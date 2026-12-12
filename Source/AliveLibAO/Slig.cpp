@@ -529,10 +529,22 @@ void Slig::VUpdate()
             return;
         }
         VUpdateAnimData();
-        if (canFinish)
+        if (canFinish && mSlapRecovery->mLegacyImpact)
         {
             GetAnimation().SetFrame(mSlapRecovery->mFrame);
             GetAnimation().SetFrameChangeCounter(mSlapRecovery->mFrameCounter);
+        }
+        else if (canFinish)
+        {
+            field_114_timer = MakeTimer(std::max<s32>(60, field_174_tlv->mAlertedListenTime));
+            if (CanSeeAbeAfterSlap())
+            {
+                RespondToEnemyOrPatrol();
+            }
+            else if (!mSlapRecovery->mSawAbe)
+            {
+                mNextMotion = eSligMotions::Motion_5_TurnAroundStanding;
+            }
         }
         mSlapRecovery.reset();
     }
@@ -668,7 +680,7 @@ void Slig::VUpdate()
     }
 }
 
-bool Slig::CanReactToSlap()
+bool Slig::CanReactToSlap(bool legacyImpact)
 {
     if (GetDead() || mHealth <= FP_FromInteger(0) || GetPossessed() || this == sControlledCharacter
         || GetElectrocuted() || GetElectrocuting() || mbGotShot || mbMotionChanged || mSlapRecovery
@@ -688,19 +700,53 @@ bool Slig::CanReactToSlap()
         case eSligMotions::Motion_5_TurnAroundStanding:
         case eSligMotions::Motion_19_WalkToStand:
             return true;
+        case eSligMotions::Motion_6_Shoot:
+        case eSligMotions::Motion_14_ShootToStand:
+        case eSligMotions::Motion_31_SpeakAIFreeze:
+        case eSligMotions::Motion_33_Sleeping:
+        case eSligMotions::Motion_34_SleepingToStand:
+            return !legacyImpact;
         default:
             return false;
     }
 }
 
-void Slig::ReactToSlap()
+bool Slig::CanSeeAbeAfterSlap()
 {
-    // Suspend the current behavior while the fall plays in place.
-    mSlapRecovery = SlapRecovery{
-        mCurrentMotion,
-        GetAnimation().GetCurrentFrame(),
-        static_cast<u16>(GetAnimation().GetFrameChangeCounter()),
-    };
+    return gAbe && sControlledCharacter == gAbe && gAbe->mHealth > FP_FromInteger(0)
+        && VOnSameYLevel(gAbe) && VIsFacingMe(gAbe) && !IsInInvisibleZone(gAbe)
+        && !gAbe->GetInvisible() && !IsWallBetween(this, gAbe) && !IsAbeEnteringDoor(gAbe)
+        && mMap.Is_Point_In_Current_Camera(mCurrentLevel, mCurrentPath, mXPos, mYPos, 0)
+        && !EventGet(Event::kEventResetting);
+}
+
+void Slig::ReactToSlap(bool legacyImpact)
+{
+    if (!legacyImpact)
+    {
+        const bool wasAsleep = mCurrentMotion == eSligMotions::Motion_33_Sleeping;
+        const bool sawAbe = !wasAsleep && CanSeeAbeAfterSlap();
+        GetAnimation().SetFlipX(IsFacingEffectiveLeft(this) != 0);
+        mCurrentMotion = eSligMotions::Motion_0_StandIdle;
+        mNextMotion = sawAbe ? eSligMotions::None_m1 : eSligMotions::Motion_5_TurnAroundStanding;
+        mVelX = FP_FromInteger(0);
+        mVelY = FP_FromInteger(0);
+        mReturnToPreviousMotion = false;
+        SetBrain(&Slig::Brain_GetAlerted);
+        field_114_timer = MakeTimer(std::max<s32>(60, field_174_tlv->mAlertedListenTime));
+        mSlapRecovery = SlapRecovery{mCurrentMotion, 0, 1, false, false, sawAbe};
+        Environment_SFX(EnvironmentSfx::eKnockback_13, 0, 0x7FFF, this, mMap);
+    }
+    else
+    {
+        mSlapRecovery = SlapRecovery{
+            mCurrentMotion,
+            GetAnimation().GetCurrentFrame(),
+            static_cast<u16>(GetAnimation().GetFrameChangeCounter()),
+            false,
+            true,
+        };
+    }
     GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::Slig_Knockback));
 }
 

@@ -815,7 +815,22 @@ void Abe::VUpdate()
 
                 if (mCurrentMotion != eAbeMotions::Motion_15_Null && !mShrivel)
                 {
-                    GetAnimation().Set_Animation_Data(GetAnimRes(sAbeMotionAnimIds[static_cast<u32>(mCurrentMotion)]));
+                    auto& animation = GetAnimRes(sAbeMotionAnimIds[static_cast<u32>(mCurrentMotion)]);
+                    if (mCurrentMotion == eAbeMotions::Motion_165_SlapMudokon && !UsesLegacySlapImpact())
+                    {
+                        // Hold the first two windup poses an extra frame each. The
+                        // stock swing's first contact pose then lands on frame 5.
+                        auto slapAnimation = animation;
+                        slapAnimation.mJsonPtr = std::make_shared<AnimationAttributesAndFrames>(*animation.mJsonPtr);
+                        auto& frames = slapAnimation.mJsonPtr->mFrames;
+                        frames.insert(frames.begin() + 2, animation.mJsonPtr->mFrames[1]);
+                        frames.insert(frames.begin() + 1, animation.mJsonPtr->mFrames[0]);
+                        GetAnimation().Set_Animation_Data(slapAnimation);
+                    }
+                    else
+                    {
+                        GetAnimation().Set_Animation_Data(animation);
+                    }
 
                     field_12C_timer = sGnFrame;
 
@@ -2477,12 +2492,14 @@ bool Abe::HasGroundForSlap()
 bool Abe::IsInSlapReach(const BaseAliveGameObject& actor)
 {
     const auto distance = actor.mXPos - mXPos;
+    const bool overlapsSlig = actor.Type() == ReliveTypes::eSlig
+        && distance == FP_FromInteger(0) && !UsesLegacySlapImpact();
     return actor.GetSpriteScale() == GetSpriteScale()
-        && (GetAnimation().GetFlipX() ? distance < FP_FromInteger(0) : distance > FP_FromInteger(0))
+        && (overlapsSlig || (GetAnimation().GetFlipX() ? distance < FP_FromInteger(0) : distance > FP_FromInteger(0)))
         && FP_Abs(distance) <= ScaleToGridSize(GetSpriteScale())
         && FP_Abs(actor.mYPos - mYPos) <= FP_FromInteger(10) * GetSpriteScale()
         && mMap.Is_Point_In_Current_Camera(actor.mCurrentLevel, actor.mCurrentPath, actor.mXPos, actor.mYPos, 0)
-        && !WallHit(FP_FromInteger(30) * GetSpriteScale(), distance);
+        && (overlapsSlig || !WallHit(FP_FromInteger(30) * GetSpriteScale(), distance));
 }
 
 bool Abe::CanSlap(BaseAliveGameObject& actor)
@@ -2492,10 +2509,22 @@ bool Abe::CanSlap(BaseAliveGameObject& actor)
         case ReliveTypes::eMudokon:
             return static_cast<Mudokon&>(actor).CanReactToSlap() && IsInSlapReach(actor);
         case ReliveTypes::eSlig:
-            return static_cast<Slig&>(actor).CanReactToSlap() && IsInSlapReach(actor);
+            return static_cast<Slig&>(actor).CanReactToSlap(UsesLegacySlapImpact()) && IsInSlapReach(actor);
         default:
             return false;
     }
+}
+
+bool Abe::UsesLegacySlapImpact() const
+{
+    const auto* recording = mResMan.ControllerRecording();
+    return recording && recording->UsesLegacySlapImpact();
+}
+
+bool Abe::IsSlappingAt(const BaseAliveGameObject& actor)
+{
+    return mCurrentMotion == eAbeMotions::Motion_165_SlapMudokon
+        && (mSlapTarget.IsValid() ? mSlapTarget == actor.mBaseGameObjectId : IsInSlapReach(actor));
 }
 
 eAbeMotions Abe::HandleDoAction()
@@ -8325,8 +8354,9 @@ void Abe::Motion_165_SlapMudokon()
         return;
     }
 
-    // Frame 3 is the first forward extension of the hand in the stock swing.
-    if (GetAnimation().GetCurrentFrame() >= 3 && mSlapTarget.IsValid())
+    const bool legacyImpact = UsesLegacySlapImpact();
+    const s32 impactFrame = legacyImpact ? 3 : 5;
+    if (GetAnimation().GetCurrentFrame() >= impactFrame && mSlapTarget.IsValid())
     {
         auto* target = sObjectIds.Find_Impl(mSlapTarget);
         mSlapTarget = Guid{};
@@ -8338,11 +8368,11 @@ void Abe::Motion_165_SlapMudokon()
             {
                 if (actor.Type() == ReliveTypes::eMudokon)
                 {
-                    static_cast<Mudokon&>(actor).ReactToSlap();
+                    static_cast<Mudokon&>(actor).ReactToSlap(legacyImpact);
                 }
                 else
                 {
-                    static_cast<Slig&>(actor).ReactToSlap();
+                    static_cast<Slig&>(actor).ReactToSlap(legacyImpact);
                 }
             }
         }

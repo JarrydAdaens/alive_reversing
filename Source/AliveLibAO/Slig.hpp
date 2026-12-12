@@ -252,8 +252,8 @@ public:
     virtual bool VOnSameYLevel(BaseAnimatedWithPhysicsGameObject* pOther) override;
     virtual void VGetSaveState(SerializedObjectData& pSaveBuffer) override;
     static void CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
-    bool CanReactToSlap();
-    void ReactToSlap();
+    bool CanReactToSlap(bool legacyImpact);
+    void ReactToSlap(bool legacyImpact);
     bool IsReactingToSlap() const { return mSlapRecovery.has_value(); }
     const Guid& TlvId() const { return field_134_tlvInfo; }
     virtual s16 VGetMotion(eMotionType motionType) override
@@ -445,12 +445,16 @@ public:
     bool mbMotionChanged = false;
 
 private:
+    bool CanSeeAbeAfterSlap();
+
     struct SlapRecovery
     {
         eSligMotions mMotion;
         s32 mFrame;
         u16 mFrameCounter;
         bool mGettingUp = false;
+        bool mLegacyImpact = false;
+        bool mSawAbe = false;
     };
     std::optional<SlapRecovery> mSlapRecovery;
 };

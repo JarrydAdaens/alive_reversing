@@ -651,6 +651,7 @@ public:
     bool CanUseQuikSave() const;
     bool IsInSlapReach(const BaseAliveGameObject& actor);
     bool CanSlap(BaseAliveGameObject& actor);
+    bool IsSlappingAt(const BaseAliveGameObject& actor);
     bool HasGroundForSlap();
     s16 RestorePreparedThrowable();
     void FollowLift();
@@ -897,6 +898,7 @@ public:
     Guid mWellExitId = {};
     Guid mThrowable = {};
     Guid mSlapTarget = {};
+    bool UsesLegacySlapImpact() const;
     bool mRecreatePreparedThrowable = false;
     bool PrepareThrowable();
     ::BaseThrowable* UpdateThrowableAim();
