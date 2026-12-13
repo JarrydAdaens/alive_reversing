@@ -132,6 +132,7 @@ constexpr ModOption kModOptions[]{
     {"Input Recording", &ModPreferences::mInputRecording},
     {"Mudokon Slap", &ModPreferences::mMudokonSlap},
     {"Separate Chant Controls", &ModPreferences::mSeparateChantControls},
+    {"Bats Can Be Killed", &ModPreferences::mBatsCanBeKilled},
 };
 
 static void DrawOptionsRect(OrderingTable& ot, Poly_G4& rect, s32 left, s32 top, s32 right, s32 bottom, Prim_RGB color)
@@ -2156,8 +2157,8 @@ void Menu::Options_Mods_Update()
 void Menu::Options_Mods_Render(OrderingTable& ot)
 {
     constexpr s16 checkboxX = 135;
-    constexpr s16 rowTop = 58;
-    constexpr s16 rowSpacing = 20;
+    constexpr s16 rowTop = 56;
+    constexpr s16 rowSpacing = 18;
     constexpr s16 boxWidth = 21;
     constexpr s16 boxHeight = 12;
     s32 polyOffset = 0;
@@ -2193,7 +2194,7 @@ void Menu::Options_Mods_Render(OrderingTable& ot)
         if (focused)
         {
             DrawOptionsRect(ot, mModOptionFocusMark, 113, y + 1, 119, y + boxHeight - 1, {246, 189, 83});
-            DrawOptionsRect(ot, mModOptionFocus, 102, y - 4, 565, y + 15, {68, 48, 31});
+            DrawOptionsRect(ot, mModOptionFocus, 102, y - 3, 565, y + 14, {68, 48, 31});
         }
     }
     if (mModOptionsSaveFailed)

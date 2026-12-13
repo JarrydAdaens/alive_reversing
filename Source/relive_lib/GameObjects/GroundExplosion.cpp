@@ -12,6 +12,7 @@
 #include "BaseAliveGameObject.hpp"
 #include "../GameType.hpp"
 #include "../../AliveLibAO/Midi.hpp"
+#include "../../AliveLibAO/Bat.hpp"
 
 GroundExplosion::GroundExplosion(FP xpos, FP ypos, FP scale, ResourceManagerWrapper& resMan, BaseMap& map)
     : BaseAnimatedWithPhysicsGameObject(0, resMan, map)
@@ -233,6 +234,14 @@ void GroundExplosion::DealDamageRect(const PSX_RECT* pRect)
             }
         }
 
+        const auto hits = [&](const BaseAnimatedWithPhysicsGameObject& target)
+        {
+            const auto x = FP_GetExponent(target.mXPos);
+            const auto y = FP_GetExponent(target.mYPos);
+            return x >= left && x <= right && y >= top && y <= bottom
+                && GetSpriteScale() == target.GetSpriteScale() * FP_FromDouble(2.75);
+        };
+
         for (s32 i = 0; i < gBaseAliveGameObjects->Size(); i++)
         {
             auto pObj = gBaseAliveGameObjects->ItemAt(i);
@@ -241,19 +250,12 @@ void GroundExplosion::DealDamageRect(const PSX_RECT* pRect)
                 break;
             }
 
-            const auto objXPos = FP_GetExponent(pObj->mXPos);
-            const auto objYPos = FP_GetExponent(pObj->mYPos);
-
-            if (objXPos >= left && objXPos <= right)
+            if (hits(*pObj))
             {
-                if (objYPos >= top && objYPos <= bottom)
-                {
-                    if (GetSpriteScale() == (pObj->GetSpriteScale() * FP_FromDouble(2.75)))
-                    {
-                        pObj->VTakeDamage(this);
-                    }
-                }
+                pObj->VTakeDamage(this);
             }
         }
+
+        AO::Bat::DamageInBlast(mResMan, hits);
     }
 }

@@ -2,6 +2,7 @@
 
 #include "../relive_lib/GameObjects/BaseAnimatedWithPhysicsGameObject.hpp"
 #include "../relive_lib/SaveStateBase.hpp"
+#include <functional>
 
 class PathLine;
 class SerializedObjectData;
@@ -24,6 +25,11 @@ public:
 
     virtual void VScreenChanged() override;
     virtual void VUpdate() override;
+    virtual void VOnThrowableHit(BaseGameObject* pFrom) override;
+
+    static bool CanBounceThrowable(const BaseAnimatedWithPhysicsGameObject& target, FP throwableScale);
+    static void DamageInBlast(ResourceManagerWrapper& resources,
+        const std::function<bool(Bat&)>& hits);
 
     void FlyTo(FP xpos, FP ypos, FP* xSpeed, FP* ySpeed);
 
@@ -51,6 +57,10 @@ public:
 
     virtual void VGetSaveState(SerializedObjectData& pSaveBuffer) override;
     static void CreateFromSaveState(SerializedObjectData& pBuffer, ResourceManagerWrapper& resMan, BaseMap& map);
+
+private:
+    void Kill();
+    void ReleaseAttackTarget();
 };
 
 struct BatSaveState final : public SaveStateBase

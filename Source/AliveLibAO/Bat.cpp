@@ -15,6 +15,8 @@
 #include "../relive_lib/ObjectIds.hpp"
 #include "../relive_lib/SerializedObjectData.hpp"
 #include "Map.hpp"
+#include "../relive_lib/GameObjects/Particle.hpp"
+#include "../relive_lib/GameType.hpp"
 
 namespace AO {
 
@@ -80,12 +82,72 @@ Bat::Bat(relive::Path_Bat* pTlv, const Guid& tlvId, ResourceManagerWrapper& resM
 
 Bat::~Bat()
 {
-    auto pAttackTarget = static_cast<::BaseAliveGameObject*>(sObjectIds.Find_Impl(mAttackTarget));
-    if (pAttackTarget)
-    {
-        pAttackTarget->mChaseCounter--;
-    }
+    ReleaseAttackTarget();
     mMap.TLV_Reset(mTlvInfo);
+}
+
+void Bat::ReleaseAttackTarget()
+{
+    if (auto* target = sObjectIds.Find_Impl(mAttackTarget); target && target->mChaseCounter != 0)
+    {
+        --target->mChaseCounter;
+    }
+    mAttackTarget = {};
+}
+
+bool Bat::CanBounceThrowable(const BaseAnimatedWithPhysicsGameObject& target, FP throwableScale)
+{
+    if (GetGameType() != GameType::eAo || target.Type() != ReliveTypes::eBat
+        || target.GetDead() || target.GetSpriteScale() != throwableScale)
+    {
+        return false;
+    }
+    const auto& bat = static_cast<const Bat&>(target);
+    return bat.mResMan.GetOddyseeModPreferences().mBatsCanBeKilled;
+}
+
+void Bat::DamageInBlast(ResourceManagerWrapper& resources, const std::function<bool(Bat&)>& hits)
+{
+    if (GetGameType() != GameType::eAo || !resources.GetOddyseeModPreferences().mBatsCanBeKilled || !gBaseGameObjects)
+    {
+        return;
+    }
+
+    const s32 count = gBaseGameObjects->Size();
+    for (s32 index = 0; index < count; ++index)
+    {
+        auto* object = gBaseGameObjects->ItemAt(index);
+        if (!object)
+        {
+            break;
+        }
+        if (object->Type() == ReliveTypes::eBat && !object->GetDead())
+        {
+            auto& bat = static_cast<Bat&>(*object);
+            if (hits(bat))
+            {
+                bat.Kill();
+            }
+        }
+    }
+}
+
+void Bat::Kill()
+{
+    if (GetDead() || !mResMan.GetOddyseeModPreferences().mBatsCanBeKilled)
+    {
+        return;
+    }
+
+    SetDead(true);
+    GetAnimation().SetRender(false);
+    ReleaseAttackTarget();
+    New_Smoke_Particles(mXPos, mYPos, GetSpriteScale(), 1, RGB16{105, 105, 105}, mResMan, mMap);
+}
+
+void Bat::VOnThrowableHit(BaseGameObject* /*pFrom*/)
+{
+    Kill();
 }
 
 void Bat::VScreenChanged()
@@ -139,7 +201,7 @@ void Bat::VUpdate()
         SetDead(true);
     }
 
-    if (gNumCamSwappers != 0)
+    if (GetDead() || gNumCamSwappers != 0)
     {
         return;
     }
@@ -240,15 +302,16 @@ void Bat::VUpdate()
                                     break;
                                 }
 
-                                if (pMaybeBat->Type() == ReliveTypes::eBat)
+                                if (pMaybeBat->Type() == ReliveTypes::eBat && !pMaybeBat->GetDead())
                                 {
                                     auto pBat = static_cast<Bat*>(pMaybeBat);
 
-                                    pBat->mAttackTarget = pObjIter->mBaseGameObjectId;
-
-                                    auto pAttackTarget = static_cast<::BaseAliveGameObject*>(sObjectIds.Find_Impl(pBat->mAttackTarget));
-
-                                    pAttackTarget->mChaseCounter++;
+                                    if (pBat->mAttackTarget != pObjIter->mBaseGameObjectId)
+                                    {
+                                        pBat->ReleaseAttackTarget();
+                                        pBat->mAttackTarget = pObjIter->mBaseGameObjectId;
+                                        ++pObjIter->mChaseCounter;
+                                    }
 
                                     pBat->mBatState = BatStates::eAttackTarget_4;
                                     pBat->GetAnimation().Set_Animation_Data(GetAnimRes(AnimId::Bat_Flying));
@@ -256,8 +319,8 @@ void Bat::VUpdate()
                                     pBat->mTimer = 0;
                                     pBat->mAttackDurationTimer = sGnFrame + pBat->mAttackDuration;
 
-                                    pBat->mEnemyXPos = pAttackTarget->mXPos;
-                                    pBat->mEnemyYPos = pAttackTarget->mYPos;
+                                    pBat->mEnemyXPos = pObjIter->mXPos;
+                                    pBat->mEnemyYPos = pObjIter->mYPos;
                                 }
                             }
                         }
@@ -294,8 +357,7 @@ void Bat::VUpdate()
 
             if (mAttackDurationTimer <= static_cast<s32>(sGnFrame))
             {
-                pAttackTarget->mChaseCounter--;
-                mAttackTarget = {};
+                ReleaseAttackTarget();
                 mBatState = BatStates::eFlyAwayAndDie_5;
             }
         }

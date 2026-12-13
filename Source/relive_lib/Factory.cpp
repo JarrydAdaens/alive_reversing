@@ -895,6 +895,7 @@ void Factory::BatAO(Path_TLV* pTlv, const Guid& tlvId, LoadMode loadMode, Resour
         resMan.PendAnimation(AnimId::Bat_Flying);
         resMan.PendAnimation(AnimId::Bat);
         resMan.PendAnimation(AnimId::Bat_Unknown);
+        resMan.PendAnimation(AnimId::SquibSmoke_Particle);
     }
     else
     {

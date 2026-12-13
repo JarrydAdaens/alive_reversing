@@ -13,6 +13,7 @@ struct ModPreferences final
     bool mInputRecording = true;
     bool mMudokonSlap = false;
     bool mSeparateChantControls = false;
+    bool mBatsCanBeKilled = true;
 
     static constexpr const char* kIniSection = "OddyseeMods";
     static ModPreferences ForTestProfile(bool enabled);

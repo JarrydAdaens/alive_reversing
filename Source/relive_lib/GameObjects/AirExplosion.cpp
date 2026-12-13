@@ -10,6 +10,7 @@
 #include "ParticleBurst.hpp"
 #include "../Sound/Midi.hpp"
 #include "../../AliveLibAE/ExplosionSet.hpp"
+#include "../../AliveLibAO/Bat.hpp"
 #include "../FixedPoint.hpp"
 #include "BaseAliveGameObject.hpp"
 #include "../GameType.hpp"
@@ -222,6 +223,11 @@ void AirExplosion::DealBlastDamage(PSX_RECT* pRect)
         }
     }
 
+    const auto overlapsBlast = [&](BaseAnimatedWithPhysicsGameObject& target)
+    {
+        return target.VGetBoundingRect().Overlaps(expandedRect);
+    };
+
     for (s32 idx = 0; idx < gBaseAliveGameObjects->Size(); idx++)
     {
         BaseAliveGameObject* pObj = gBaseAliveGameObjects->ItemAt(idx);
@@ -242,13 +248,17 @@ void AirExplosion::DealBlastDamage(PSX_RECT* pRect)
                 scaleMatches = GetScale() == pObj->GetScale();
             }
 
-            const PSX_RECT boundRect = pObj->VGetBoundingRect();
-            if (boundRect.Overlaps(expandedRect) && scaleMatches)
+            if (overlapsBlast(*pObj) && scaleMatches)
             {
                 pObj->VTakeDamage(this);
             }
         }
     }
+
+    AO::Bat::DamageInBlast(mResMan, [&](AO::Bat& bat)
+    {
+        return mExplosionScale == bat.GetSpriteScale() && overlapsBlast(bat);
+    });
 
     auto pTlv = mMap.VTLV_Get_At_Of_Type(
         expandedRect.x,

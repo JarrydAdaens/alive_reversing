@@ -312,7 +312,7 @@ private:
     Poly_G4 mModOptionsBackdrop;
     Poly_G4 mModOptionFocus;
     Poly_G4 mModOptionFocusMark;
-    static constexpr std::size_t kModOptionCount = 7;
+    static constexpr std::size_t kModOptionCount = 8;
     std::array<std::array<Poly_G4, 2>, kModOptionCount> mModOptionBoxes;
     std::array<std::array<Line_G2, 2>, kModOptionCount> mModOptionTicks;
 };

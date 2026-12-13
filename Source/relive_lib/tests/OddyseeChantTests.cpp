@@ -80,7 +80,7 @@ TEST(OddyseeChant, ReplayValidatesTheOptionAndMappedInput)
     constexpr auto executable = "relive_lib_tests";
 #endif
 
-    auto load = [&](bool enabled, u32 recordedPreferences, u32 actions) {
+    auto load = [&](bool enabled, u32 recordedPreferences, u32 actions, bool killableBats = false) {
         constexpr auto state = "[0,0,0,0,0,0,0,0,0,0]";
         std::ofstream file(chunk, std::ios::binary);
         file << R"({"format":"relive-ao-controller-v2","session":"test","chunk":0,"first_step":0,)"
@@ -92,6 +92,7 @@ TEST(OddyseeChant, ReplayValidatesTheOptionAndMappedInput)
         EXPECT_TRUE(file);
         auto preferences = AO::ModPreferences::ForTestProfile(false);
         preferences.mSeparateChantControls = enabled;
+        preferences.mBatsCanBeKilled = killableBats;
         AO::ControllerRecording replay(false, executable, "", preferences);
         return replay.LoadReplay(chunk, std::nullopt);
     };
@@ -103,6 +104,11 @@ TEST(OddyseeChant, ReplayValidatesTheOptionAndMappedInput)
     EXPECT_FALSE(load(true, separateChantPreference, eAOPossessionChant));
     EXPECT_FALSE(load(false, 0, eChant | eAOPossessionChant));
     EXPECT_FALSE(load(true, 0, eChant));
+
+    constexpr u32 batsCanBeKilledPreference = 1u << 9;
+    EXPECT_TRUE(load(false, batsCanBeKilledPreference, eChant, true));
+    EXPECT_FALSE(load(false, batsCanBeKilledPreference, eChant));
+    EXPECT_FALSE(load(false, 0, eChant, true));
 }
 
 } // namespace

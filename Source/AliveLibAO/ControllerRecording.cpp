@@ -33,6 +33,7 @@ constexpr u32 kRunActionSlap = 1u << 5;
 constexpr u32 kSlapKnockdown = 1u << 6;
 constexpr u32 kSlapImpactAndDamage = 1u << 7;
 constexpr u32 kSeparateChantControls = 1u << 8;
+constexpr u32 kBatsCanBeKilled = 1u << 9;
 constexpr std::size_t kMaxReplayFrames = 2'000'000;
 constexpr u32 kMaxChunks = 10'000;
 constexpr std::size_t kAbeMotionIndex = 7;
@@ -174,7 +175,8 @@ void ControllerRecording::SetPreferences(const ModPreferences& prefs)
         | (prefs.mMudokonRescueTracker ? 4u : 0u)
         | (prefs.mControllerRumble ? 8u : 0u)
         | (prefs.mMudokonSlap ? (kRunActionSlap | kSlapKnockdown | kSlapImpactAndDamage) : 0u)
-        | (prefs.mSeparateChantControls ? kSeparateChantControls : 0u);
+        | (prefs.mSeparateChantControls ? kSeparateChantControls : 0u)
+        | (prefs.mBatsCanBeKilled ? kBatsCanBeKilled : 0u);
     const bool capture = mAllowCapture && prefs.mInputRecording;
     if (capture != mCapture)
     {

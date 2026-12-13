@@ -13,6 +13,7 @@
 #include "../Collisions.hpp"
 #include "../FixedPoint.hpp"
 #include "../../AliveLibAE/QuikSave.hpp"
+#include "../../AliveLibAO/Bat.hpp"
 #include "../GameType.hpp"
 #include "BaseMap.hpp"
 
@@ -468,20 +469,19 @@ bool Grenade::InTheAir(bool blowUpOnFloorTouch)
     return true;
 }
 
-bool Grenade::OnCollision_BounceOff(BaseGameObject* pHit)
+bool Grenade::OnCollision_BounceOff(BaseAnimatedWithPhysicsGameObject* pHit)
 {
-    if (!pHit->GetCanExplode())
+    if (!pHit->GetCanExplode() && !AO::Bat::CanBounceThrowable(*pHit, GetSpriteScale()))
     {
         return true;
     }
 
-    auto pHit2 = static_cast<BaseAliveGameObject*>(pHit);
-    if (pHit2->GetSpriteScale() != GetSpriteScale())
+    if (pHit->GetSpriteScale() != GetSpriteScale())
     {
         return true;
     }
 
-    const PSX_RECT bRect = pHit2->VGetBoundingRect();
+    const PSX_RECT bRect = pHit->VGetBoundingRect();
 
     if (mPreviousXPos < FP_FromInteger(bRect.x + 12) || mPreviousXPos > FP_FromInteger(bRect.w - 12))
     {
@@ -494,7 +494,7 @@ bool Grenade::OnCollision_BounceOff(BaseGameObject* pHit)
         mVelY = (-mVelY / FP_FromInteger(2));
     }
 
-    pHit2->VOnThrowableHit(this);
+    pHit->VOnThrowableHit(this);
 
     SfxPlayMono(relive::SoundEffects::RockBounceOnMine, 0);
     return false;

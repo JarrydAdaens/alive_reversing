@@ -18,6 +18,7 @@ constexpr Preference kPreferences[] = {
     {"controller_rumble", &ModPreferences::mControllerRumble},
     {"mudokon_slap", &ModPreferences::mMudokonSlap},
     {"separate_chant_controls", &ModPreferences::mSeparateChantControls},
+    {"bats_can_be_killed", &ModPreferences::mBatsCanBeKilled},
 };
 } // namespace
 

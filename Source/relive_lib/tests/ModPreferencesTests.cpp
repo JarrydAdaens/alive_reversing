@@ -19,6 +19,7 @@ void ExpectPreferences(const AO::ModPreferences& actual, const AO::ModPreference
     EXPECT_EQ(actual.mInputRecording, expected.mInputRecording);
     EXPECT_EQ(actual.mMudokonSlap, expected.mMudokonSlap);
     EXPECT_EQ(actual.mSeparateChantControls, expected.mSeparateChantControls);
+    EXPECT_EQ(actual.mBatsCanBeKilled, expected.mBatsCanBeKilled);
 }
 
 class OddyseeModPreferencesTest : public ::testing::Test
@@ -51,6 +52,15 @@ TEST_F(OddyseeModPreferencesTest, LegacySettingsDefaultToCapture)
     EXPECT_FALSE(resources.LoadSettingsIni().FindSection("OddyseeMods"));
 }
 
+TEST_F(OddyseeModPreferencesTest, BatDamageDefaultsOn)
+{
+    EXPECT_TRUE(AO::ModPreferences::FromIni(IniFile::Parse("")).mBatsCanBeKilled);
+    EXPECT_TRUE(AO::ModPreferences::FromIni(
+        IniFile::Parse("[OddyseeMods]\nbats_can_be_killed = invalid\n")).mBatsCanBeKilled);
+    EXPECT_FALSE(AO::ModPreferences::FromIni(
+        IniFile::Parse("[OddyseeMods]\nbats_can_be_killed = false\n")).mBatsCanBeKilled);
+}
+
 TEST_F(OddyseeModPreferencesTest, ExplicitFalseSurvivesMissingAndInvalidKeys)
 {
     ASSERT_TRUE(IniFile::Parse(
@@ -66,21 +76,23 @@ TEST_F(OddyseeModPreferencesTest, ExplicitFalseSurvivesMissingAndInvalidKeys)
 TEST_F(OddyseeModPreferencesTest, OptInModsFollowTheEffectiveTestProfile)
 {
     ASSERT_TRUE(IniFile::Parse(
-        "[OddyseeMods]\nmudokon_slap = true\nseparate_chant_controls = true\n").Save(mFs, "relive.ini"));
+        "[OddyseeMods]\nmudokon_slap = true\nseparate_chant_controls = true\nbats_can_be_killed = true\n").Save(mFs, "relive.ini"));
     const ResourceManagerWrapper vanilla{mFs, "", false};
     EXPECT_FALSE(vanilla.GetOddyseeModPreferences().mMudokonSlap);
     EXPECT_FALSE(vanilla.GetOddyseeModPreferences().mSeparateChantControls);
+    EXPECT_FALSE(vanilla.GetOddyseeModPreferences().mBatsCanBeKilled);
 
     ASSERT_TRUE(IniFile::Parse(
-        "[OddyseeMods]\nmudokon_slap = false\nseparate_chant_controls = false\n").Save(mFs, "relive.ini"));
+        "[OddyseeMods]\nmudokon_slap = false\nseparate_chant_controls = false\nbats_can_be_killed = false\n").Save(mFs, "relive.ini"));
     const ResourceManagerWrapper allMods{mFs, "", true};
     EXPECT_TRUE(allMods.GetOddyseeModPreferences().mMudokonSlap);
     EXPECT_TRUE(allMods.GetOddyseeModPreferences().mSeparateChantControls);
+    EXPECT_TRUE(allMods.GetOddyseeModPreferences().mBatsCanBeKilled);
 }
 
 TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
 {
-    for (unsigned int mask = 0; mask < 128; ++mask)
+    for (unsigned int mask = 0; mask < 256; ++mask)
     {
         SCOPED_TRACE(mask);
         const AO::ModPreferences preferences{
@@ -91,6 +103,7 @@ TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
             (mask & 16u) != 0,
             (mask & 32u) != 0,
             (mask & 64u) != 0,
+            (mask & 128u) != 0,
         };
 
         {
@@ -141,6 +154,7 @@ TEST_F(OddyseeModPreferencesTest, FailedSaveLeavesLivePreferencesIntact)
     ASSERT_TRUE(std::filesystem::create_directory(mDir.SubPath("relive.ini")));
     auto edited = resources.GetOddyseeModPreferences();
     edited.mSeparateChantControls = true;
+    edited.mBatsCanBeKilled = false;
     EXPECT_FALSE(resources.SaveOddyseeModPreferences(edited));
     ExpectPreferences(resources.GetOddyseeModPreferences(), {true, true, true});
 }

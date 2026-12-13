@@ -145,10 +145,48 @@ If a check fails, repeat from the same start with the option off and the
 pre-change executable. Isolate the failing callback or damage pass before
 changing shared behavior. Keep assets, saves and footage outside Git.
 
-## Evidence and next step
+## Implementation evidence
 
-Planning used source revision `44685d12b`, the working-tree story and a local
-map inventory. Implementation, footage review and runtime checks remain
-pending. Start with the Stockyards baseline and reference frames. Record
-build identity, fixture conditions, results and outstanding checks here
-during implementation. Update delivery status only in the milestone.
+- The preference occupies recording bit 9. A recording without that bit
+  matches classic bat behavior when the option is off. Preference and
+  playback tests cover the default, old and invalid INI values, profile
+  overrides, round trips, failed writes and mismatched recording settings.
+- The staged Stockyards path 3, camera 2 fixture loaded three full-scale bats
+  on valid tracks from stock data. For the direct-rock test and matched
+  pursuit runs, the path 2, camera 3 fixture removed the Slig and security orb
+  and aligned one bat with Abe's throw. The normal throw consumed one rock.
+  The rock reversed on contact, the bat's chase reference was released, and
+  Abe crossed the tested section unharmed. In the same arranged pursuit with
+  the option off, the rock passed through and the bat bit Abe.
+- The grenade cases staged Stockyards bat placements on valid track lines in
+  RuptureFarms path 15, camera 1, where Abe's normal throw yields a grenade.
+  The direct hit reversed the grenade and reduced Abe's chase count from
+  three to two. The fuse expired on the same step as the control. Separate
+  near misses detonated in the air and on the floor, killed the matching
+  full-scale bat on a later damage pass, and injured Abe. The distant and
+  half-scale bats survived. The same blasts left all bats alive with the
+  option off.
+- A Stockyards path 3 mine killed one full-scale bat on the inclusive
+  initial blast edge and another on an expanding damage frame. The third,
+  half-scale bat survived, as did all three with the option disabled.
+  A half-scale bat also survived a full-scale rock impact without causing
+  a bounce. A normal meat throw passed through the staged bat in
+  Paramonian Temple path 2, camera 12.
+- A pre-hit QuikLoad restored all three staged bats and chase references.
+  A post-hit save left two chase references. Reloading the camera recreated
+  the absent placement through the existing TLV reset, without recreating
+  its chase or replaying its death effect.
+- Keyboard and SDL virtual gamepad checks wrapped through the eighth row
+  and toggled the preference across restarts. Captures covered checked,
+  unchecked, and failed-write states with Separate Chant Controls beside it.
+  Both automated profiles passed startup and named restore on the final
+  normal executable in run `89b958b64fc34a4eb4429718aa4369d8`.
+- The normal Windows Debug build, all 160 engine tests, the profile adapter
+  self-test, and the whitespace check passed.
+
+The staged observer and traces are local under `build/playtests/story19`.
+The linked YouTube guide was available as listing metadata, but playable
+frames could not be retrieved. The current reaction is a short smoke effect
+using existing Oddysee resources. The reference fall-versus-burst comparison,
+an unmodified stock bite crossing, checkpoint death recovery, camera
+re-entry by movement, and the full Exoddus gameplay comparison remain open.

@@ -43,7 +43,7 @@ Mod Options for both features and the existing hints.
 - [Story 16 — Let Abe slap Mudokons in Oddysee](#story-16) · Verified
 - [Story 17 — Sort named saves on the Oddysee Load screen](#story-17) · Verified
 - [Story 18 — Give Abe separate Possession and Spirit Chants](#story-18) · Implemented
-- [Story 19 — Let Abe kill bats with rocks and grenades](#story-19) · Not started
+- [Story 19 — Let Abe kill bats with rocks and grenades](#story-19) · Implemented
 
 ## Stories
 
@@ -582,6 +582,10 @@ reference for the bat’s death reaction.
   staged crossing and that a grenade can still harm Abe. Repeat the impact and
   blast checks with the option off, and verify the checkbox persists after a
   relaunch.
+
+Staged Windows checks covered direct rock and grenade hits, the grenade fuse,
+both blast paths, pursuit, and settings persistence. The bat uses a short
+Oddysee smoke effect pending frame-level verification of the reference clip.
 
 ## Dependencies
 

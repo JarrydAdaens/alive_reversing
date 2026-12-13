@@ -1,5 +1,6 @@
 #include "stdafx_ao.h"
 #include "Rock.hpp"
+#include "Bat.hpp"
 #include "ThrowableSaveState.hpp"
 #include "../AliveLibAE/stdlib.hpp"
 #include "../relive_lib/GameObjects/Grenade.hpp"
@@ -362,7 +363,7 @@ void Rock::BounceHorizontally( FP hitX, FP hitY )
 //TODO Identical to AE - merge
 bool Rock::OnCollision(BaseAnimatedWithPhysicsGameObject* pObj)
 {
-    if (!pObj->GetCanExplode())
+    if (!pObj->GetCanExplode() && !Bat::CanBounceThrowable(*pObj, GetSpriteScale()))
     {
         return true;
     }

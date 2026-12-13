@@ -84,7 +84,7 @@ private:
     bool TimeToBlowUp();
     bool InTheAir(bool blowUpOnFloorTouch);
     void AddToPlatform();
-    bool OnCollision_BounceOff(BaseGameObject* pHit);
+    bool OnCollision_BounceOff(BaseAnimatedWithPhysicsGameObject* pHit);
     bool OnCollision_InstantExplode(BaseGameObject* pHit);
 
 
