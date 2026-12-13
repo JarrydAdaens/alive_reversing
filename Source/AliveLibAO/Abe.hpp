@@ -899,6 +899,11 @@ public:
     Guid mThrowable = {};
     Guid mSlapTarget = {};
     bool UsesLegacySlapImpact() const;
+    bool SeparateChantControlsEnabled() const;
+    eAbeMotions StartOrdinaryChant();
+    eAbeMotions StartSeparateChant();
+    bool mChantPowerChosen = false;
+    bool mEmitSpiritRing = false;
     bool mRecreatePreparedThrowable = false;
     bool PrepareThrowable();
     ::BaseThrowable* UpdateThrowableAim();

@@ -641,6 +641,8 @@ void Abe::VUpdate()
     if (GetRestoredFromQuickSave())
     {
         SetRestoredFromQuickSave(false);
+        mChantPowerChosen = Input_IsChanting();
+        mEmitSpiritRing = false;
 
         if (BaseAliveGameObjectCollisionLineType != -1)
         {
@@ -673,6 +675,12 @@ void Abe::VUpdate()
     if (!Input_IsChanting())
     {
         mBlockChanting = false;
+        mChantPowerChosen = false;
+    }
+    if (mCurrentMotion != eAbeMotions::Motion_150_Chant
+        || sControlledCharacter != this || mHealth <= FP_FromInteger(0))
+    {
+        mEmitSpiritRing = false;
     }
 
     if (gDDCheat_FlyingEnabled && sControlledCharacter == this)
@@ -1356,14 +1364,44 @@ void Abe::ElumFree()
     }
 }
 
+bool Abe::SeparateChantControlsEnabled() const
+{
+    return !gAttract && !Input().IsDemoPlaying() && mResMan.GetOddyseeModPreferences().mSeparateChantControls;
+}
+
+eAbeMotions Abe::StartOrdinaryChant()
+{
+    field_114_gnFrame = MakeTimer(90);
+    SND_SEQ_PlaySeq(SeqId::eMudokonChant1_11, 0, 1);
+    field_110_state.chant = ChantStates::eIdleChanting_0;
+    return eAbeMotions::Motion_150_Chant;
+}
+
+eAbeMotions Abe::StartSeparateChant()
+{
+    const bool usePower = !mChantPowerChosen && !Input_IsPossessionChant() && mRingPulseTimer;
+    mChantPowerChosen = true;
+    mEmitSpiritRing = usePower && !mHaveShrykull;
+    if (usePower && mHaveShrykull)
+    {
+        field_110_state.raw = 0;
+        return eAbeMotions::Motion_162_ToShrykull;
+    }
+    return StartOrdinaryChant();
+}
+
 eAbeMotions Abe::DoGameSpeak(u16 input)
 {
     if (Input_IsChanting())
     {
-        field_114_gnFrame = MakeTimer(90);
-        SND_SEQ_PlaySeq(SeqId::eMudokonChant1_11, 0, 1);
-        field_110_state.chant = ChantStates::eIdleChanting_0;
-        return eAbeMotions::Motion_150_Chant;
+        if (!SeparateChantControlsEnabled())
+        {
+            return StartOrdinaryChant();
+        }
+        if (!mBlockChanting && sControlledCharacter == this)
+        {
+            return StartSeparateChant();
+        }
     }
 
 #if ORIGINAL_PS1_BEHAVIOR // OG Change - Faster check for GameSpeak
@@ -3608,18 +3646,25 @@ void Abe::Motion_0_Idle()
     FollowLift();
     if (Input_IsChanting() && !mBlockChanting)
     {
-        if (mRingPulseTimer && mHaveShrykull)
+        if (SeparateChantControlsEnabled())
+        {
+            if (sControlledCharacter == this)
+            {
+                mCurrentMotion = StartSeparateChant();
+                return;
+            }
+        }
+        else if (mRingPulseTimer && mHaveShrykull)
         {
             mCurrentMotion = eAbeMotions::Motion_162_ToShrykull;
+            field_110_state.raw = 0;
+            return;
         }
         else
         {
-            field_114_gnFrame = MakeTimer(90);
-            mCurrentMotion = eAbeMotions::Motion_150_Chant;
-            SND_SEQ_PlaySeq(SeqId::eMudokonChant1_11, 0, 1);
+            mCurrentMotion = StartOrdinaryChant();
+            return;
         }
-        field_110_state.raw = 0;
-        return;
     }
     if (Input().IsAnyHeld(InputCommands::eLeftGameSpeak | InputCommands::eRightGameSpeak))
     {
@@ -9018,6 +9063,12 @@ void Abe::Motion_150_Chant()
         return;
     }
 
+    const bool separateChant = SeparateChantControlsEnabled();
+    if (separateChant && Input_IsChanting())
+    {
+        mChantPowerChosen = true;
+    }
+
     FollowLift();
     if (field_110_state.chant == ChantStates::eChantingForBirdPortal_6 && !BirdPortal::IsHoldingAbeChant())
     {
@@ -9038,7 +9089,7 @@ void Abe::Motion_150_Chant()
             EventBroadcast(Event::kEventSpeaking, this);
             EventBroadcast(Event::kEventAbeOhm, this);
             auto pObjToPossess = FindObjectToPossess();
-            if (mRingPulseTimer)
+            if (mRingPulseTimer && (!separateChant || mEmitSpiritRing))
             {
                 if (!mHaveShrykull)
                 {
@@ -9051,6 +9102,7 @@ void Abe::Motion_150_Chant()
                     mRingPulseTimer = 0;
                 }
             }
+            mEmitSpiritRing = false;
 
             if ((GetAnimation().GetIsLastFrame()
                  || GetAnimation().GetCurrentFrame() == 3)
@@ -9530,6 +9582,11 @@ void Abe::Motion_163_ShrykullEnd()
     }
     else if (GetAnimation().GetForwardLoopCompleted())
     {
+        if (SeparateChantControlsEnabled() && mChantPowerChosen && Input_IsChanting())
+        {
+            mCurrentMotion = StartOrdinaryChant();
+            return;
+        }
         mCurrentMotion = eAbeMotions::Motion_9_Speak;
         Mudokon_SFX(MudSounds::eLaugh1_8, 0, 0, this, mMap);
     }

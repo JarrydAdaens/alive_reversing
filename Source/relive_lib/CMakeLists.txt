@@ -862,6 +862,7 @@ add_executable(relive_lib_tests
     tests/IniFileTests.cpp
     tests/DisplaySettingsTests.cpp
     tests/ModPreferencesTests.cpp
+    tests/OddyseeChantTests.cpp
     tests/ModTimelineTests.cpp
     tests/RescueProgressTests.cpp
     tests/RescueTrackerTests.cpp

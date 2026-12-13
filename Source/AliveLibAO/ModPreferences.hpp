@@ -12,6 +12,7 @@ struct ModPreferences final
     bool mControllerRumble = true;
     bool mInputRecording = true;
     bool mMudokonSlap = false;
+    bool mSeparateChantControls = false;
 
     static constexpr const char* kIniSection = "OddyseeMods";
     static ModPreferences ForTestProfile(bool enabled);

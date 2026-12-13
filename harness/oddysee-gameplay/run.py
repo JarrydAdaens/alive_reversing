@@ -20,6 +20,7 @@ REQUIRED_MODS = {
     "mudokon_rescue_tracker",
     "controller_rumble",
     "mudokon_slap",
+    "separate_chant_controls",
     "input_recording",
     "manual_quiksave",
 }
@@ -184,6 +185,14 @@ def self_test():
         with path.open("a", encoding="utf-8") as stream:
             stream.write("\n")
         assert verify_events(read_events(path), "vanilla", [2016, 6, 20])
+        for mods in (dict.fromkeys(REQUIRED_MODS - {"separate_chant_controls"}, False),
+                     dict(entry["mods"], separate_chant_controls=True)):
+            try:
+                verify_events([dict(entry, mods=mods), restored], "vanilla", [2016, 6, 20])
+            except CheckFailed:
+                pass
+            else:
+                raise AssertionError("invalid Separate Chant Controls readback accepted")
         try:
             verify_events(read_events(path), "all-mods", [2016, 6, 20])
         except CheckFailed:

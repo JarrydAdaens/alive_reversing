@@ -18,6 +18,7 @@ void ExpectPreferences(const AO::ModPreferences& actual, const AO::ModPreference
     EXPECT_EQ(actual.mControllerRumble, expected.mControllerRumble);
     EXPECT_EQ(actual.mInputRecording, expected.mInputRecording);
     EXPECT_EQ(actual.mMudokonSlap, expected.mMudokonSlap);
+    EXPECT_EQ(actual.mSeparateChantControls, expected.mSeparateChantControls);
 }
 
 class OddyseeModPreferencesTest : public ::testing::Test
@@ -62,20 +63,24 @@ TEST_F(OddyseeModPreferencesTest, ExplicitFalseSurvivesMissingAndInvalidKeys)
     ExpectPreferences(resources.GetOddyseeModPreferences(), {true, false, true, true, false});
 }
 
-TEST_F(OddyseeModPreferencesTest, SlapFollowsTheEffectiveTestProfile)
+TEST_F(OddyseeModPreferencesTest, OptInModsFollowTheEffectiveTestProfile)
 {
-    ASSERT_TRUE(IniFile::Parse("[OddyseeMods]\nmudokon_slap = true\n").Save(mFs, "relive.ini"));
+    ASSERT_TRUE(IniFile::Parse(
+        "[OddyseeMods]\nmudokon_slap = true\nseparate_chant_controls = true\n").Save(mFs, "relive.ini"));
     const ResourceManagerWrapper vanilla{mFs, "", false};
     EXPECT_FALSE(vanilla.GetOddyseeModPreferences().mMudokonSlap);
+    EXPECT_FALSE(vanilla.GetOddyseeModPreferences().mSeparateChantControls);
 
-    ASSERT_TRUE(IniFile::Parse("[OddyseeMods]\nmudokon_slap = false\n").Save(mFs, "relive.ini"));
+    ASSERT_TRUE(IniFile::Parse(
+        "[OddyseeMods]\nmudokon_slap = false\nseparate_chant_controls = false\n").Save(mFs, "relive.ini"));
     const ResourceManagerWrapper allMods{mFs, "", true};
     EXPECT_TRUE(allMods.GetOddyseeModPreferences().mMudokonSlap);
+    EXPECT_TRUE(allMods.GetOddyseeModPreferences().mSeparateChantControls);
 }
 
 TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
 {
-    for (unsigned int mask = 0; mask < 64; ++mask)
+    for (unsigned int mask = 0; mask < 128; ++mask)
     {
         SCOPED_TRACE(mask);
         const AO::ModPreferences preferences{
@@ -85,6 +90,7 @@ TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
             (mask & 8u) != 0,
             (mask & 16u) != 0,
             (mask & 32u) != 0,
+            (mask & 64u) != 0,
         };
 
         {
@@ -133,7 +139,9 @@ TEST_F(OddyseeModPreferencesTest, FailedSaveLeavesLivePreferencesIntact)
 {
     ResourceManagerWrapper resources{mFs, ""};
     ASSERT_TRUE(std::filesystem::create_directory(mDir.SubPath("relive.ini")));
-    EXPECT_FALSE(resources.SaveOddyseeModPreferences({false, false, false}));
+    auto edited = resources.GetOddyseeModPreferences();
+    edited.mSeparateChantControls = true;
+    EXPECT_FALSE(resources.SaveOddyseeModPreferences(edited));
     ExpectPreferences(resources.GetOddyseeModPreferences(), {true, true, true});
 }
 

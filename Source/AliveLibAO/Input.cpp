@@ -459,6 +459,11 @@ bool Input_IsChanting()
     return ::Input_IsChanting();
 }
 
+bool Input_IsPossessionChant()
+{
+    return (::Input().mPads[0].mRawInput & ::eAOPossessionChant) != 0;
+}
+
 void Input_SetKeyState(s32 key, s8 bIsDown)
 {
     ::Input_SetKeyState(key, bIsDown);

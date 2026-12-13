@@ -476,6 +476,8 @@ void Engine::Game_Loop(BaseMap& map)
 
         Input().SetGamepadRumbleEnabled(
             GetGameType() != GameType::eAo || mResMan->GetOddyseeModPreferences().mControllerRumble);
+        Input_SetOddyseeSeparateChant(GetGameType() == GameType::eAo && !gAttract
+            && !AO::Input().IsDemoPlaying() && mResMan->GetOddyseeModPreferences().mSeparateChantControls);
         if (BaseGameObject* pModal = map.GetActiveModal())
         {
             if (mGameSpeakHints)

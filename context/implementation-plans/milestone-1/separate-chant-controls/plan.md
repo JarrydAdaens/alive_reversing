@@ -1,7 +1,7 @@
 # Implementation plan — Separate Possession and Spirit Chants
 
 [Milestone 1, Story 18](../../../milestones/milestone-1.md#story-18) owns the
-requirements and delivery status. This plan is ready for implementation.
+requirements and delivery status.
 
 ## Outcome
 
@@ -143,16 +143,43 @@ during implementation. A missing fixture leaves that check open. If a
 regression appears, compare the same sequence with the option off and the
 baseline build. Isolate mapping, replay or motion changes before continuing.
 
-## Assumptions and next step
+## Input overlap
 
-- Proposed overlap rule for an active Possession Chant: switching directly
-  or through an invalid combination cannot spend a power. Require release
-  before a new Spirit start. Track overlap in each mapper's own sampling
-  state if a transient invalid mask would otherwise look like release.
-  For simultaneous keyboard Chant and triggers, prefer Possession to protect
-  the power. These tie-breaks need explicit test cases.
-- The main uncertainty is availability of reproducible blue-charge starts
-  with and without a target. **Next** establish these and red/empty starts
-  in ignored stages, capture classic controls, and begin step 1. Fixture
-  preparation can run independently of the preference and mapping work.
-  Implementation and gameplay checks remain pending.
+Switching directly from triggers to bumpers or passing through an invalid
+shoulder combination cannot spend a power. The mapper tracks overlap separately
+for live and controller-only samples. Triggers take priority when the keyboard
+Chant key is held at the same time. A new Spirit start is available after
+release.
+
+## Implementation evidence
+
+- The normal Windows Debug build, CTest, and profile verifier self-test passed.
+  Engine tests cover all 16 shoulder masks, direction suppression, overlap,
+  keyboard priority, settings persistence and failed writes, and playback
+  acceptance of both intents, older classic recordings, and malformed input.
+- The rendered two-profile verifier checked `vanilla` off and `all-mods` on
+  at startup and after the same named restore to RuptureFarms path 20, camera 6.
+  Run `7483a5bc84bb4f19bb3ae4901ef98604` contains the machine-local report for
+  the final normal executable.
+- A disposable Windows observer drove a virtual Xbox-style controller through the
+  SDL input path. In RuptureFarms path 15, camera 4, triggers possessed the
+  stock Slig and returned control to Abe with each power intact. The fixture
+  held the Slig in place until possession. A separate blue-charge start in the
+  same room hit a target, spent the charge, and continued chanting. In camera 1,
+  blue without a target retained its charge and transformed once per hold,
+  including from the GameSpeak transition. Releasing during transformation used
+  the original finish, and a fresh press could transform again.
+- In RuptureFarms path 15, camera 8, triggers opened the bird portal while keeping
+  the ring. A staged Scrabania Temple path 3, camera 5 start acquired control of
+  the chime lock and kept its ring. Empty-power starts, classic mixed shoulders,
+  keyboard Spirit Chant, and a red-ring QuikSave during Possession Chant also
+  passed. QuikLoad restored the ring while bumpers were held and allowed the next
+  fresh Spirit Chant to spend it.
+- Keyboard and virtual-controller navigation wrapped to the seventh option and
+  toggled it across restarts. Captures confirmed the selected row fits the panel.
+  A staged Exoddus session accepted the classic mixed shoulder input.
+
+The disposable fixtures, input traces, and menu captures are local under
+`build/playtests/story18-probe-bin`. Physical-controller coverage, the menu
+save-error display, checkpoint/death recovery with a held chant, and a full
+Exoddus gameplay pass covering GameSpeak and QuikSave/QuikLoad remain open.

@@ -855,11 +855,13 @@ struct PadMappingState
     u32 mPrevious = 0;
     bool mAutoRun = false;
     bool mInitialized = false;
+    OddyseeChantMapping mChant;
 };
 
 static PadMappingState sMixedMapping;
 static PadMappingState sControllerMapping;
 static bool sSampleControllerActions = false;
+static bool sOddyseeSeparateChant = false;
 static u32 sControllerActions = 0;
 static OddyseeLoadSortButtons sOddyseeLoadSortButtons;
 
@@ -873,6 +875,41 @@ void Input_SetControllerSampling(bool enabled)
 u32 Input_ControllerActions()
 {
     return sControllerActions;
+}
+
+void Input_SetOddyseeSeparateChant(bool enabled)
+{
+    if (sOddyseeSeparateChant != enabled)
+    {
+        sOddyseeSeparateChant = enabled;
+        sMixedMapping.mChant = {};
+        sControllerMapping.mChant = {};
+    }
+}
+
+u32 OddyseeChantMapping::MapPadChant(u32 buttons, bool allowPadChant, bool keyboardChant)
+{
+    constexpr u32 bumpers = (1u << 4) | (1u << 5);
+    constexpr u32 triggers = (1u << 6) | (1u << 7);
+    const u32 shoulders = buttons & (bumpers | triggers);
+    const bool twoOrMore = (shoulders & (shoulders - 1)) != 0;
+    const bool possession = allowPadChant && shoulders == triggers;
+    const bool spirit = allowPadChant && shoulders == bumpers;
+
+    // Overlap can interrupt chant output without releasing the shoulder gesture.
+    // A later valid pair may resume ordinary chanting without arming a power.
+    if (!twoOrMore)
+    {
+        mHadPadChant = false;
+        if (!keyboardChant)
+            mPossessionOnly = false;
+    }
+    else if (possession || (mHadPadChant && !spirit))
+    {
+        mPossessionOnly = true;
+    }
+    mHadPadChant |= possession || spirit;
+    return possession || spirit ? eChant : 0u;
 }
 
 #if ORIGINAL_PS1_BEHAVIOR // OG Change - chant with any shoulder button combo
@@ -891,9 +928,10 @@ static bool IsChanting(s8 input_command_c_pressed, s8 input_command_delete_press
 // latter starts with no keyboard actions and owns its own auto-run history.
 static u32 MapPadActions(u32 actions, bool useGamepad, f32 x, f32 y, u32 buttons, PadMappingState& state)
 {
+    constexpr u32 directions = InputCommands::eUp | InputCommands::eDown | InputCommands::eLeft | InputCommands::eRight;
+    const bool autoRunDisabled = (sGamepadCapFlags_5C2EF8 & eDisableAutoRun) != 0;
     if (useGamepad)
     {
-        const bool autoRunDisabled = (sGamepadCapFlags_5C2EF8 & eDisableAutoRun) != 0;
         if (autoRunDisabled && sJoystickNumButtons_5C2EFC <= 4 && std::abs(static_cast<double>(x)) >= 0.75)
         {
             actions |= InputCommands::eRun;
@@ -906,8 +944,13 @@ static u32 MapPadActions(u32 actions, bool useGamepad, f32 x, f32 y, u32 buttons
             actions |= InputCommands::eUp;
         else if (y > 0.05f)
             actions |= InputCommands::eDown;
+    }
 
-        constexpr u32 directions = InputCommands::eUp | InputCommands::eDown | InputCommands::eLeft | InputCommands::eRight;
+    const u32 separatePadChant = sOddyseeSeparateChant
+        ? state.mChant.MapPadChant(useGamepad ? buttons : 0, !(actions & directions), (actions & eChant) != 0)
+        : 0;
+    if (useGamepad)
+    {
         if (!(actions & directions))
         {
             bool leftSpeak = false;
@@ -928,11 +971,11 @@ static u32 MapPadActions(u32 actions, bool useGamepad, f32 x, f32 y, u32 buttons
             }
 
 #if ORIGINAL_PS1_BEHAVIOR
-            const bool chant = IsChantingAnyShoulderButton(shoulders);
+            const bool classicChant = IsChantingAnyShoulderButton(shoulders);
 #else
-            const bool chant = IsChanting(leftSpeak, rightSpeak);
+            const bool classicChant = IsChanting(leftSpeak, rightSpeak);
 #endif
-            if (chant)
+            if (sOddyseeSeparateChant ? separatePadChant != 0 : classicChant)
             {
                 actions |= InputCommands::eChant;
             }
@@ -954,7 +997,8 @@ static u32 MapPadActions(u32 actions, bool useGamepad, f32 x, f32 y, u32 buttons
         {
             if (buttons & (1u << i))
             {
-                actions |= sGamePadBindings_5C98E0[i];
+                const u32 binding = sGamePadBindings_5C98E0[i];
+                actions |= sOddyseeSeparateChant ? binding & ~eChant : binding;
             }
         }
 
@@ -982,6 +1026,9 @@ static u32 MapPadActions(u32 actions, bool useGamepad, f32 x, f32 y, u32 buttons
             }
         }
     }
+
+    if (sOddyseeSeparateChant && (actions & eChant) && state.mChant.PossessionOnly())
+        actions |= eAOPossessionChant;
 
     constexpr u32 vertical = InputCommands::eUp | InputCommands::eDown;
     constexpr u32 horizontal = InputCommands::eLeft | InputCommands::eRight;

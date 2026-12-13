@@ -42,7 +42,7 @@ Mod Options for both features and the existing hints.
 - [Story 15 - Enable or disable controller rumble](#story-15)
 - [Story 16 — Let Abe slap Mudokons in Oddysee](#story-16) · Verified
 - [Story 17 — Sort named saves on the Oddysee Load screen](#story-17) · Verified
-- [Story 18 — Give Abe separate Possession and Spirit Chants](#story-18) · Not started
+- [Story 18 — Give Abe separate Possession and Spirit Chants](#story-18) · Implemented
 - [Story 19 — Let Abe kill bats with rocks and grenades](#story-19) · Not started
 
 ## Stories
@@ -540,6 +540,11 @@ chanting returns, including a mixed shoulder pair and the original handling of
 held powers. Check that the preference survives a relaunch and a gameplay load,
 that both profiles apply their expected settings, and that Exoddus retains its
 existing controls.
+
+The Windows Debug build, engine tests, and two-profile named-restore verifier
+passed. Staged SDL virtual-controller runs verified possession, portals, chime
+locks, power use, and QuikLoad during an active chant. The implementation plan
+records the cases exercised and the remaining verification.
 
 <a id="story-19"></a>
 

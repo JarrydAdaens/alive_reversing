@@ -124,14 +124,15 @@ struct ModOption final
     bool ModPreferences::*mField;
 };
 
-constexpr std::array<ModOption, 6> kModOptions{{
+constexpr ModOption kModOptions[]{
     {"Sacred Stone Checkpoints", &ModPreferences::mSacredStoneCheckpoints},
     {"Speech Command Hints", &ModPreferences::mSpeechCommandHints},
     {"Mudokon Rescue Tracker", &ModPreferences::mMudokonRescueTracker},
     {"Controller Rumble", &ModPreferences::mControllerRumble},
     {"Input Recording", &ModPreferences::mInputRecording},
     {"Mudokon Slap", &ModPreferences::mMudokonSlap},
-}};
+    {"Separate Chant Controls", &ModPreferences::mSeparateChantControls},
+};
 
 static void DrawOptionsRect(OrderingTable& ot, Poly_G4& rect, s32 left, s32 top, s32 right, s32 bottom, Prim_RGB color)
 {
@@ -2129,7 +2130,8 @@ void Menu::Options_Mods_Update()
         return;
     }
 
-    constexpr s16 count = static_cast<s16>(kModOptions.size());
+    static_assert(std::size(kModOptions) == kModOptionCount);
+    constexpr s16 count = static_cast<s16>(kModOptionCount);
     if (Input().IsAnyPressed(pad, InputCommands::eUp))
     {
         mSelectedModOption = static_cast<s16>((mSelectedModOption + count - 1) % count);
@@ -2154,8 +2156,8 @@ void Menu::Options_Mods_Update()
 void Menu::Options_Mods_Render(OrderingTable& ot)
 {
     constexpr s16 checkboxX = 135;
-    constexpr s16 rowTop = 61;
-    constexpr s16 rowSpacing = 23;
+    constexpr s16 rowTop = 58;
+    constexpr s16 rowSpacing = 20;
     constexpr s16 boxWidth = 21;
     constexpr s16 boxHeight = 12;
     s32 polyOffset = 0;
@@ -2171,7 +2173,7 @@ void Menu::Options_Mods_Render(OrderingTable& ot)
     };
 
     drawText("Mod Options", 134, 28, {254, 215, 134}, FP_FromInteger(1));
-    for (std::size_t index = 0; index < kModOptions.size(); ++index)
+    for (std::size_t index = 0; index < kModOptionCount; ++index)
     {
         const auto& option = kModOptions[index];
         const auto y = static_cast<s16>(rowTop + index * rowSpacing);
@@ -2191,7 +2193,7 @@ void Menu::Options_Mods_Render(OrderingTable& ot)
         if (focused)
         {
             DrawOptionsRect(ot, mModOptionFocusMark, 113, y + 1, 119, y + boxHeight - 1, {246, 189, 83});
-            DrawOptionsRect(ot, mModOptionFocus, 102, y - 6, 565, y + 19, {68, 48, 31});
+            DrawOptionsRect(ot, mModOptionFocus, 102, y - 4, 565, y + 15, {68, 48, 31});
         }
     }
     if (mModOptionsSaveFailed)

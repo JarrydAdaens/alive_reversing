@@ -25,13 +25,14 @@ using Json = nlohmann::json;
 
 // Shared input bits, before Oddysee translates them to its PSX-style pad.
 // Start, Back, Confirm, cheat bindings and other menu actions are excluded.
-constexpr u32 kGameplayActions = ((1u << 19) - 1u) | ::eLeftGameSpeak | ::eRightGameSpeak;
+constexpr u32 kGameplayActions = ((1u << 19) - 1u) | ::eLeftGameSpeak | ::eRightGameSpeak | ::eAOPossessionChant;
 constexpr char kLegacyFormat[] = "relive-ao-controller-v1";
 constexpr char kFormat[] = "relive-ao-controller-v2";
 constexpr u32 kActionOnlySlap = 1u << 4;
 constexpr u32 kRunActionSlap = 1u << 5;
 constexpr u32 kSlapKnockdown = 1u << 6;
 constexpr u32 kSlapImpactAndDamage = 1u << 7;
+constexpr u32 kSeparateChantControls = 1u << 8;
 constexpr std::size_t kMaxReplayFrames = 2'000'000;
 constexpr u32 kMaxChunks = 10'000;
 constexpr std::size_t kAbeMotionIndex = 7;
@@ -172,7 +173,8 @@ void ControllerRecording::SetPreferences(const ModPreferences& prefs)
         | (prefs.mSpeechCommandHints ? 2u : 0u)
         | (prefs.mMudokonRescueTracker ? 4u : 0u)
         | (prefs.mControllerRumble ? 8u : 0u)
-        | (prefs.mMudokonSlap ? (kRunActionSlap | kSlapKnockdown | kSlapImpactAndDamage) : 0u);
+        | (prefs.mMudokonSlap ? (kRunActionSlap | kSlapKnockdown | kSlapImpactAndDamage) : 0u)
+        | (prefs.mSeparateChantControls ? kSeparateChantControls : 0u);
     const bool capture = mAllowCapture && prefs.mInputRecording;
     if (capture != mCapture)
     {
@@ -268,6 +270,9 @@ bool ControllerRecording::LoadReplay(const std::string& file, const std::optiona
                 }
                 const u32 actions = ReadUnsigned<u32>(row[0]);
                 Require((actions & ~kGameplayActions) == 0, "record contains a non-gameplay input bit");
+                Require(!(actions & ::eAOPossessionChant)
+                        || ((actions & ::eChant) && (preferences & kSeparateChantControls)),
+                    "possession chant requires chant input and Separate Chant Controls");
                 Frame frame;
                 frame.mActions = actions;
                 if (hasFrameSeed)

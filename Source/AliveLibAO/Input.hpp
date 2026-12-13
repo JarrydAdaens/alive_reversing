@@ -96,6 +96,7 @@ enum InputCommands : u32
 
 
 bool Input_IsChanting();
+bool Input_IsPossessionChant();
 void Input_InitKeyStateArray();
 void Input_SetKeyState(s32 key, s8 bIsDown);
 

@@ -73,7 +73,7 @@ enum InputCommands : u32
     eCheatMode = 1u << 22,         // 0x400000
     eLeftGameSpeak = 1u << 23,            // 0x800000
     eRightGameSpeak = 1u << 24,            // 0x1000000
-    // 0x2000000    = nothing
+    eAOPossessionChant = 1u << 25, // Qualifies eChant in Oddysee only.
     // 0x4000000    = nothing
     // 0x8000000    = nothing
     eDelete = 1u << 28,    // 0x10000000
@@ -115,6 +115,18 @@ s32 Input_Remap_492680(InputCommands inputCmd);
 void Input_ResetBinding_4925A0(s32 input_command, s32 bIsGamePad);
 s32 Input_Read_Pad(s32 padNum);
 void Input_SetControllerSampling(bool enabled);
+void Input_SetOddyseeSeparateChant(bool enabled);
+
+class OddyseeChantMapping final
+{
+public:
+    u32 MapPadChant(u32 buttons, bool allowPadChant, bool keyboardChant);
+    bool PossessionOnly() const { return mPossessionOnly; }
+
+private:
+    bool mHadPadChant = false;
+    bool mPossessionOnly = false;
+};
 u32 Input_ControllerActions();
 
 
