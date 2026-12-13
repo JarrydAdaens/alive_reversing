@@ -17,6 +17,7 @@
 #include "Sfx.hpp"
 #include "Sys.hpp"
 #include "AmbientSound.hpp"
+#include "ObjectIds.hpp"
 #include "logger.hpp"
 #include <algorithm>
 
@@ -742,7 +743,7 @@ class FmvCameraChangePass final : public BaseGameObject
 public:
     FmvCameraChangePass(BaseGameObject* pFmvSwapper, bool bKeepCantKill, ResourceManagerWrapper& resMan, BaseMap& map)
         : BaseGameObject(true, 0, resMan, map)
-        , mFmvSwapper(pFmvSwapper)
+        , mFmvSwapperId(pFmvSwapper ? pFmvSwapper->mBaseGameObjectId : Guid{})
         , mKeepCantKill(bKeepCantKill)
     {
         SetSurviveDeathReset(true);
@@ -772,9 +773,10 @@ public:
 
             if (pBaseGameObj->GetDead() && !(mKeepCantKill && pBaseGameObj->GetCantKill()))
             {
+                const bool finishedSwap = pBaseGameObj->mBaseGameObjectId == mFmvSwapperId;
                 mIdx = gBaseGameObjects->RemoveAt(mIdx);
                 relive_delete pBaseGameObj;
-                if (pBaseGameObj == mFmvSwapper)
+                if (finishedSwap)
                 {
                     // FMV trans done
                     break;
@@ -804,13 +806,22 @@ public:
             }
         }
 
+        // The swapper may already have been visited when a movie took over.
+        // Give it another pass to start the next movie or finish the chain
+        // before GoTo_Camera installs the destination image.
+        if (sObjectIds.Find_Impl(mFmvSwapperId))
+        {
+            mIdx = 0;
+            return ModalState::eRunning;
+        }
+
         // The screen change that started this carries on now, see GoTo_Camera
         SetDead(true);
         return ModalState::eFinished;
     }
 
 private:
-    BaseGameObject* mFmvSwapper = nullptr;
+    const Guid mFmvSwapperId;
     const bool mKeepCantKill = false;
     s32 mIdx = 0;
 };
