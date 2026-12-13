@@ -1178,6 +1178,21 @@ void Abe::ToDieFinal()
     MusicController::static_PlayMusic(MusicController::MusicTypes::eDeathLong_14, this, 1, 0);
 }
 
+void Abe::KnockDownFromSligBeat()
+{
+    SetActiveControlledCharacter();
+    field_110_state.raw = 0;
+    field_18C_pObjToPossess = {};
+    mEmitSpiritRing = false;
+    mLaughAtChantEnd = false;
+    mNextMotion = eAbeMotions::Motion_0_Idle;
+    mReturnToPreviousMotion = false;
+    ToKnockback(1, 0);
+    field_114_gnFrame = MakeTimer(30);
+    field_12C_timer = sGnFrame;
+    GetAnimation().Set_Animation_Data(GetAnimRes(sAbeMotionAnimIds[static_cast<u32>(mCurrentMotion)]));
+}
+
 void Abe::ToKnockback(s16 bKnockbackSound, s16 bDelayedAnger)
 {
     if (sControlledCharacter->Type() != ReliveTypes::eSlig || mHealth <= FP_FromInteger(0))

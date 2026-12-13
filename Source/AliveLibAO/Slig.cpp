@@ -10,6 +10,7 @@
 #include "../relive_lib/Collisions.hpp"
 #include "Math.hpp"
 #include "Abe.hpp"
+#include "ControllerRecording.hpp"
 #include "Elum.hpp"
 #include "../relive_lib/Events.hpp"
 #include "MusicController.hpp"
@@ -537,7 +538,7 @@ void Slig::VUpdate()
         else if (canFinish)
         {
             field_114_timer = MakeTimer(std::max<s32>(60, field_174_tlv->mAlertedListenTime));
-            if (CanSeeAbeAfterSlap())
+            if (CanSeeAbe())
             {
                 RespondToEnemyOrPatrol();
             }
@@ -711,7 +712,7 @@ bool Slig::CanReactToSlap(bool legacyImpact)
     }
 }
 
-bool Slig::CanSeeAbeAfterSlap()
+bool Slig::CanSeeAbe()
 {
     return gAbe && sControlledCharacter == gAbe && gAbe->mHealth > FP_FromInteger(0)
         && VOnSameYLevel(gAbe) && VIsFacingMe(gAbe) && !IsInInvisibleZone(gAbe)
@@ -725,7 +726,7 @@ void Slig::ReactToSlap(bool legacyImpact)
     if (!legacyImpact)
     {
         const bool wasAsleep = mCurrentMotion == eSligMotions::Motion_33_Sleeping;
-        const bool sawAbe = !wasAsleep && CanSeeAbeAfterSlap();
+        const bool sawAbe = !wasAsleep && CanSeeAbe();
         GetAnimation().SetFlipX(IsFacingEffectiveLeft(this) != 0);
         mCurrentMotion = eSligMotions::Motion_0_StandIdle;
         mNextMotion = sawAbe ? eSligMotions::None_m1 : eSligMotions::Motion_5_TurnAroundStanding;
@@ -3855,6 +3856,47 @@ void Slig::Motion_51_LiftGripping()
     }
 }
 
+bool Slig::TryBeatAbe(const PSX_RECT& hitRect)
+{
+    if (sControlledCharacter != this || !GetPossessed() || mHealth <= FP_FromInteger(0)
+        || !gAbe || gAbe->GetDead() || gAbe->mHealth <= FP_FromInteger(0)
+        || gAbe->mCurrentMotion != eAbeMotions::Motion_150_Chant
+        || mCurrentLevel != gAbe->mCurrentLevel || mCurrentPath != gAbe->mCurrentPath
+        || GetSpriteScale() != gAbe->GetSpriteScale() || !VIsFacingMe(gAbe)
+        || !hitRect.Overlaps(gAbe->VGetBoundingRect()) || IsWallBetween(this, gAbe))
+    {
+        return false;
+    }
+
+    const auto* recording = mResMan.ControllerRecording();
+    const auto replaySetting = recording ? recording->ReplaySligBeatOnAbe() : std::nullopt;
+    if (!replaySetting.value_or(mResMan.GetOddyseeModPreferences().mSligBeatOnAbe))
+    {
+        return false;
+    }
+
+    gAbe->KnockDownFromSligBeat();
+    SetPossessed(false);
+    mPreventDepossession = 0;
+    mExplodeTimer = 0;
+    field_154_death_by_being_shot_timer = 0;
+    mInput = 0;
+    mNextMotion = eSligMotions::None_m1;
+    mReturnToPreviousMotion = false;
+    MusicController::static_PlayMusic(MusicController::MusicTypes::eType0, this, 0, 0);
+
+    if (CanSeeAbe())
+    {
+        RespondToEnemyOrPatrol();
+    }
+    else
+    {
+        SetBrain(&Slig::Brain_GetAlerted);
+        field_114_timer = MakeTimer(std::max<s32>(60, field_174_tlv->mAlertedListenTime));
+    }
+    return true;
+}
+
 void Slig::Motion_52_Beat()
 {
     if (GetAnimation().GetCurrentFrame() == 5)
@@ -3894,6 +3936,12 @@ void Slig::Motion_52_Beat()
                     return;
                 }
             }
+        }
+
+        if (TryBeatAbe(hitRect))
+        {
+            EventBroadcast(Event::kEventNoise, this);
+            SfxPlayMono(relive::SoundEffects::FallingItemHit, 60);
         }
     }
 

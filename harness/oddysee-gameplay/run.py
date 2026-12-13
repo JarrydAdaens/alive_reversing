@@ -22,6 +22,7 @@ REQUIRED_MODS = {
     "mudokon_slap",
     "separate_chant_controls",
     "bats_can_be_killed",
+    "slig_beat_on_abe",
     "input_recording",
     "manual_quiksave",
 }
@@ -186,7 +187,7 @@ def self_test():
         with path.open("a", encoding="utf-8") as stream:
             stream.write("\n")
         assert verify_events(read_events(path), "vanilla", [2016, 6, 20])
-        for key in ("separate_chant_controls", "bats_can_be_killed"):
+        for key in ("separate_chant_controls", "bats_can_be_killed", "slig_beat_on_abe"):
             for mods in (dict.fromkeys(REQUIRED_MODS - {key}, False), dict(entry["mods"], **{key: True})):
                 try:
                     verify_events([dict(entry, mods=mods), restored], "vanilla", [2016, 6, 20])

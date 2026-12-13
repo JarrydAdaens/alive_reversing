@@ -44,6 +44,7 @@ Mod Options for both features and the existing hints.
 - [Story 17 — Sort named saves on the Oddysee Load screen](#story-17) · Verified
 - [Story 18 — Give Abe separate Possession and Spirit Chants](#story-18) · Implemented
 - [Story 19 — Let Abe kill bats with rocks and grenades](#story-19) · Implemented
+- [Story 20 — Let a possessed Slig knock Abe down](#story-20) · Implemented
 
 ## Stories
 
@@ -587,6 +588,42 @@ Staged Windows checks covered direct rock and grenade hits, the grenade fuse,
 both blast paths, pursuit, and settings persistence. The bat uses a short
 Oddysee smoke effect pending frame-level verification of the reference clip.
 
+<a id="story-20"></a>
+
+### Story 20 — Let a possessed Slig knock Abe down
+
+As an Oddysee player, I want a possessed Slig's Beat move to connect with
+Abe so that striking his body breaks the chant and puts him in danger from
+the guard he was controlling. Beat checks for worker Mudokons and then Abe
+when the swing lands. [Slig Beat motion](../../Source/AliveLibAO/Slig.cpp#L3900)
+
+[Implementation plan](../implementation-plans/milestone-1/slig-beat-on-abe/plan.md)
+
+#### Acceptance
+
+- **Slig Beat on Abe** in Oddysee's Mod Options defaults to On, including
+  for existing settings that lack the option. The setting persists across
+  launches and save loads. Turn it Off to restore the original behavior
+  where Beat leaves Abe and the possession alone. The `all-mods` test
+  profile enables it and `vanilla` disables it.
+- With the option on, when a player-controlled Slig lands Beat on Abe,
+  Abe falls and recovers the same way a worker Mudokon does when an
+  AI-controlled Slig beats them. The impact breaks Abe's chant and
+  immediately returns player control to Abe in his knocked-down state.
+- The same Slig survives the end of possession and immediately returns to
+  AI control, on alert and aware of Abe's location. Its normal enemy
+  behavior determines whether and when it shoots. Abe can be shot if he
+  stays exposed.
+- A swing that misses Abe leaves his chant and possession intact. The
+  Slig's Beat still behaves as before when it hits a worker Mudokon.
+
+Verify a direct hit and a miss in staged Oddysee gameplay. For the hit,
+observe Abe's fall, the interrupted chant, the return of player control,
+and the Slig's transition back to AI. Leave Abe exposed in one run to
+confirm that the Slig can shoot using its normal rules. Compare Abe's
+knockdown with the worker's stock Beat reaction. Repeat the hit attempt
+with the option off and verify that the choice survives a relaunch.
+
 ## Dependencies
 
 Use the verified Windows beta-based build with staged Steam data. Milestone 1
@@ -612,6 +649,7 @@ owns story status. Upstream issues provide the source reports.
 | 17 | Reuse the existing named-save list and local settings. Test with staged Oddysee saves and an Xbox-style controller. |
 | 18 | Reuse the preferences and menu from Stories 7 and 14. Use the playable Oddysee build and staged controller fixtures with a red Spirit Ring and a blue Shrykull charge. Use staged Exoddus data for the shared-input regression check. |
 | 19 | Reuse the preferences and menu from Stories 7 and 14. Use staged Oddysee fixtures with live bats, rocks and grenades. Check the *New ’n’ Tasty* footage before choosing the death effect. |
+| 20 | Reuse the preferences and menu from Stories 7 and 14. Use the existing Beat move and possession flow in a staged room with a possessable Slig and a worker Mudokon for comparison. |
 
 The Oddysee cases can be reproduced independently on the current build. The
 scope of each fix depends on the reproduction and which behavior the reference

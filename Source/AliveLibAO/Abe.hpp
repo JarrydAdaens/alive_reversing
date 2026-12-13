@@ -661,6 +661,7 @@ public:
     static ::BaseAliveGameObject* FindObjectToPossess();
     void ToDieFinal();
     void ToKnockback(s16 bUnknownSound, s16 bDelayedAnger);
+    void KnockDownFromSligBeat();
     void ToIdle();
     void MoveForward();
     eAbeMotions MoveLiftUpOrDown(FP ySpeed);

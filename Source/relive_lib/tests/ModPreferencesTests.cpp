@@ -20,6 +20,7 @@ void ExpectPreferences(const AO::ModPreferences& actual, const AO::ModPreference
     EXPECT_EQ(actual.mMudokonSlap, expected.mMudokonSlap);
     EXPECT_EQ(actual.mSeparateChantControls, expected.mSeparateChantControls);
     EXPECT_EQ(actual.mBatsCanBeKilled, expected.mBatsCanBeKilled);
+    EXPECT_EQ(actual.mSligBeatOnAbe, expected.mSligBeatOnAbe);
 }
 
 class OddyseeModPreferencesTest : public ::testing::Test
@@ -76,23 +77,25 @@ TEST_F(OddyseeModPreferencesTest, ExplicitFalseSurvivesMissingAndInvalidKeys)
 TEST_F(OddyseeModPreferencesTest, OptInModsFollowTheEffectiveTestProfile)
 {
     ASSERT_TRUE(IniFile::Parse(
-        "[OddyseeMods]\nmudokon_slap = true\nseparate_chant_controls = true\nbats_can_be_killed = true\n").Save(mFs, "relive.ini"));
+        "[OddyseeMods]\nmudokon_slap = true\nseparate_chant_controls = true\nbats_can_be_killed = true\nslig_beat_on_abe = true\n").Save(mFs, "relive.ini"));
     const ResourceManagerWrapper vanilla{mFs, "", false};
     EXPECT_FALSE(vanilla.GetOddyseeModPreferences().mMudokonSlap);
     EXPECT_FALSE(vanilla.GetOddyseeModPreferences().mSeparateChantControls);
     EXPECT_FALSE(vanilla.GetOddyseeModPreferences().mBatsCanBeKilled);
+    EXPECT_FALSE(vanilla.GetOddyseeModPreferences().mSligBeatOnAbe);
 
     ASSERT_TRUE(IniFile::Parse(
-        "[OddyseeMods]\nmudokon_slap = false\nseparate_chant_controls = false\nbats_can_be_killed = false\n").Save(mFs, "relive.ini"));
+        "[OddyseeMods]\nmudokon_slap = false\nseparate_chant_controls = false\nbats_can_be_killed = false\nslig_beat_on_abe = false\n").Save(mFs, "relive.ini"));
     const ResourceManagerWrapper allMods{mFs, "", true};
     EXPECT_TRUE(allMods.GetOddyseeModPreferences().mMudokonSlap);
     EXPECT_TRUE(allMods.GetOddyseeModPreferences().mSeparateChantControls);
     EXPECT_TRUE(allMods.GetOddyseeModPreferences().mBatsCanBeKilled);
+    EXPECT_TRUE(allMods.GetOddyseeModPreferences().mSligBeatOnAbe);
 }
 
 TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
 {
-    for (unsigned int mask = 0; mask < 256; ++mask)
+    for (unsigned int mask = 0; mask < 512; ++mask)
     {
         SCOPED_TRACE(mask);
         const AO::ModPreferences preferences{
@@ -104,6 +107,7 @@ TEST_F(OddyseeModPreferencesTest, AllCombinationsRoundTripAcrossSessions)
             (mask & 32u) != 0,
             (mask & 64u) != 0,
             (mask & 128u) != 0,
+            (mask & 256u) != 0,
         };
 
         {
@@ -155,6 +159,7 @@ TEST_F(OddyseeModPreferencesTest, FailedSaveLeavesLivePreferencesIntact)
     auto edited = resources.GetOddyseeModPreferences();
     edited.mSeparateChantControls = true;
     edited.mBatsCanBeKilled = false;
+    edited.mSligBeatOnAbe = false;
     EXPECT_FALSE(resources.SaveOddyseeModPreferences(edited));
     ExpectPreferences(resources.GetOddyseeModPreferences(), {true, true, true});
 }

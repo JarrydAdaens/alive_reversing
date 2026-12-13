@@ -445,7 +445,8 @@ public:
     bool mbMotionChanged = false;
 
 private:
-    bool CanSeeAbeAfterSlap();
+    bool CanSeeAbe();
+    bool TryBeatAbe(const PSX_RECT& hitRect);
 
     struct SlapRecovery
     {

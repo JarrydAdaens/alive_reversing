@@ -133,6 +133,7 @@ constexpr ModOption kModOptions[]{
     {"Mudokon Slap", &ModPreferences::mMudokonSlap},
     {"Separate Chant Controls", &ModPreferences::mSeparateChantControls},
     {"Bats Can Be Killed", &ModPreferences::mBatsCanBeKilled},
+    {"Slig Beat on Abe", &ModPreferences::mSligBeatOnAbe},
 };
 
 static void DrawOptionsRect(OrderingTable& ot, Poly_G4& rect, s32 left, s32 top, s32 right, s32 bottom, Prim_RGB color)
@@ -2158,7 +2159,7 @@ void Menu::Options_Mods_Render(OrderingTable& ot)
 {
     constexpr s16 checkboxX = 135;
     constexpr s16 rowTop = 56;
-    constexpr s16 rowSpacing = 18;
+    constexpr s16 rowSpacing = 16;
     constexpr s16 boxWidth = 21;
     constexpr s16 boxHeight = 12;
     s32 polyOffset = 0;

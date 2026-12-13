@@ -14,6 +14,7 @@ struct ModPreferences final
     bool mMudokonSlap = false;
     bool mSeparateChantControls = false;
     bool mBatsCanBeKilled = true;
+    bool mSligBeatOnAbe = true;
 
     static constexpr const char* kIniSection = "OddyseeMods";
     static ModPreferences ForTestProfile(bool enabled);
